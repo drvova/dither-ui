@@ -52,20 +52,18 @@ in the page's folder.
   external one says "(opens in a new tab)" to screen readers). No space
   is left empty. Everything that moves is the kit itself (real
   components, hands on); no film player or animation runtime ships.
-- The page is static (`../AGENTS.md`, Islands): `LandingPage.tsx` is the
-  page's bytes (the skip link, the section heads, the copy, the cards'
-  names and lines, the families, what it works with, the spec sheet),
-  and what moves is a row of `LANDING` (`islands.ts`): the header,
-  the pointer's trail (idle), the hero (`Showcase`, with the page), the
-  bento (`Examples`), the plates (`Plate`, by its row's name), the build
+- The page is one app hydrated whole (`../AGENTS.md`): `LandingPage.svelte`
+  lays out the skip link, the section heads, the copy, the cards' names
+  and lines, the families, what it works with and the spec sheet around
+  its moving parts: the header, the pointer's trail, the hero
+  (`Showcase`), the bento (`Examples`), the plates (`Plate`), the build
   (`BrandBuild`), the ask (`AgentStory`), each inside card's strip
-  (`InsideArt`, by the card's name; the cards are `inside.ts`, their
-  characters still prints in the bytes),
-  the close's heat (`CloseHeat`), the prompt's copy key (`PromptKey`,
-  idle), the install box (`InstallBlock`) and the footer (`LandingFoot`,
-  the road, the car and the brand on its art), each woken as it nears the
-  view. A new moving part is a row there and a module of its own; a
-  static part takes no state, effect or handler.
+  (`InsideArt`, given its card from `inside.ts`), the close's heat
+  (`CloseHeat`), the prompt's copy key (`PromptKey`), the install box
+  (`InstallBlock`) and the footer (`LandingFoot`, the road, the car and
+  the brand on its art). Each wakes its canvas as it nears the view; a
+  browser-only engine (the shader, the fluid, the export card) loads
+  once its part mounts.
 - The landing layer lives ONCE in `chapters.css` (plain CSS under
   `.landing`, imported by `LandingPage`) over the site voice (only
   `.nav-a`, `.led`, `.chrome-type` and `.key-chrome` from it): the ground
@@ -178,7 +176,7 @@ in the page's folder.
   between links, which only a script could do). It stays positioned
   (`z-40`): `main` is `relative isolate`, so a positioned sibling paints
   over a static header.
-- Hero (`Showcase.tsx`, our own): the first screen's height under the
+- Hero (`Showcase.svelte`, our own): the first screen's height under the
   header (`clamp(34rem, 100svh - 64px, 52rem)`) on the page's own ground,
   where the pointer prints as it does on every section's ground (the
   page's one `.page-trail`, a `DitherHeatTrail` `pinned` to the viewport
@@ -236,14 +234,14 @@ in the page's folder.
   it, landscape (5:4); on a phone both keep the page's 16px gutter. The
   h1 AND the keys must clear the fold at 1440×900, 1280×800 and
   1920×1080.
-- The missing page (`MissingPage.tsx`, an address nothing lives at):
+- The missing page (`MissingPage.svelte`, an address nothing lives at):
   the landing's print and header, centred on one screen: the mascot
   (alive), "This page did not print." rising word by word, a two-tone
   line saying why, and the keys back (the chrome "Back to the start",
   then the docs and the Studio), the pointer printing over the whole
   ground (`TRAIL` in `plate.ts`, the hero's stroke). It turns the shell's
   robots tag to `noindex` while it stands and gives it back after.
-- The trailer (`TrailerDialog.tsx`): the kit's `DitherDialog` (focus
+- The trailer (`TrailerDialog.svelte`): the kit's `DitherDialog` (focus
   trapped and handed back, Escape and the backdrop close it) titled "The
   dither-ui film", its description the film in words (no speech in it;
   both in `film.ts`).
@@ -282,7 +280,7 @@ in the page's folder.
 - Pixel type (`pixel-type.ts`): a proportional 5×7 bitmap face, a string
   in and its lit cells out, with a lowercase set (four wide, x-height from
   the third row); the brand's lockup sets "DITHER-UI" in it and
-  `PixelWord.tsx` draws the parts' names. A
+  `PixelWord.svelte` draws the parts' names. A
   string with a glyph the face lacks throws; every string the page sets
   is covered by `tests/pixel-type.spec.ts`.
 - Facts are claims: `facts.ts` holds `COMPONENT_COUNT` (the hero's and
@@ -299,7 +297,7 @@ in the page's folder.
   ground's mix; section counts come from `hub.ts`. A change that moves one
   fails until the page says it; a component or a section added moves the
   counts by itself.
-- Examples (`Examples.tsx`, `#examples`, "Every component, live."): a
+- Examples (`Examples.svelte`, `#examples`, "Every component, live."): a
   section head (the component count from `facts.ts`, "See every section in
   the docs"), then the bento: `BENTO` (`hub.ts`), twelve live kit
   components (the strongest; the docs hold the rest) on a 12-column grid
@@ -324,7 +322,7 @@ in the page's folder.
   what it does, never a second slogan; its lines never wrap, so their
   size follows the card, a size container, and the longest fits from a
   320px phone's rail up: `tests/landing-fit.spec.ts`); the styling card
-  (8, flush, `ExportScene.tsx`: one snippet, an Invoices card, rendered
+  (8, flush, `ExportScene.svelte`: one snippet, an Invoices card, rendered
   live beside its code in the picked system through `restyle`, StyleX
   first; its code wraps inside its panel, never cut mid-token, each line
   hanging under its own indent, the pane fading at its foot; its code
@@ -349,10 +347,9 @@ in the page's folder.
   translator's utility map and the fluid's engine are async chunks a
   card loads as it nears the viewport (one IntersectionObserver, 600px
   ahead; without one, at once); the world engine with its model parsers
-  (the model card, `#build`: `landing/parts.tsx`) and the charts (the
-  area and stat cards, the Deploys screen: `shared/ui/charts.tsx`) are
-  chunks too, out of the page's first load, loaded with the page and
-  rendered whole by the server (`tests/site/budget.spec.ts`); their card art keeps a wrapper so the
+  (the model card, `#build`) and the charts (the area and stat cards,
+  the Deploys screen) come with the page from `@dither-ui/kit` and
+  render whole on the server; their card art keeps a wrapper so the
   flush rule never stretches the pause chip. The demos speak the kit's
   blue, the ember for a second voice and grey for a third (the silk on
   blue stops; the button's hues are its subject); no chart grid. Under 1024px the bento is a rail the
@@ -385,7 +382,7 @@ in the page's folder.
   first section is a section of the family it names).
 - Build (`#build`, "Built from the wire up."), between the bento's plate
   and the ask: a section head (the cell count read from the model, "See
-  the world engine"), then `BrandBuild.tsx`: the brand itself as a model
+  the world engine"), then `BrandBuild.svelte`: the brand itself as a model
   (`build.ts`: every cell of `LOCKUP`, the mark and the pixel wordmark, a
   deep block with chamfered front edges and a hairline seam, the mark
   standing proud of the word, on a plinth of thin tiles written as the
@@ -415,7 +412,7 @@ in the page's folder.
   still. `tests/assemble.spec.ts` holds its piece count to the lockup and
   the run's mapping.
 - Ask (`#ask`, "Your agent builds the screen."): a section head ("Read the
-  agent skill"), then `AgentStory.tsx`, one agent session played as the
+  agent skill"), then `AgentStory.svelte`, one agent session played as the
   page scrolls: a stage pinned under the header (`--pin`, most of the
   screen, at most 40rem: the stage is the frame, never a band over bare
   ground)
@@ -477,7 +474,7 @@ in the page's folder.
   character standing on the strip's foot at the right, half over the card
   (the kit's `DitherAvatar` seeded by its title, in its ink, 56px, still (a print in the page's bytes, no canvas), on a
   plate of the card's ground so its ink never melts into the strip's), then
-  its name chunky in the pixel face (`PixelWord.tsx`, 5px cells: "kit",
+  its name chunky in the pixel face (`PixelWord.svelte`, 5px cells: "kit",
   "studio", "bridge"; its title the heading's text for screen readers),
   two lines and its link: the kit,
   the Studio, the agent bridge. Under them the five big families, biggest
@@ -488,7 +485,7 @@ in the page's folder.
   sections, never read against the kit's component count) over its name,
   both the link to
   its first section, and its line.
-- Works with (`#works`, `WorksWith.tsx`, "Plays well with others."): the
+- Works with (`#works`, `WorksWith.svelte`, "Plays well with others."): the
   section head (a lede with a wink, the link to the styling docs), then
   one raised panel of three lists at reading size, generous like a menu
   (18px marks, 15px names; three columns down to 640px, one under it with
@@ -502,7 +499,7 @@ in the page's folder.
   kit's own type and written in that order (the page lists its names, so
   the model parsers stay out of the first load), each after an ember cell;
   then GLSL).
-- The brand's moment (`brand.ts` + `BrandGather.tsx`, decorative): the
+- The brand's moment (`brand.ts` + `BrandGather.svelte`, decorative): the
   brand as `LOCKUP`, the mark's `MARK_CELLS` (the diamond's 25 cells
   around its ember core, ONE table in `shared/ui/brand-mark.ts` that the
   header, the install icons and the share cards' brand read too), three
@@ -576,7 +573,7 @@ in the page's folder.
   folds than the close's, each plate its own region of the noise, read for
   a balanced mix of clear ground and each ink at the page's full width,
   `span`: a narrower sheet folds finer by as much, so a phone prints the
-  same picture smaller, never a cold corner of it). `Plate.tsx` prints a row:
+  same picture smaller, never a cold corner of it). `Plate.svelte` prints a row:
   a passage of its proportion (at least 240px tall, so a phone's clouds
   billow rather than print as scraps) on the page's width,
   on the page's own ground (no box, no stock: the user's call, the
@@ -606,7 +603,7 @@ in the page's folder.
   every fourth cell, and blended between, the final noise per cell: within
   a cell in a hundred of the exact fold at a quarter of its noise, a
   phone's finer fold every cell (`tests/heat.spec.ts`), `closeField`
-  here; `HeatPrint.tsx` paints
+  here; `HeatPrint.svelte` paints
   it on the kit's background runtime at `CLOSE.fps`; while it runs the
   close is painted in a worker, `heat-offload.ts` (the page's side: each
   paint takes the worker's latest frame and asks for the one due at the
@@ -637,7 +634,7 @@ in the page's folder.
 - Install (`#install`, "Copy one folder. Every pixel is yours."): the
   head centred (the lede, then the `.key` "Copy agent prompt" through
   `DitherClipboard`: the prompt names this origin's `SKILL.md`, the degit
-  command, the four packages and the alias), then `InstallBlock.tsx`: a
+  command, the four packages and the alias), then `InstallBlock.svelte`: a
   box on the raised ground whose top row is the `.seg` step picker (the
   kit's Folder glyph, then npm, pnpm and Bun's own marks) and the Copy
   key (both filled with the page's ground), the command under them in
@@ -672,7 +669,7 @@ in the page's folder.
   the hand's spring, the one motion past its mark, the user's lift for a
   press let go). Motion is the live kit
   surfaces, one moving layer at a time in the bento. Pause chips
-  (`PauseChip.tsx`, WCAG 2.2.2): every surface that moves by itself for
+  (`PauseChip.svelte`, WCAG 2.2.2): every surface that moves by itself for
   more than five seconds carries one in its corner, named for it ("Pause
   the model", "Pause the shader", "Pause the fluid", "Pause the silk"), `aria-pressed` while the
   surface is still, wired to its `paused` (the model's turn is its
@@ -756,7 +753,7 @@ in the page's folder.
   copyright line as separate items (the year and dither-ui.com,
   `v<version>`, MIT license), then the road with the line-screen wordmark over its foot. Three columns
   under the brand under 900px, two under 640px.
-- Footer signature: the line-screen wordmark (`LineWordmark.tsx`):
+- Footer signature: the line-screen wordmark (`LineWordmark.svelte`):
   "dither-ui" in the display face across the page width, filled by 24
   rows of ink that thicken toward the baseline (30% of the row's pitch at
   the top to 92% at the foot, each bar at the foot of its pitch), a

@@ -15,7 +15,7 @@ are from the repository's.
   takes them: adapter-static, the prerender), `build/` (the
   alias table, the plugins, the post-build), `public/` (the static files a
   build copies as they are), `src/app.html`, `src/hooks.server.ts`,
-  `src/routes/`, and the specs in `tests/`.
+  `src/hooks.client.ts`, `src/routes/`, and the specs in `tests/`.
 - Owns how the app is written in Svelte (Local Contracts below). What the
   app's layers, pages and widgets must do is owned by `src/AGENTS.md` and
   its children. `src/` is ONE tree: a component and the framework-free
@@ -69,7 +69,11 @@ are from the repository's.
   (`DISPLAY_FACE`), the stored theme on the pages that turn with it
   (`TURNS_WITH_THEME`), the expect link that holds the first frame to the
   `#page-end` marker, the speculation rules and the marker.
-  `hooks.server.ts` stamps it into `app.html`'s `%dither.*%` slots. A
+  `hooks.server.ts` stamps it into `app.html`'s `%dither.*%` slots.
+  `hooks.client.ts` (`init`) runs before the page hydrates: the hand
+  (`shared/lib/hand.ts`), a legacy hash address sent to its route
+  (`shared/lib/legacy.ts`), and the wait for the page's stylesheets
+  (`app/sheets-ready.ts`). A
   page's own head is `pages/docs/PageHead.svelte` over `pageTags` (the one
   head table), every tag written by `tagHtml`
   (`pages/docs/share-cards.ts`), the one writer of a head tag. No script
@@ -81,6 +85,27 @@ are from the repository's.
   framework-free modules.
 - `BASE_PATH` sets SvelteKit's `paths.base` for a project-page deploy; the
   post-build reads it too.
+- The missing page is the route `routes/404.html/` (`trailingSlash =
+  "never"`, so it is written as `404.html`, the file a static host serves
+  for any other address) and `routes/+error.svelte` (what dev and a
+  client-side miss show), both `pages/landing/MissingPage.svelte`:
+  noindex, its own `data-page="missing"`.
+- The prerender's crawl lets through, by name in `vite.config.ts`, the
+  files the post-build writes (`MADE_AFTER_THE_PAGES`) and, while the
+  port stands them up, links to the docs and the Studio
+  (`NOT_PORTED_YET`, removed once both pages build); every other 404 or
+  missing id fails the build.
+- What the shared UI and stores look like in Svelte: a part's props type
+  lives in its slice's `props.ts` (`shared/ui/props.ts`,
+  `widgets/site-header/props.ts`), a field is `modelValue` with
+  `onUpdateModelValue`; `shared/ui/` has no index, a part is imported by
+  its file. A store that a framework-free module reads is a plain value
+  with watchers (`shared/lib/sound.ts`, `shared/lib/restyle.ts`), and its
+  Svelte reading is a separate `createSubscriber` module
+  (`sound-switch.ts`, `styling-choice.ts`), so `play` and `styling()`
+  stay importable by `rs test`. A browser-only heavy part (a shader, the
+  model parsers) loads with `{#await import(...)}` inside an `{#if}` that
+  `onMount` opens.
 - A component's scoped styles are `<Name>.css` beside it, nested under a
   root hook class `<kebab-name>-scope`.
 - The figures the site states (the kit's `Dither*` components, the docs'
@@ -99,7 +124,9 @@ are from the repository's.
   own source with `files.json`, by the one rule and the one path,
   `KIT_SRC`, in `@/shared/lib/kit-sources`), `site-files.ts` (the crawler
   files, the install files, the mascot capture and the bridge file, each
-  from its builder in `src/`).
+  from its builder in `src/`). `vite.config.ts` runs `siteFacts`,
+  Tailwind, `utilityMap` and `siteFiles` today; the rest return with the
+  pages that need them.
 - The post-build (`build/postbuild.mjs`: the share-card renderer over
   `og-page.ts` and `og-shell.html`, every card, each section's embed
   lede, the agent registry off the mounted Studio, the baked kit
@@ -133,7 +160,10 @@ Until the landing, the docs and the Studio stand, `npm run build` is
   `svelte-check`) and `npx rs test` (Rstest: this package's
   framework-free specs, `tests/*.spec.ts`, with every other package's).
 - Here: `npm test` (Vitest: `tests/site/`, in jsdom on Svelte's browser
-  build) and `npm run build` (the prerender; a link to nothing fails it).
+  build; `tests/site/css-motion.spec.ts` bundles its page,
+  `css-motion-page.ts` over `CssMotionPiece.svelte`, and reads it in
+  Chromium) and `npm run build` (the prerender; a link to nothing fails
+  it).
 
 ## Child DOX Index
 

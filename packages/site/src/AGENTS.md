@@ -34,8 +34,9 @@ around this tree (entries, routes, the build, how Solid is written) is
   page's stylesheets before
   the app mounts (`sheets-ready.ts`), the install surface (`install-files.ts`)
   and the Studio's service worker (`sw.ts`, its rules in `offline.ts`).
-  The entries, the shell and the routes stand at the tree's top
-  (`entry-client.tsx`, `entry-server.tsx`, `app.tsx`, `routes/`).
+  The template, the hooks and the routes stand at the tree's top
+  (`app.html`, `app.css`, `hooks.server.ts`, `hooks.client.ts`,
+  `routes/`).
 - `pages/` — landing, docs, studio, play (see `pages/AGENTS.md`).
 - `widgets/` — the site's one `site-header` (the landing's and the docs'
   capsule, a page's tools in its slot, the menu's bottom sheet of tone
@@ -122,16 +123,11 @@ around this tree (entries, routes, the build, how Solid is written) is
   Icons (CC0), LobeHub (MIT) and the tools' own site icons, paths verbatim,
   drawn from the site's sprite (below), so no page or script carries them;
   their owners' trademarks, shown only beside the tool's name, never restyled,
-  dithered or put in the kit; imported by path, never through the `shared/ui`
-  barrel, which would pull every shared component into the landing's first
-  load; `Segmented` takes `labels` where an option's value is not how a reader
-  writes it; `charts.tsx`, the kit's charts as lazy parts (`lazyPart`, each
-  loaded before a server renders it), so their scales (d3) and engines stay out
-  of a page's first load, read by the landing's cards and the docs' chart
-  sections in place of the kit's index; it imports the charts' stylesheet,
-  `@dither-ui/kit/engine/chart.css`, itself, so the page links it and a
-  prerendered chart is styled with no script: a lazy chunk's CSS arrives
-  only with its script), config (CHART_TYPES; `titles.ts`, the routes' titles, a leaf the
+  dithered or put in the kit; `shared/ui` has no barrel: every part is
+  imported by its file, its props type from `shared/ui/props.ts`;
+  `Segmented` takes `labels` where an option's value is not how a reader
+  writes it; the kit's charts are imported from `@dither-ui/kit` like any
+  part), config (CHART_TYPES; `titles.ts`, the routes' titles, a leaf the
   landing can load without the docs IA; `storage.ts`, `STORAGE_KEYS` and
   `STORAGE_PREFIXES`, every localStorage key the site keeps, the ONE place
   one is spelled (never renamed: a reader's browser holds them); `player.ts`,
@@ -150,8 +146,11 @@ around this tree (entries, routes, the build, how Solid is written) is
   (`js` for a literal, `key`, `objectLiteral`, `prop` for an attribute, `text`
   for JSX text, `comment`, `px`), so exported code carries values as data,
   never as code — `sound.ts` — Kobra's interface sounds as WebAudio voices
-  behind one remembered switch (`sounds`, localStorage `dither-sounds`; a
-  context WebKit left suspended or interrupted resumes on the next cue) —
+  behind one remembered switch (`sounds`, `setSounds`, `watchSounds`,
+  localStorage `dither-sounds`; a context WebKit left suspended or
+  interrupted resumes on the next cue; framework free, so a model calls
+  `play` from it, and a part reads the switch through `sound-switch.ts`'s
+  `soundsOn`) —
   `follow.ts` — `followPointer`, the one way a drag follows its pointer
   (Touch and iOS, below) —
   `long-press.ts` — `installLongPress`, the Studio's polyfill for the
@@ -555,7 +554,8 @@ around this tree (entries, routes, the build, how Solid is written) is
   a value. Names come from the element (`stack`, `row`, `grid`, `layer`,
   `frame`, `box`, `text`, a component's name without `Dither`, a literal's
   first utility), one per distinct rule set, inline `style` folded into the
-  element's rule. The preference (`shared/lib/restyle.ts`'s signal,
+  element's rule. The preference (`shared/lib/restyle.ts`'s value and
+  watchers, read reactively through `shared/lib/styling-choice.ts`;
   localStorage `dither-styling`) is shared by the docs and the Studio.
   `code.get { id, styling? }` and the `get_code` tool return the component
   restyled (`tailwind` default, junk fails); the export dialog's `styling`
@@ -944,19 +944,19 @@ around this tree (entries, routes, the build, how Solid is written) is
   `AGENTS.md`, `pages/landing/chapters.css`): its keys, picked segments,
   cards and panels are fills on one raised ground, never rings or tags;
   its only hairlines are the frame's.
-- Entry (`src/entry-client.tsx`) mounts the app with SolidStart's
-  `mount`, which takes the prerendered page over in place where the
-  address is the one it was rendered at (`renderedAt`: a static host's
-  trailing slash is that address) and renders it anew over its bytes
-  elsewhere: the prerendered page is what a crawler reads and what paints
-  first, and kit components gate on measured state (chart `ctx.ready`,
-  mount flags), settling after the take-over. The display face is preloaded with each page's
-  HTML, and each page's head carries the site's speculation rules
+- The app hydrates the prerendered page whole (standard SvelteKit, no
+  islands: the user's call); before it does, `hooks.client.ts`'s `init`
+  installs the hand, sends a legacy hash address to its route and waits
+  for the page's stylesheets (`app/sheets-ready.ts`). The prerendered
+  page is what a crawler reads and what paints first, and kit components
+  gate on measured state (chart `ctx.ready`, mount flags), settling after
+  hydration. The display face is preloaded with each page's HTML, and
+  each page's head carries the site's speculation rules
   (`speculationRules` in `app/page-reveal.ts`: the landing and the docs
   rendered ahead when a pointer rests on a link to them, the Studio only
   fetched, the cards' renderer, the player and the kit's sources never;
   Chromium only, and off under DevTools), both set by the shell
-  (`src/entry-server.tsx`). `tests/first-paint.spec.ts`.
+  (`app/shell.ts`, stamped by `hooks.server.ts`). `tests/first-paint.spec.ts`.
 - Docs sections are DIRECT children of `.docs-flow` (`pages/docs/DocsPack.tsx`,
   the flow's island): each is prerendered as its own page
   (`routes/docs/[section].tsx`), which holds only its section's pack
@@ -965,17 +965,12 @@ around this tree (entries, routes, the build, how Solid is written) is
   a row in `DOCS` (`docs/groups.ts`) and its loader, every section a
   pack's `DocSection`.
   New section wrappers must stay direct children of `.docs-flow`.
-- Static pages and islands (`shared/lib/island.tsx`; the contract is
-  `../AGENTS.md`'s): `Static` is the ONE boundary between a page's bytes
-  and its script, `islands({...})` the ONE table of a page's islands, and
-  an island is a module of the page's slice (`pages/landing/InsideArt.tsx`,
-  `pages/docs/DocsHeader.tsx`) or of `shared/ui` (`AdSlot`), never a
-  slice's index, since its chunk's stylesheets are read by its module's
-  id. Rendered in a browser (a spec, a page rendered anew) an island is a
-  lazy part. Islands share the page's module state (the styling, the
-  sounds, the theme) as one app does. What moves on a static page's bytes
-  (the rise, the scroll scenes, the press) needs no island: it is the
-  classes the server renders (Motion, below).
+- One app per page, its module state (the styling, the sounds, the
+  theme) shared by every part. What moves on a page's bytes (the rise,
+  the scroll scenes, the press) is the classes the server renders
+  (Motion, below); a browser-only heavy part (a shader, the model
+  parsers) loads with `{#await import(...)}` once `onMount` opens its
+  `{#if}`, so neither its chunk nor its work reaches the server render.
 - Motion (the user's call: "I don't want any animations to be JS; I want
   them to be no JS and be class names"): every motion of the site's own
   is a class's CSS, a transition, `@keyframes` or a scroll-driven
@@ -1015,10 +1010,10 @@ around this tree (entries, routes, the build, how Solid is written) is
   `.rise-open` (the first screen's) 900ms as the page opens, the words 60ms
   apart, then the blocks 90ms apart. On a page that turns with the reader's theme (`TURNS_WITH_THEME`
   in `pages/docs/heads.ts`: the docs and the Studio) `THEME_HEAD_SCRIPT`
-  (`shared/lib/useTheme.ts`, reading `STORAGE_KEYS.theme`) sets the
+  (`shared/lib/theme.ts`, reading `STORAGE_KEYS.theme`) sets the
   stored theme on `<html>` before the first paint, so a reader in light
   never meets the dark bytes until the app mounts. The theme toggle
-  (`useTheme`'s `turn`) starts the one view transition of the `theme`
+  (`useTheme`'s `turn`, `shared/lib/useTheme.svelte.ts`) starts the one view transition of the `theme`
   type (`THEME_TURN`; where the browser has typed view transitions and
   motion is welcome, else it turns at once), and the stylesheet prints the
   new theme in over the old one through the 16 ranks, 4px cells, 480ms.
@@ -1064,7 +1059,7 @@ around this tree (entries, routes, the build, how Solid is written) is
   the mark's ember heart and antenna tips;
   poses idle, blink, hop, wave and fly, where the antennae fold into a
   rotor whose `turn` steps it round; `mascotParts` hands its parts, a
-  row up off the ground, to the sprite); `Mascot.tsx` draws it as a
+  row up off the ground, to the sprite); `Mascot.svelte` draws it as a
   decorative SVG in `currentColor` of the sprite's parts (antennae or
   each rotor turn, body, feet, a lid on the eye), posed by `data-pose`
   and `data-alive` and moved by `Mascot.css` alone, no timer: standing a
@@ -1085,7 +1080,7 @@ around this tree (entries, routes, the build, how Solid is written) is
   inlined sheet weighed on every page more than the inline glyphs it
   replaced. `ToolMark`, `BrandMark` (its own mark; another grid's
   `cells` draws its runs inline), `Mascot` and, through the kit's
-  `IconSprite` context `app.tsx` provides, every `DitherIcon` on a site
+  `IconSprite` context `routes/+layout.svelte` provides, every `DitherIcon` on a site
   page `<use>` it. What is drawn to an image or exported draws its own
   paths (`IconSprite` set back to `null`): a docs demo and its workbench
   (`DemoCard`), every Studio frame (`FrameRenderer`). Guarded by
@@ -1096,7 +1091,7 @@ around this tree (entries, routes, the build, how Solid is written) is
   brand's diamond on the door, ember tail light, bone headlight, wheels
   whose spokes turn a step a frame), `drivenCells` seats the mascot in
   its cockpit (only what stands over the door line shows);
-  `MascotCar.tsx` draws them, its wheels turning while `driving` by
+  `MascotCar.svelte` draws them, its wheels turning while `driving` by
   `MascotCar.css` alone, as the rotor steps: `cells.ts`'s `stepCells`
   splits the wheel turns into what they share (drawn once) and each
   turn's own cells (a `.car-turn` group, `--turn` its place), shown for
