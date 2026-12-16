@@ -37,6 +37,7 @@ export type BlurTextProps = {
 }
 
 export type CaptionProps = {
+  /** @default "muted" */
   tone?: "muted" | "faint"
   class?: string
   /** @docs content */
