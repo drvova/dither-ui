@@ -38,7 +38,8 @@
   let pinned = $state(false)
   let auto = $state(true)
 
-  const markers: HTMLElement[] = []
+  // Each notch, bound as it renders with the pin.
+  const markers = $state<HTMLElement[]>([])
   let io: IntersectionObserver | null = null
   let wide: MediaQueryList | null = null
   const inBand = new Set<number>()

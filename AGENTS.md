@@ -753,7 +753,7 @@ Default section order:
   what a reader cannot see, never stays held, and every stop shows its
   focus; a dialog takes focus in, a modal keeps it, Escape closes it and
   focus returns to its key. The walk's `--a11y` pass holds it on every
-  page, `packages/site/tests/site/page-reading.spec.tsx` on the built
+  page, `packages/site/tests/site/page-reading.spec.ts` on the built
   pages in the gate.
 - Studio serves Svelte developers and visual designers equally. Use the durable
   audience, interaction, and aesthetic contract in `.impeccable.md` for UI work.

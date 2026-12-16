@@ -296,7 +296,7 @@ around this tree (entries, routes, the build, how Solid is written) is
   build keeps as `404.html` for the host to serve. Each page's
   crawler-visible metadata is rendered into its file from one head table
   (`pages/docs/heads.ts`, its titles `shared/config/titles.ts`
-  `ROUTE_TITLES`; `tests/site/heads.spec.tsx`), a docs section's
+  `ROUTE_TITLES`; `tests/site/heads.spec.ts`), a docs section's
   from `seo.ts` (see `pages/AGENTS.md`). The routes are SolidStart's file
   routes (`AGENTS.md`); a legacy hash address is sent to its
   page before the app mounts (`shared/lib/legacy.ts`). Internal app links

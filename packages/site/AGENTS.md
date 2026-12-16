@@ -163,7 +163,13 @@ Until the landing, the docs and the Studio stand, `npm run build` is
   build; `tests/site/css-motion.spec.ts` bundles its page,
   `css-motion-page.ts` over `CssMotionPiece.svelte`, and reads it in
   Chromium) and `npm run build` (the prerender; a link to nothing fails
-  it).
+  it). A spec mounts a part with `@testing-library/svelte` (`render`,
+  its `fireEvent`); a snippet, a held value or two parts in one tree go
+  through a small helper `.svelte` beside the specs (`Controlled.svelte`
+  holds a `modelValue` as its page would). `heads.spec.ts` and
+  `page-reading.spec.ts` also read the built pages when a build stands;
+  the chart prints' move to files is checked once the post-build has
+  drawn the cards (`og/home.png`).
 
 ## Child DOX Index
 

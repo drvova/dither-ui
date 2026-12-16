@@ -99,7 +99,7 @@ in the page's folder.
   apart, `--rise-words` on the holder); without scroll timelines, under
   reduced motion or with no script everything stands; the bento keeps its
   own reveal and the footer its own motion; every riser stands inside a
-  holder, `tests/site/landing.spec.tsx`), `.lead` and `.more-link` (an underline that inks on hover, a
+  holder, `tests/site/landing.spec.ts`), `.lead` and `.more-link` (an underline that inks on hover, a
   24px target through padding cancelled by a negative margin), `.key` (a
   filled shape on `--surface`, never a ring), `.seg` (`aria-pressed`
   buttons, quiet labels, the pressed one filled with `--surface`), and
@@ -170,7 +170,7 @@ in the page's folder.
   `(hover: hover)`, since a tap's hover sticks on a phone) and the menu key's bands
   part on a hover (none of it under reduced motion). A focused band rings
   in the ring ink with the ground inside it. `menu.ts` (fills, seam, wipe) and `site-header.css` (the capsule and the sheet)
-  are the one tables and stylesheet; `tests/site/shared.spec.tsx` opens
+  are the one tables and stylesheet; `tests/site/shared.spec.ts` opens
   and shuts it. A pointer on one of the nav's links fills that link's own
   ground (`.site-nav .nav-a:hover`, a colour's time; it never travels
   between links, which only a script could do). It stays positioned
@@ -547,7 +547,7 @@ in the page's folder.
   `onMoving` as its moment starts (the first time or again) and `onSettled`
   when home (at once when it does not move), so a parent keeps one moving
   layer at a time; the brand's moment cases of
-  `tests/site/landing.spec.tsx` hold the replay.
+  `tests/site/landing.spec.ts` hold the replay.
   `tests/landing-facts.spec.ts` holds the mark's cells to the diamond, the
   four places to four different moves, each move's opening (rain's one
   line, converge's rows at the edges, strike's stack at the carriage), and every place's moment: home inside five seconds, every
@@ -681,7 +681,7 @@ in the page's folder.
   toggle what it just started. Chips stay under reduced motion, where
   every surface paints one frame and holds it.
 - Mounting reads no layout (the mounting cases of
-  `tests/site/landing.spec.tsx`): a read of a
+  `tests/site/landing.spec.ts`): a read of a
   box, `scrollY` or `offsetParent` while the landing mounts forced a
   layout of the whole page that the rest of the mount then undid (about
   350ms of a 4x-throttled load, now about 30ms). A reading waits for the
