@@ -4,6 +4,7 @@
 <script lang="ts">
   import { cn } from "../../tailwind/lib.ts"
   import Input from "./Input.svelte"
+  import type { HTMLInputAttributes } from "svelte/elements"
   import type { EmailInputProps } from "./props"
 
   let {
@@ -24,7 +25,7 @@
   inputmode="email"
   modelValue={modelValue ?? ""}
   {placeholder}
-  {autocomplete}
+  autocomplete={autocomplete as HTMLInputAttributes["autocomplete"]}
   {disabled}
   {invalid}
   class={cn(className)}

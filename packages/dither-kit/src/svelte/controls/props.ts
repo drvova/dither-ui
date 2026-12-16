@@ -288,7 +288,7 @@ type EmailOwn = {
    * @default "" */
   modelValue?: string
   placeholder?: string
-  autocomplete?: HTMLInputAttributes["autocomplete"]
+  autocomplete?: string
   disabled?: boolean
   invalid?: boolean
   class?: string
@@ -323,7 +323,7 @@ type PhoneOwn = {
    * @default "" */
   modelValue?: string
   placeholder?: string
-  autocomplete?: HTMLInputAttributes["autocomplete"]
+  autocomplete?: string
   disabled?: boolean
   class?: string
   onUpdateModelValue?: (value: string) => void

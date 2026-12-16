@@ -5,6 +5,7 @@
   import { formatPhone } from "../../engine/control-input.ts"
   import { cn } from "../../tailwind/lib.ts"
   import Input from "./Input.svelte"
+  import type { HTMLInputAttributes } from "svelte/elements"
   import type { PhoneInputProps } from "./props"
 
   let {
@@ -24,7 +25,7 @@
   inputmode="tel"
   modelValue={modelValue ?? ""}
   {placeholder}
-  {autocomplete}
+  autocomplete={autocomplete as HTMLInputAttributes["autocomplete"]}
   {disabled}
   class={cn(className)}
   onUpdateModelValue={(v) => onUpdateModelValue?.(formatPhone(v))}
