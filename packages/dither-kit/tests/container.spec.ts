@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "rstack/test"
 import { CONTAINER_SCALE, quantize, resolveCq, type CqScale } from "../src/engine/containers"
 
@@ -68,5 +69,17 @@ describe("quantize", () => {
   it("passes non-finite values through untouched", () => {
     expect(quantize(NaN, 8)).toBeNaN()
     expect(quantize(Infinity, 8)).toBe(Infinity)
+  })
+})
+
+describe("DitherContainer's stylesheet", () => {
+  it("ships container-relative keyframes with no viewport units", () => {
+    const sheet = readFileSync(new URL("../src/engine/DitherContainer.css", import.meta.url), "utf8")
+    const start = sheet.indexOf("@keyframes dither-cq-traverse")
+    expect(start).toBeGreaterThan(-1)
+    const keyframes = sheet.slice(start)
+    for (const move of ["translateX(-100cqw)", "translateX(100cqw)", "translateY(-100cqh)", "translateY(100cqh)"])
+      expect(keyframes).toContain(move)
+    expect(keyframes).not.toMatch(/translate[XY]\(-?[\d.]+v[wh]\)/)
   })
 })

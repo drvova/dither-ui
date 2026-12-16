@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Self-contained SolidJS component library: charts, buttons, avatars, gradients and
+Self-contained Svelte 5 component library: charts, buttons, avatars, gradients and
 images rendered through one ordered-dither (Bayer 4x4) engine. Interactive
 surfaces use canvas; deterministic surfaces can use the dependency-free RGBA
 compiler and a packaged image URL. This package is the product, and its
 `src/` the one folder a reader copies; the site (`packages/site/`) is its
 showcase and editor. Paths here are from this package's root, and a
-layer's folder (`engine/`, `solid/`, `tailwind/`) is under `src/`; another
+layer's folder (`engine/`, `svelte/`, `tailwind/`) is under `src/`; another
 package's paths are from the repository's root.
 
 ## Ownership
@@ -19,25 +19,27 @@ package's paths are from the repository's root.
   units), the score engine (a film's soundtrack from its cut),
   container-query scales, chart roots/contexts and the charts' SVG print,
   canvas painters, and the public component set.
-- Consumers import ONLY what `package.json` `exports` declares: the Solid
-  layer's index (`@dither-ui/kit`, `src/solid/index.ts`; a reader who copied
-  `src/` aliases `@dither-kit` to its `solid/`), the engine's public API
+- Consumers import ONLY what `package.json` `exports` declares: the Svelte
+  layer's index (`@dither-ui/kit`, `src/svelte/index.ts`; a reader who copied
+  `src/` aliases `@dither-kit` to its `svelte/`), the engine's public API
   where nothing renders (`@dither-ui/kit/engine`, `src/engine/api.ts`), and a
   single file by its name, extension included
-  (`@dither-ui/kit/engine/<file>`, `@dither-ui/kit/solid/<file>`,
+  (`@dither-ui/kit/engine/<file>`, `@dither-ui/kit/svelte/<path>`,
   `@dither-ui/kit/tailwind/<file>`). `@dither-ui/kit/testing/<file>` is
   `tests/support/`: the fake browser the component specs of this package
-  and of the site run in (`paint.ts`: a 2D canvas that remembers what it
-  shows), never shipped (`files` is `src`).
+  and of the site run in (`world.ts`: observers and frames a spec steps;
+  `paint.ts`: a 2D canvas that remembers what it shows; `fake-gl.ts`: a
+  WebGL whose driver compiles when told), never shipped (`files` is `src`).
 - Depends on no package of this workspace (`tests/workspace.spec.ts` at
-  the root).
+  the root). Peers: `svelte` 5, `d3-scale`, `d3-shape`, `clsx`,
+  `tailwind-merge`, and `three` with `@threlte/core` for `DitherWorld`'s
+  GPU engine (loaded only when a world first asks for the GPU).
 
 ## Layers
 
 One kit, in folders under `src/`. File names are unique across the engine
-and the runtime; a component's file has one name in `solid/` and in its
-generated twin. Inside the kit every import is relative
-(`../engine/pixel`).
+and the runtime. Inside the kit every import is relative
+(`../engine/pixel.ts`).
 
 - `engine/` — every module that carries no class name and no framework:
   palette, pixel, raster, the painters and backgrounds' renderers, the
@@ -45,13 +47,13 @@ generated twin. Inside the kit every import is relative
   family's types (`chart-types.ts`),
   timing, sequence, clock, wipe, keyframes, score, parsers and GL engines,
   `copy-text.ts`, `image.ts` (the dithered image's options, settings,
-  paint and runtime, which every framework layer binds), `wasm.ts` (the
+  paint and runtime, which the layer binds), `wasm.ts` (the
   door to the WebAssembly pixel routines, below), `theme.css`, `theme.ts` and `base.css` (the scoped
-  box-model base every layer assumes), `tone.ts` and the stylesheet it
+  box-model base the layer assumes), `tone.ts` and the stylesheet it
   writes, `tones.css` (the dither as class names), and every component's
-  stylesheet (`<Name>.css`, `chart.css`, `fill-layers.css`: one copy each
-  layer imports, never a copy in a layer). The rules both framework
-  layers need are written here once: the text family's formatters and
+  stylesheet (`<Name>.css`, `chart.css`, `fill-layers.css`: one copy the
+  layer imports, never a copy in the layer). The rules a component follows
+  are written here, never in its markup: the text family's formatters and
   motion (`text-format.ts`, `text-motion.ts`), the controls' paint and
   input rules (`control-paint.ts`, `control-input.ts`), the surfaces'
   paint (`surface-paint.ts`, `avatar.ts`, `console.ts`, `schedule.ts`,
@@ -61,93 +63,116 @@ generated twin. Inside the kit every import is relative
   swipes, `sequence.ts`' animation phase) and the keyboard paths
   (`keys.ts`: traps, focus scopes, roving groups, tablists, toolbars);
   `tests/shared-rules.spec.ts` holds them. It imports only `d3-*` and itself,
-  never a framework or a styling layer (`tests/solid-kit.spec.ts`).
+  never a framework or a styling layer (`tests/svelte-kit.spec.ts`).
   Behaviour lives here: where a
   runtime must follow a component's lifecycle, a core holds the behaviour
   (`surface-loop.ts`, the loop behind every generative surface;
-  `visibility.ts`) and the framework's binding is a few lines over it
-  (`src/solid/runtime/`). A core touches nothing when made (a server render
+  `visibility.ts`) and the layer's binding is a few lines over it
+  (`src/svelte/runtime/`). A core touches nothing when made (a server render
   makes one per surface) and listens only between `mount` and `dispose`
   (`tests/surface-loop.spec.ts`). `api.ts` is the engine's public API,
-  every framework-free name a consumer gets; each layer's index re-exports
+  every framework-free name a consumer gets; the layer's index re-exports
   it whole and never lists the engine again.
 - `tailwind/` — the Tailwind layer's framework-free modules, the `.ts`
   files that write Tailwind classes (`lib.ts`'s `cn`, `control.ts`'s
   `CONTROL` / `CONTROL_INVALID` / `CONTROL_BUTTON` / `POPOVER`), and
-  `kit.css`, the standalone
-  stylesheet's entry. It holds no component.
-- `solid/` — the components: one `.tsx` per component, exported from
-  `src/solid/index.ts` (the public API) with its own `<Name>Props` type, plus
-  the chart roots (`cartesian-root.tsx`, `polar-root.tsx`, `area-chart.ts`,
-  `bar-chart.ts`, `pie-chart.ts`, `radar-chart.ts`). It imports the engine
-  (`../engine/`), the Tailwind layer's modules (`../tailwind/lib`,
-  `../tailwind/control`, never a copy) and its runtime, `src/solid/runtime/`:
-  `surface.ts` (`createDitherBackground`, the surface loop bound to a
-  component), `screen.ts` (the print screen as context: `useScreen`,
-  `useDitherMatrix`, `useLabelMatrix`, `useVariantMatrix`),
-  `fill-layers.tsx` (`LabelFill`: a labelled fill's layers as tone
-  classes, with `engine/fill-layers.css`, its one stylesheet, shared with
-  the Svelte layer),
-  `visibility.ts` and `in-view.ts` (the loop gates: `createCanvasVisibility`,
-  `createInviewLoop`), `kit-time.ts` (`createKitTime`: the kit clock's
-  moment as a signal for a component that changes on a cadence; see the
-  clock bullet), `field.ts` (a field's ids and error for the control
-  inside it), `toast.ts` (the toast store), `presence.tsx`
-  (`<Presence when name>`: an element enters and leaves through six class
-  names, `<name>-enter-from` / `-enter-active` / `-enter-to` and the three
-  `-leave-*`, so a transition is a plain stylesheet), and the chart
-  family's (`chart-context.ts`, `common-context.ts`, `polar-context.ts`,
-  `series-context.ts`, `use-chart-dimensions.ts`, `chart-plot.tsx`
-  (`PlotFrame`: every family's print at the margins, or the precompiled
-  image, the bloom over it and its marks; `Cells`, `Inks`) under
-  `cartesian-plot.tsx`, `bar-plot.tsx` and `polar-plot.tsx` (the pie's
-  and the radar's), and `chart-layer.tsx`, which sorts a chart root's
-  children into its back, front and DOM layers and stacks them in the
-  root's one `<svg>`).
-  Conventions: props are never destructured (defaults through `mergeProps`,
-  a control's own props apart from the element's through `splitProps`, the
-  rest spread on the element so listeners and ARIA reach it); elements are
-  `let` variables set by a function ref (`ref={(el) => (wrap = el)}`,
-  an assignment the linter can see) and handed to the runtime as
-  accessors; derived values are `createMemo`; lifecycle work sits in
-  `onMount` with its `onCleanup` inside, so a server render runs none of
-  it; inline styles use CSS property names. A change is reported through
-  an `on<Event>` callback prop (a two-way value is `modelValue` with
-  `onUpdateModelValue`); content is `children`, a function of its scope
-  where the component hands one down, and a named region is a prop of its
-  name; what a component exposes goes to a `ref` callback, typed
-  `<Name>Api`; an id is `createUniqueId()`, so a server render and the
-  browser agree; a component's own stylesheet is the engine's
-  `engine/<Name>.css`, which every layer imports (the Solid layer as
-  `../engine/<Name>.css`), its rules nested under a root hook class `dk-<name>` where a selector is
-  not already the component's own; a component's own listener on an
-  element that also takes the caller's is a native `on:` listener, so both
-  run, and so an overlay's keys stop at its portal. Held by
-  `tests/solid-kit.spec.ts` (every component in the index, the engine's
-  API handed on whole, no framework in the engine) and the component specs
-  in `tests/solid/`.
+  `kit.css`, the standalone stylesheet's entry (its `@source` is
+  `../svelte/`). It holds no component.
+- `svelte/` — the components: one `.svelte` per component, in a folder a
+  family (`backgrounds/`, `charts/`, `controls/`, `effects/`,
+  `navigation/`, `overlays/`, `pickers/`, `primitives/`, `shader/`,
+  `surfaces/`, `text/`, `typography/`, `world/`; `DitherImage` and
+  `DitherScreen` at the top), each family with a `props.ts` holding its
+  `<Name>Props` types (the engine's options through `Classed<Options>`,
+  `runtime/props.ts`), all exported from `src/svelte/index.ts` (the public
+  API; a props type from a `.ts` module, never a `.svelte` file's module
+  script, which `tsc` reads as svelte's ambient module). It imports the
+  engine (`../engine/`), the Tailwind layer's modules (`../tailwind/lib.ts`,
+  `../tailwind/control.ts`, never a copy) and its runtime,
+  `src/svelte/runtime/`: `surface.svelte.ts` (`useDitherBackground`, the
+  surface loop bound to a component), `screen.svelte.ts` (the print
+  screen as context: `provideScreen`, `useScreen`, `useDitherMatrix`,
+  `useLabelMatrix`, `useVariantMatrix`, `DitherScreenProps`),
+  `LabelFill.svelte` (a labelled fill's layers as tone classes, with
+  `engine/fill-layers.css`), `visibility.svelte.ts` and `in-view.svelte.ts`
+  (the loop gates: `useCanvasVisibility`, `useInviewLoop`),
+  `kit-time.svelte.ts` (`useKitTime`: the kit clock's moment for a
+  component that changes on a cadence; see the clock bullet),
+  `field.svelte.ts` (`provideField`/`useField`: a field's ids and error
+  for the control inside it), `toast.svelte.ts` (the toast store),
+  `style.ts` (`styleOf`: a style object as a `style` attribute) and
+  `Presence.svelte` (an element enters and leaves through six class names,
+  `<name>-enter-from` / `-enter-active` / `-enter-to` and the three
+  `-leave-*`, its child handed an attachment for the element that moves,
+  so a transition is a plain stylesheet). The chart family's runtime is
+  `svelte/charts/runtime/` (`chart-context.svelte.ts`,
+  `common-context.ts`, `polar-context.svelte.ts`, `series-context.ts`,
+  `dimensions.svelte.ts`, `PlotFrame.svelte`: every family's print at the
+  margins, or the precompiled image, the bloom over it and its marks;
+  `Cells.svelte`; `CartesianPlot.svelte`, `BarPlot.svelte`,
+  `PiePlot.svelte`, `RadarPlot.svelte`; `layers.svelte.ts` and
+  `ChartLayers.svelte`, which sort a chart root's children into its back,
+  front and DOM layers and stack them in the root's one `<svg>`).
+  Conventions: a component binds an engine core to its life and nothing
+  more: props destructured from `$props()` with their defaults (each its
+  own signal, so one changing re-runs only what reads it; the rest spread
+  on the element so listeners and ARIA reach it), derived values
+  `$derived`, the core mounted in `onMount` (its cleanup returned, so a
+  server render runs none of it), handed new state in an `$effect`;
+  elements are `bind:this` variables handed to the runtime as getters. A
+  change is reported through an `on<Event>` callback prop (a two-way
+  value is `modelValue` with `onUpdateModelValue`); content is
+  `children`, a snippet taking its scope where the component hands one
+  down, and a named region is a snippet prop of its name; what a
+  component exposes goes to a `ref` callback, typed `<Name>Api`; an id is
+  `$props.id()`, so a server render and the browser agree; a component's
+  own stylesheet is the engine's `engine/<Name>.css`, its rules nested
+  under a root hook class `dk-<name>` where a selector is not already the
+  component's own; a component's own listener on an element that also
+  takes the caller's runs beside it, and an overlay's keys stop at its
+  portal. Each is exported under its index name (`DitherAurora`,
+  `DitherRadar` for `RadarSweep`, ...). Held by `tests/svelte-kit.spec.ts`
+  (the layer's components all reached from the index, the engine's API
+  handed on whole, no framework in the engine) and the component specs in
+  `tests/svelte/`.
+- `svelte/backgrounds/`: each generative background is a spec
+  (`<name>.ts`: its props, defaults, cell, grid cap, the params it
+  derives, what restarts it and its paint) and a one-line `<Name>.svelte`
+  handing that spec to `Background.svelte`, the one binding every
+  background shares (`spec.ts` the contract): how a background mounts,
+  holds, reprints, pauses and restarts lives once there and in
+  `useDitherBackground`. A spec that follows the pointer says when
+  (`pointer.follows`) and how slowly (`pointer.dampening`);
+  `Background.svelte` owns the window listener and the easing. A
+  background whose props name its pause, pixel ratio or clock speed
+  otherwise says so in its spec (`paused`, `dpr`, `timeScale`,
+  `staticClock`), and one styled otherwise than by its blend on the art
+  its `styles` (wrapper and art). `useDitherBackground` restarts, repaints
+  and pauses on a new VALUE, never on a source merely told it changed (a
+  list compared item for item).
+- `svelte/world/`: `DitherWorld` over the engine, its GPU engine on
+  Threlte (`ThrelteRaster.svelte` inside the canvas `WorldGpuHost.svelte`
+  makes, `createThrelteWorldGpu` in `threlte-gpu.ts`): the engine's raster
+  shaders as three.js materials, drawn into a two-attachment render target
+  and read back through the engine's `unpackRaster`. three.js and Threlte
+  load only when a world first asks for the GPU, the canvas is mounted
+  into a box never in the page, Threlte's own frame loop is off (each
+  raster renders when the world's surface loop asks), and a held frame
+  the CPU printed meanwhile prints again once the engine stands.
 - A file name is one component: a chart's series part and a background
-  never share one (`Radar.tsx` is the radar chart's series part, which
-  registers its texture with the chart; the sweep background is
-  `RadarSweep.tsx`, exported as `DitherRadar`;
-  `tests/solid/charts.spec.tsx` holds it).
-- The StyleX twin is a package of its own, `@dither-ui/kit-stylex`, GENERATED
-  from `solid/` (`packages/dither-kit-stylex/AGENTS.md`): never edit a
-  generated file; edit the Solid file and run
-  `npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts`,
-  which fails on any drift. What the Solid source keeps to, so the
-  generator can carry it: classes in class position (`class`, `classList`
-  as a plain object, `cn()` arguments, and the constants, records and
-  functions those reach), a composition returning classes or lists, never
-  a `cn()` string fed into another list, never `+` or a class glued to an
-  expression in a template literal, no `!important`; a rule about another
-  element's state (a parent's hover, a `:has()`) lives in the component's
-  own stylesheet on its hook classes, which both layers share; a utility
-  that needs a selector StyleX cannot say (`group-*`, `peer-*`, `has-*`,
-  `*:`, an arbitrary `[&...]`) stays out of class strings. The generator
-  refuses anything else by file and line and writes nothing for that file.
-- A module that carries neither classes nor Solid goes in `engine/`; a new
-  component goes in `solid/` and reaches shared logic through `../engine/`.
+  never share one (`charts/Radar.svelte` is the radar chart's series part,
+  which registers its texture with the chart; the sweep background is
+  `backgrounds/RadarSweep.svelte`, exported as `DitherRadar`).
+- A module that carries neither classes nor a framework goes in `engine/`;
+  a new component goes in its family's folder under `svelte/` and reaches
+  shared logic through `../../engine/`.
+- Parity: the Svelte layer replaced a Solid layer that is gone. Its
+  component specs hold it to what the Solid layer rendered and painted on
+  the same scenarios, recorded once in `tests/svelte/reference/<spec>.json`
+  (read by `tests/support/parity.ts`'s `reference()`/`both()`, keyed by
+  the test's name and its comparison's place in it). A reference is never
+  re-recorded: a change that moves a component's output on purpose
+  rewrites that entry by hand, in the same change, and says why.
 
 ## Local Contracts
 
@@ -166,10 +191,9 @@ generated twin. Inside the kit every import is relative
 - Covers: `src/engine/cover.ts` holds every loop under a layer that covers
   the page (`coverPage(el)` raises it, `coverPage(null)` lifts it): the
   loop gates (the engine's `watchVisibility`, so the surface loop and every
-  canvas loop gated on it, and the Solid runtime's `createInviewLoop`) read a covered element as out of
+  canvas loop gated on it, and the Svelte runtime's `useInviewLoop`) read a covered element as out of
   view and wake as the cover lifts; loops inside the covering layer run on.
-  `tests/surface-loop.spec.ts` and the cover's cases in
-  `tests/solid/carried.spec.tsx`.
+  `tests/surface-loop.spec.ts`.
 - UI motion is class names (the user's call: "no JS, class names"): what
   a component's DOM does as it moves (a panel's height, an overlay's
   entrance, a word turning, letters typed or decrypted, a count rolling, a
@@ -215,9 +239,8 @@ generated twin. Inside the kit every import is relative
   the `IconSprite` context it is one `<use>` of the sprite the context
   names: a file's URL (an app's own sprite carrying `iconSymbols()`) or
   `""` for a `DitherIconSet` mounted in the page; `null` again inside a
-  subtree drawn to an image. The Icon cases of
-  `tests/solid/carried.spec.tsx` and the IconSet case of
-  `tests/solid/w2part7.spec.tsx`.
+  subtree drawn to an image. The icon cases of
+  `tests/svelte/primitives.spec.ts`.
 
 - `DitherCommand` is modal: Escape closes, Tab never leaves it (focus
   returns to its input; the list is arrow-driven), focus restores to the
@@ -252,8 +275,9 @@ generated twin. Inside the kit every import is relative
 
 - Zero imports from any other package — the kit must stay copy-out
   portable (docs promise: "copy the folder, alias it"). Dependencies:
-  solid-js, d3-scale, d3-shape, clsx, tailwind-merge and Tailwind classes
-  only (peer dependencies; `@stylexjs/stylex` is the StyleX package's).
+  svelte, d3-scale, d3-shape, clsx, tailwind-merge and Tailwind classes,
+  with three and `@threlte/core` for the world's GPU engine (peer
+  dependencies).
 - `palette.ts` is the single source of color truth: 7 seeds, each resolving
   fill/line/star hues, and a raw hue's fill (`hueFill`, which `pixel.ts`
   hands on). Swatch CSS vars in `packages/site/src/app/styles.css`
@@ -270,7 +294,7 @@ generated twin. Inside the kit every import is relative
   `matrix[y & 3][x & 3]` painter takes any of them; `screenMatrix(screen,
   seed?)` jitters one exactly as `pixelMatrixFromSeed` jitters Bayer (the
   same bytes for `bayer`).
-- `src/solid/runtime/screen.ts` is the ONE way a surface gets its matrix:
+- `src/svelte/runtime/screen.svelte.ts` is the ONE way a surface gets its matrix:
   `useDitherMatrix(() => seed)` reads the screen a `DitherScreen` around
   it provides (`ScreenContext`; Bayer without one), seeded as ever;
   the charts' contexts expose the same as `matrixOf(variant)`
@@ -283,8 +307,9 @@ generated twin. Inside the kit every import is relative
   `precompile.ts` takes a `screen` option for surfaces that raster
   through it (the gradient passes its screen, the button does not).
   `DitherScreen` is only the provider (`screen`, default `diagonal`, its
-  children). Pinned by `tests/screens.spec.ts` (the matrices) and the
-  `DitherScreen` cases in `tests/solid/carried.spec.tsx`.
+  children). Pinned by `tests/screens.spec.ts` (the matrices), the
+  `DitherScreen` cases of `tests/svelte/charts.spec.ts` and the screened
+  scenarios of `tests/svelte/backgrounds.spec.ts`.
 - `timing.ts` is the pure temporal core: DOM-free and clock-free. `steps()` is
   spec-locked to the css-easing-1 positions (jump-end/start/none/both),
   `frameSteps` derives a `frame(fps)` cadence, `frameIndex` is the wall-clock
@@ -314,7 +339,7 @@ generated twin. Inside the kit every import is relative
   `steps()` composes into a sequence. Stagger origins (`start`/`center`/`end`/
   `edges`/index) live in the exported `staggerDelay`. Yoyo settling is
   continuous with the active legs: odd `loop` ends at 1, even at 0 — never
-  jump a settled track. `Sequence.tsx` is the same stagger in CSS
+  jump a settled track. `effects/Sequence.svelte` is the same stagger in CSS
   (`Sequence.css`): at start (again on `restartKey`) it lays each child's
   `staggerDelay` as `--seq-delay` and the group's duration, loops, yoyo
   (`alternate`) and easing as custom properties, and every child plays
@@ -326,7 +351,7 @@ generated twin. Inside the kit every import is relative
   steps a cycle in its place. It starts on view, holds while paused or out
   of view; reduced motion stands every child at its end (`--seq-end`).
   `tests/sequence.spec.ts` (algebra) and the `Sequence` cases of
-  `tests/solid/carried-motion.spec.tsx` pin both halves.
+  `tests/svelte/effects.spec.ts` pin both halves.
 - `clock.ts` is the director — external ownership of time. Free-running,
   every animated surface owns its own rAF loop on wall time. `seek(ms)`
   directs them: the loops stand down and each surface paints exactly the
@@ -345,7 +370,7 @@ generated twin. Inside the kit every import is relative
   chart's entrance and sparkles are `dk-*` CSS animations
   (`engine/chart.css`), directed like the rest below; spinner, skeleton, progress, avatar and `CurvedLoop` are pure functions
   of the moment. A canvas that changes on a cadence reads the moment from
-  `src/solid/runtime/kit-time.ts` (`createKitTime(host, reduced)`: the
+  `src/svelte/runtime/kit-time.svelte.ts` (`useKitTime(host, reduced)`: the
   run's own ms, advanced by frames while in view, a step at most 100ms, at
   0 under reduced motion unless `"run"`; the directed moment, no frames,
   while directed; on release the run goes on from where it stood), never a
@@ -378,12 +403,12 @@ generated twin. Inside the kit every import is relative
   directs its SVG in `onMount` (`tests/design-doc.spec.ts` at the root
   finds them), and its first value is the still attribute, so a timeline
   that never runs (Firefox freezes SMIL on a page without script) shows the
-  same filter (the cases in `tests/solid/w2part0.spec.tsx` and
-  `w2part1.spec.tsx`). `directFromHyperframes()` takes direction from
+  same filter (the `ElectricBorder` and `FuzzyText` cases of
+  `tests/svelte/effects.spec.ts` and `tests/svelte/text.spec.ts`). `directFromHyperframes()` takes direction from
   HyperFrames' `hf-seek` events (`detail.time` seconds): the contract the
   Studio's video export and `src/pages/play` rely on. Pinned by
-  `tests/clock.spec.ts` and the directed cases in
-  `tests/solid/carried-motion.spec.tsx`.
+  `tests/clock.spec.ts` and the directed cases of
+  `tests/svelte/surfaces.spec.ts`.
 - The paint law: a surface updated in place paints the same pixels as one
   mounted fresh with the same props at the same clock time. What a
   component shows is derived from its inputs and the moment (a signal of
@@ -421,7 +446,7 @@ generated twin. Inside the kit every import is relative
   strings from pure numbers (cached by key): the same progress gives the
   same mask, `null` at 1 (remove the mask), the 1×1 empty mask at 0 (the
   other way round inverted).
-  `DitherReveal.tsx` applies it to its children: manual `progress` (a
+  `surfaces/DitherReveal.svelte` applies it to its children: manual `progress` (a
   timeline's — it runs no clock of its own), or a timed reveal
   (`duration`/`delay`/`easing`, `restartKey` replays) on the IO-gated rAF
   loop, its delay waited out before the first play and a pause resuming
@@ -434,7 +459,7 @@ generated twin. Inside the kit every import is relative
   built page for art masked shut).
   The Studio's reels cut between frames with it. Pinned by
   `tests/wipe.spec.ts` and the `DitherReveal` cases of
-  `tests/solid/carried-motion.spec.tsx`.
+  `tests/svelte/surfaces.spec.ts`.
 - `transition.ts` is the transition engine: view transitions whose two
   snapshots meet through the wipe. `ditherTransition(update, opts)` runs a
   DOM change through `document.startViewTransition` and masks the new
@@ -480,7 +505,7 @@ generated twin. Inside the kit every import is relative
   controls are its Tab endpoints, never one hidden by CSS); `DitherDrawer`
   wraps its panel in one while `modal`. Pinned by the
   `FocusScope` and `DitherDrawer` cases of
-  `tests/solid/w2part5.spec.tsx`.
+  `tests/svelte/primitives.spec.ts` and `tests/svelte/overlays.spec.ts`.
 - Styling contract: Tailwind is the kit's authoring tool, not a requirement of
   the app around it. `src/engine/theme.css` declares the shadcn-style tokens
   (`--background`, `--foreground`, `--card`, `--popover`, `--muted`,
@@ -494,15 +519,14 @@ generated twin. Inside the kit every import is relative
   under `.dither-kit` through `:where()` at zero specificity.
   `src/tailwind/kit.css` is the standalone entry: the two files plus
   Tailwind's utilities with `source(none)` and `@source` limited to
-  `@dither-ui/kit/tailwind/` and `@dither-ui/kit/solid/`, in the
+  `@dither-ui/kit/tailwind/` and `@dither-ui/kit/svelte/`, in the
   `dither-kit.theme/base/utilities` layers; `packages/tasks/src/kit-css.mjs`
   (`buildKitCss`, called by the site's build, `kitAdd`; `npm run build:css` writes
   the file alone) compiles it with `@tailwindcss/node` + `oxide` into
   `kit/dither-kit.css` in the site's build (served at `/kit/dither-kit.css`),
-  so an app on UnoCSS, vanilla CSS or any CSS-in-JS runs the Solid layer by
+  so an app on UnoCSS, vanilla CSS or any CSS-in-JS runs the Svelte layer by
   loading one file, wraps the region in `.dither-kit`, and wins every cascade
-  against the kit's layered rules (a StyleX app takes the `@dither-ui/kit-stylex`
-  package instead, with `src/engine/theme.css` and `src/engine/base.css`);
+  against the kit's layered rules;
   `class` on any component takes any class name (`cn()` merges Tailwind names,
   passes the rest through). `src/engine/theme.ts` sets the tokens from JS:
   `THEME_TOKENS`, `themeVars` (object of custom properties for inline styles
@@ -545,7 +569,7 @@ generated twin. Inside the kit every import is relative
   the hardware buttons): `:volume-locked` where the engine knows the
   selector (a write there can read back, then revert), else a write that
   must read back.
-- `keyframes.ts` + `DitherStage.tsx` + `DitherLayer.tsx` are the keyframe
+- `keyframes.ts` + `surfaces/DitherStage.svelte` + `surfaces/DitherLayer.svelte` are the keyframe
   engine in container units. `parseLength` turns px numbers and any CSS
   length (`calc()` sums included) into unit terms, `lerpTerms` interpolates
   term by term, `termsToCss` prints one unit plain or several as a
@@ -575,10 +599,10 @@ generated twin. Inside the kit every import is relative
   children every property resolved to px/degrees plus progress, cycle, time, width,
   height — the numbers a canvas painter needs; without a stage it holds
   its first key. Pinned by `tests/keyframes.spec.ts` and the
-  `DitherStage and DitherLayer` cases of
-  `tests/solid/carried-motion.spec.tsx` (hand-stepped frames and
+  `DitherStage` and `DitherLayer` cases of
+  `tests/svelte/surfaces.spec.ts` (hand-stepped frames and
   observers, directed seeks, reduced motion).
-- `containers.ts` + `DitherContainer.tsx` are the container-query engine —
+- `containers.ts` + `primitives/DitherContainer.svelte` are the container-query engine —
   children answer to their OWN box, never the viewport (the responsive half
   of the animation stack). The pure core resolves a content-box width
   against a named `CqScale` with CSS range semantics (min inclusive / max
@@ -589,7 +613,7 @@ generated twin. Inside the kit every import is relative
   quantizes time; step ≤ 0 is identity, output never negative). The wrapper
   sets native `container-type: inline-size` + `container-name` (stylesheet
   `@container` route), observes itself via ResizeObserver `contentRect`
-  (transform-safe, `use-chart-dimensions` precedent; silent without the
+  (transform-safe, the charts' `dimensions.svelte.ts` precedent; silent without the
   observer; through `src/engine/size-watch.ts`'s `watchSize`, the one way
   a kit observer whose report changes layout is applied: on the next
   frame, the latest winning, never inside the observer's delivery, where a
@@ -604,12 +628,11 @@ generated twin. Inside the kit every import is relative
   container-relative reference keyframes `dither-cq-traverse`
   (translateX ±100cqw) and `dither-cq-rise` (translateY ±100cqh): motion
   measured against the query container, small-viewport fallback when none —
-  never vw/vh, never the animated element's own box (the container units
-  cases of `tests/solid/carried.spec.tsx` guard the units and the
-  viewport leak).
+  never vw/vh, never the animated element's own box (`tests/container.spec.ts`
+  reads the stylesheet for the units and the viewport leak).
   Unmount disconnects the observer and clears the timer (leak contract).
   `tests/container.spec.ts` (boundaries, ordering, overlaps, quantize) and
-  the `DitherContainer` cases of `tests/solid/carried-motion.spec.tsx`
+  the `DitherContainer` cases of `tests/svelte/primitives.spec.ts`
   (observer, var/attr writes, scope state, silent-observer fallback) pin
   both halves.
 - Seed-generative contract: a `number` is a deterministic SEED everywhere a
@@ -695,7 +718,7 @@ generated twin. Inside the kit every import is relative
   scrolling page, whose print rides the page (`scrollTrail` moves the heat
   whole cells and lets go of what leaves). Not `PixelTrail` (coarse blocks fading by alpha,
   one cell per event). Guarded by `tests/heat-trail.spec.ts`.
-- `world.ts` + `models.ts` + `world-gl.ts` + `DitherWorld.tsx` are the 3D
+- `world.ts` + `models.ts` + `world-gl.ts` + `world/DitherWorld.svelte` are the 3D
   surface. `models.ts` is the parsers' entry (`MODEL_FORMATS`, `formatOf`,
   `sniffFormat`, `externalResources`, `parseWorld`) over one file a format
   in `models/` (`vrml-grammar.ts`: the tokenizer, the node grammar and a
@@ -856,7 +879,7 @@ generated twin. Inside the kit every import is relative
   `WorldTarget.uv` (s = -1 where a mesh has none).
 - The render graph: every surface on the surface loop is a
   `DitherSurface` — `raster()` (the last painted buffer), `pull(ms)`,
-  `version()`, `canvas()` — returned by `createDitherBackground`, handed
+  `version()`, `canvas()` — returned by `useDitherBackground`, handed
   out by `DitherWorld`/`DitherShader` (their `ref` callback's `{ surface }`)
   and reachable
   from any kit canvas through `surfaceOf(canvas)`. `pull(ms)` is the edge
@@ -906,7 +929,7 @@ generated twin. Inside the kit every import is relative
   context's of the same name: the docs' GLSL-material world drew from
   nothing on its second Run); an engine deletes what it made only on a
   shared context that lives on (`tests/gl-context.spec.ts`, the context
-  cases of `tests/solid/carried-shader.spec.tsx`), the program in steps that never
+  cases of `tests/svelte/carried-shader.spec.ts`), the program in steps that never
   wait on the driver until asked: `startProgram` (both stages and the link
   handed over, no status asked), `programReady` (KHR_parallel_shader_compile's
   completion status; ready where the driver cannot say), `finishProgram`
@@ -924,7 +947,7 @@ generated twin. Inside the kit every import is relative
   and warned on every frame; `tests/gl-upload.spec.ts`) and `rasterOf` (the same input as
   a raster for the CPU engines). The GPU is only ever an evaluator — every
   surface still dithers on the CPU.
-- `shader.ts` + `DitherShader.tsx` are the GLSL surface. The pure half:
+- `shader.ts` + `shader/DitherShader.svelte` are the GLSL surface. The pure half:
   `wrapShader` builds a program around a user fragment shader — Shadertoy's
   `mainImage` gets the Shadertoy uniforms plus the kit's (`iColor` the
   component colour 0-1, `iSeed`, and `dk_bayer4(fragCoord)`, the 4x4 Bayer
@@ -951,15 +974,15 @@ generated twin. Inside the kit every import is relative
   comes within a screen of view (never for one far off, so a page of
   shaders holds no contexts it never shows): paid in its first frame it was
   a stall just as it came into view
-  (`tests/solid/carried-shader.spec.tsx`). The
+  (`tests/svelte/carried-shader.spec.ts`). The
   compile runs in the driver's background: a running shader holds its
   raster and asks `programReady` each frame, collecting the program once it
   is; a paused frame or a directed moment collects it at once, exact
-  (`tests/shader-compile.spec.ts`, `tests/solid/carried-shader.spec.tsx`).
+  (`tests/shader-compile.spec.ts`, `tests/svelte/carried-shader.spec.ts`).
   `sampleShader(seed)` is the seeded default source. `tests/shader.spec.ts`
   pins the pure half.
 - `src/engine/surface-loop.ts` (`createSurfaceLoop`; bound to a component by
-  `src/solid/runtime/surface.ts`'s `createDitherBackground`) is the single
+  `src/svelte/runtime/surface.svelte.ts`'s `useDitherBackground`) is the single
   shared runtime
   for that family: throttled rAF loop, backing buffer + upload, visibility gate,
   resize, dpr, static/reduced-motion single frame, and the mount/restart/teardown
@@ -986,13 +1009,14 @@ generated twin. Inside the kit every import is relative
   one through the loop, once, where it shows or as it comes into view;
   nothing while the loop runs (it reads its inputs every frame), before the
   mount or for a precompiled surface, and under the kit clock's direction
-  the print waits for the release. The Solid binding tracks `render`'s
-  reactive reads while the frame is held (`createReaction`) and calls
-  `repaint` on the first to change, so a component names no paint input:
-  its `restart` list holds only what must start the run over. A `render`
-  must not write a signal it reads on every paint.
-  (`tests/surface-loop.spec.ts`; the held-frame cases of
-  `tests/solid/kit.spec.tsx`.) A surface outside this loop that paints a
+  the print waits for the release. The Svelte binding tracks `render`'s
+  reactive reads while the frame is held (an `$effect` over a held
+  paint) and calls `repaint` on the first to change, so a component names
+  no paint input: its `restart` list holds only what must start the run
+  over, compared by value. A `render` must not write state it reads on
+  every paint.
+  (`tests/surface-loop.spec.ts`; the held-frame scenarios of
+  `tests/svelte/backgrounds.spec.ts` and `tests/svelte/surfaces.spec.ts`.) A surface outside this loop that paints a
   still frame lists every input its paint reads in its own repaint effect,
   its `useDitherMatrix` matrix among them (`DitherSpinner`, `DitherAvatar`,
   `DitherGradient`'s seed; the same cases).
@@ -1020,8 +1044,8 @@ generated twin. Inside the kit every import is relative
   EVERY background component exposes the matching `frameRate` prop
   (default 0) and passes it through; the studio registry row and the docs API
   table carry the same row. A new
-  background is just an engine `paint*` fn plus a thin `.tsx`
-  that resolves props and passes a `render(buffer, clock, dt, elapsed)` callback —
+  background is just an engine `paint*` fn plus its spec and one-line
+  `.svelte` (above) that resolve props and pass a `render(buffer, clock, dt, elapsed)` callback —
   never re-implement the loop per component. Per-frame extras stay in `render`:
   page-load fade reads `elapsed`, eased pointers read `dt`.
 - `poster.ts` + `DitherPoster`: the palette printed as tone.
@@ -1057,8 +1081,8 @@ generated twin. Inside the kit every import is relative
   never pull the source at mount when the frame is offscreen.
 - Loop visibility contract: self-scheduling rAF loops in the text/animation
   family (CurvedLoop, TextCursor, TextPressure, VariableProximity,
-  GhostCursor, BlobCursor; and through `createKitTime` Antigravity) run through
-  `src/solid/runtime/in-view.ts` (`createInviewLoop`) — `start` only on the
+  GhostCursor, BlobCursor; and through `useKitTime` Antigravity) run through
+  `src/svelte/runtime/in-view.svelte.ts` (`useInviewLoop`) — `start` only on the
   first IntersectionObserver hit,
   `stop` when the host leaves, `start` idempotent, never an optimistic start
   at mount (measured: ungated demos burned ~440 rAF/s offscreen on docs).
@@ -1099,13 +1123,13 @@ generated twin. Inside the kit every import is relative
   (the same nodes, moved) when the shell stands inside a page's own main;
   `DitherSidebar`'s and `DitherRail`'s item lists are navigation landmarks
   named by their `label`, as `DitherNavMenu` is by its own. Docs live in
-  `packages/site/src/pages/docs/components/LayoutDocs.tsx`.
+  `packages/site/src/pages/docs/components/`.
 - `navigation.ts` holds what the navigation family computes and paints
-  for every layer (`pageList` and `turnPage`, the sidebar item's rail,
+  for the layer (`pageList` and `turnPage`, the sidebar item's rail,
   the nav menu's underline, the preview rail's ticks); `player.ts` what
   `DitherVideoPlayer` does to its media element (play, volume, seeking,
   rates, fullscreen, the time label, `playerKey` for its keyboard).
-- The pickers' rules are the engine's, shared by every layer: `pick.ts`
+- The pickers' rules are the engine's, never the layer's: `pick.ts`
   (`filterByQuery`, the one filter every picker types into; the command
   list's groups, a tag's commit, an @-mention's detection and insertion,
   a scrubbed number's snap, a cascade's levels), `calendar.ts` (ISO days
@@ -1143,11 +1167,11 @@ generated twin. Inside the kit every import is relative
   frames), the indeterminate progress only when its band steps (every
   50ms).
 - `control.ts` is the internal source for native-control geometry, focus rings,
-  disabled states and elevated popovers; `src/solid/runtime/field.ts` holds the
+  disabled states and elevated popovers; `src/svelte/runtime/field.svelte.ts` holds the
   `DitherField` context. Inputs, textarea,
   select, number field, button, checkbox, switch, and modal controls reuse it;
   keep native elements and public component APIs rather than adding a base class.
-- `DitherPressable` (`Pressable.tsx`) looks like a button out of the box:
+- `DitherPressable` (`primitives/Pressable.svelte`) looks like a button out of the box:
   `variant` `solid` (ink on the page, the default), `outline`, `ghost`, its
   ring `CONTROL_BUTTON`'s, a 40px mono key; `plain` is the bare base (only
   the press), for a caller that draws every pixel. A caller's class still
@@ -1359,7 +1383,7 @@ generated twin. Inside the kit every import is relative
   in Chromium at 1x and 2x and in Gecko at 1x (measured at even and odd
   sizes). Tone patterns (`<pattern>` Bayer levels) were measured and not
   taken: a fill's alpha ramps cell by cell, so 16 tones hold 7 to 49% of
-  a chart's cells. The root's one `<svg>` (`chart-layer.tsx`) is named
+  a chart's cells. The root's one `<svg>` (`charts/runtime/ChartLayers.svelte`) is named
   for the chart and its series (`chartName`: `role="group"`, a `<title>`),
   sized to the measured box, or before a measure to `CHART_FALLBACK`
   (600x240, polar 320x320) scaled into the box; axes, ring labels and
@@ -1371,7 +1395,7 @@ generated twin. Inside the kit every import is relative
   them (`data-tooltip`), none on a chart that is not `interactive`. The
   motion is `engine/chart.css`'s, every keyframe `dk-*` (the kit clock
   holds it at a directed moment like the rest of the kit's CSS motion;
-  `tests/css-motion.spec.ts` reads every stylesheet of the Solid layer and the engine):
+  `tests/css-motion.spec.ts` reads every stylesheet of the Svelte layer and the engine):
   the entrance (`data-enter`, timed by `--dk-chart-duration`/`-delay`/
   `-ease` from the root's props, `cssEasing`): a clip sweep (reversed
   where the seed reverses it), bars growing from their base in the
@@ -1391,7 +1415,7 @@ generated twin. Inside the kit every import is relative
   at once without one. Pinned by `tests/chart-svg.spec.ts` (the inks draw
   back the raster byte for byte, each cell in its owner's group; each
   group in its shorter form; a new screen, new inks),
-  `tests/solid/charts.spec.tsx` and the chart case of
+  `tests/svelte/charts.spec.ts` and the chart case of
   `packages/site/tests/site/css-motion.spec.ts` (bars grown to the
   directed moment's share, and held below the fold until scrolled to).
 - A component's props type is the one description of its props: the
@@ -1399,7 +1423,7 @@ generated twin. Inside the kit every import is relative
   registry is held to it, and a reader copying the kit reads it in their
   editor. Each prop the docs show differently from its declared type
   carries `@docs <the type as a reader reads it, with its note>`; one
-  whose default the component's `mergeProps` literal does not say (or
+  whose default the component's `$props()` destructuring does not say (or
   says otherwise for the docs: `seed / blue`) carries `@default <value>`
   (`none` for no default); an `@` in a tag is escaped, `\@container`.
   A new prop, an edited type or a changed default reaches its table with
@@ -1414,37 +1438,43 @@ generated twin. Inside the kit every import is relative
 - A new time-driven canvas subscribes to the clock: paint the moment on
   seek, request no frames while directed, resume on release, and show what
   its inputs and that moment give (the paint law). One that changes on a
-  cadence takes its moment from `createKitTime`, never a timer.
+  cadence takes its moment from `useKitTime`, never a timer.
 
 ## Verification
 
 - `npm run typecheck` at the root (the one type program, which holds the
-  engine and every layer) must stay green; the engine's specs
-  (`tests/*.spec.ts`) run with `npx rs test` at the root, the components'
-  (`tests/solid/`) with `npm test` here, on Vitest.
+  engine and every layer, `svelte-check` the `.svelte` files) must stay
+  green; the engine's specs (`tests/*.spec.ts`) run with `npx rs test` at
+  the root, the components' (`tests/svelte/`) with `npm test` here, on
+  Vitest (jsdom, `vitest.config.ts`). Each component spec holds the
+  Svelte layer to the recorded reference
+  (`tests/svelte/reference/<spec>.json`, the Parity bullet above): the
+  same markup, the same uploaded bytes, the same answers to the same
+  events. `backgrounds.spec.ts` plays each background through the same
+  scenarios: live frames, seeded, a held frame reprinted on a new prop,
+  paused and let go, a moving pointer, the pointer turned off and on, a
+  printer's screen, stop-motion, a precompiled image.
+- The Threlte engine against the engine's WebGL pass needs a real
+  WebGL2, so jsdom cannot hold it: checked by hand in Chromium
+  (SwiftShader) on the sample worlds, a 50k-triangle mesh with uvs and
+  face colours, with and without grain: the same target cell for cell and
+  the same painted bytes; `tests/svelte/world.spec.ts` holds the CPU engine
+  and the markup.
 - WebAssembly: `tests/wasm.spec.ts` holds both routines to the
   TypeScript they replaced (kept there as the oracle) on the same images
   and settings, every screen and seed, byte for byte, and fails when
   `dither-wasm.ts` was not built from the `dither.odin` beside it.
 - Visual: at the root, `npm run build && npm run preview` and eyeball the
   `/docs/` previews.
-- The StyleX layer:
-  `packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts` regenerates it
-  and
-  fails on any drift, any Tailwind class left (only the components' own
-  hooks stay class names) and any utility input whose effect was lost;
-  `packages/site/tests/site/stylex-layer.spec.tsx` mounts it on the docs' StyleX
-  runtime.
 - Tone classes: `tests/tones.spec.ts` (the generated stylesheet, every
   tile, `matchTone`, each labelled fill's layers against its raster); the
-  labelled fills' component cases in `tests/solid/kit.spec.tsx`,
-  `w2part1.spec.tsx` and `w2part6.spec.tsx`.
+  labelled fills' component cases in `tests/svelte/controls.spec.ts`.
 - Print screens: `tests/screens.spec.ts` (each screen a permutation, the
-  seeded jitter equal to Bayer's) and the `DitherScreen` cases of
-  `tests/solid/carried.spec.tsx` and `tests/solid/kit.spec.tsx`
+  seeded jitter equal to Bayer's), the screened scenarios of
+  `tests/svelte/backgrounds.spec.ts` and `tests/svelte/surfaces.spec.ts`
   (a `DitherScreen` reaching a surface), `tests/chart-svg.spec.ts` (each
   chart family's print takes a new matrix and keeps the same one) and the
-  `DitherScreen` cases of `tests/solid/charts.spec.tsx`; the poster:
+  `DitherScreen` cases of `tests/svelte/charts.spec.ts`; the poster:
   `tests/poster.spec.ts`.
 - Painting at memory speed: `tests/paint-limits.spec.ts` pins `cellCanvas`
   to the fillRect pixel, the noise cache to the plain hashes, and the
@@ -1461,7 +1491,7 @@ generated twin. Inside the kit every import is relative
   `resolve-ts.mts` is the resolve hook that gives the
   kit's extensionless imports their `.ts` under Node's own TypeScript);
   `npm run bench:browser` (`browser-bench.mts`, its page
-  `browser-bench-page.tsx`) bundles the page in memory, mounts the Solid
+  `browser-bench-page.svelte.ts`) bundles the page in memory, mounts the Svelte
   components in headless Chromium (`CHROME_PATH`, else playwright-core's)
   over the built `kit/dither-kit.css` (the site build's, or a path given)
   and prints the root README's tables. A figure in the README is replaced

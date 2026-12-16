@@ -1,5 +1,5 @@
 // The kit's theme from JavaScript: the custom properties theme.css declares,
-// as an object any styling system can write — an inline style, a StyleX or
+// as an object any styling system can write — an inline style, a
 // vanilla-extract vars contract, a stylesheet string, or applied to an
 // element at runtime. Components never read these from JS; their CSS does.
 

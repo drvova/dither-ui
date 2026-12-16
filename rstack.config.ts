@@ -8,7 +8,6 @@
 import { resolve } from "node:path"
 import { define } from "rstack"
 import { utilityMap } from "@dither-ui/restyle/utility-map"
-import { exampleCatalogRsbuild } from "./packages/site/build/catalog.ts"
 import { UTILITY_SOURCES } from "./packages/site/build/utility-sources.ts"
 
 const root = import.meta.dirname
@@ -21,24 +20,21 @@ define.test({
   testEnvironment: "node",
   setupFiles: ["./packages/dither-kit/tests/support/setup.ts"],
   // The utility map the styling rewriter reads (`virtual-dither-utilities`),
-  // compiled from the vocabulary the site's build compiles it from, and the
-  // docs' examples as the Studio's registry reads them (`virtual-dither-catalog`).
-  plugins: [utilityMap(UTILITY_SOURCES), exampleCatalogRsbuild()],
+  // compiled from the vocabulary the site's build compiles it from and the
+  // class strings the rewriter's own spec writes.
+  plugins: [utilityMap([...UTILITY_SOURCES, at("packages/restyle/tests")])],
   // The site's one alias, for its own specs; packages name each other.
   resolve: { alias: { "@": at("packages/site/src") } },
 })
 
-/* Rslint lints the TypeScript and JavaScript of every package, the site's
-   and the kit's `.tsx` included. */
+/* Rslint lints the TypeScript and JavaScript of every package. */
 define.lint(({ js, ts }) => [
   {
     ignores: [
       "dist/**",
-      // the site's build output (Nitro's and Vite's)
+      // the site's build output and SvelteKit's generated types
       "packages/site/.output/**",
-      "packages/site/.output-kit/**",
       "packages/site/.svelte-kit/**",
-      "packages/site/.nitro/**",
       "node_modules/**",
       "**/node_modules/**",
       "ui-laws/**",
@@ -84,8 +80,6 @@ define.fmt({
     ".scratch/**",
     ".claude/**",
     "packages/site/.output/**",
-    "packages/site/.output-kit/**",
     "packages/site/.svelte-kit/**",
-    "packages/site/.nitro/**",
   ],
 })

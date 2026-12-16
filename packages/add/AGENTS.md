@@ -13,7 +13,7 @@
 ## Ownership
 
 - Owns the command line (`add <component...>`, `list`, `diff
-  [component...]`; `--styling tailwind|css|modules|stylex`, `--dir`,
+  [component...]`; `--styling tailwind|css|modules`, `--dir`,
   `--from <url|folder>`, `--dry-run`, `--force`), the project's settings
   file (`dither-kit.json` beside `package.json`, written once by the
   first add: `dir`, `styling`, `from` when not the site) and the copy's
@@ -21,7 +21,7 @@
   version, the components added and each file's sha256 as written).
 - Does not own the manifest or the files it reads: the site's build
   writes them (`packages/site/build/kit-add.ts`, `kitAdd`), derived from
-  the kit, its StyleX twin and their import graph.
+  the kit's Svelte layer and its import graph.
 
 ## Local Contracts
 
@@ -36,10 +36,9 @@
   `curl -fsSL <site>add/dither-add.mjs | node --input-type=module - add
   <component...>`. Nothing is published to npm, so no `npx` name exists
   or is reserved. `SITE` (the default `--from`) and `MANIFEST`
-  (`add/manifest.json`) are the site's `ADD_SITE` and `ADD_MANIFEST`,
-  pinned by `packages/site/tests/kit-add.spec.ts`.
+  (`add/manifest.json`) are the site's `ADD_SITE` and `ADD_MANIFEST`.
 - The manifest it reads (`AddManifest` in `packages/site/build/kit-add.ts`):
-  `version`, `stylings` (each system's layer, `solid` or `stylex`, the
+  `version`, `stylings` (each system's layer, `svelte` for all three, the
   files every add brings and the stylesheets to load), `files` (a path in
   the copy: where the site serves it, its sha256, its imports and
   packages), `index` (each layer's index path and the kit index's
@@ -66,7 +65,7 @@
 - Keep it readable as one page: arguments, the source (HTTP or a
   folder), names, the plan, the diff, the three commands.
 - A change to the manifest's shape changes `packages/site/build/kit-add.ts`
-  and this script together, with both specs.
+  and this script together, with this package's spec.
 
 ## Verification
 
@@ -76,8 +75,6 @@
   system's files; unknown names; the guard (a changed file shown and
   kept, nothing written, `--force` replacing it, an unchanged one
   updated, a torn download refused); `--dry-run`; `diff`; `list`.
-- `packages/site/tests/kit-add.spec.ts`: the site's real manifest, and
-  this script run against it in every styling system.
 - Lint covers the file (`npm run lint`).
 
 ## Child DOX Index

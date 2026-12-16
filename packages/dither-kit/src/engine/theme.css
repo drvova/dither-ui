@@ -3,7 +3,7 @@
    palette mirrors. Plain CSS, no Tailwind in it: the app imports it under
    Tailwind, the standalone stylesheet (kit.css → kit/dither-kit.css)
    ships it, and any styling system themes the kit by redefining these
-   properties — a stylesheet, StyleX's defineVars, or theme.ts from JS.
+   properties — a stylesheet, or theme.ts from JS.
    Light at :root, dark under .dark. */
 :root {
   --background: #ffffff;

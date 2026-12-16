@@ -4,7 +4,7 @@
 //
 //   npm run walk -- --engine chromium|webkit|firefox [--out <folder>] [--root <built site>]
 //     [--jobs 4] [--only <a path as /docs/area/, or text in one; several by commas>] [--run all|family|none]
-//     [--styles tailwind,css,modules,stylex] [--light all|<n>] [--phone on|off] [--contrast on|off]
+//     [--styles tailwind,css,modules] [--light all|<n>] [--phone on|off] [--contrast on|off]
 //     [--a11y on|off] [--paint on|off] [--shard <k>/<n>] [--executable <browser>] [--driver <webdriver server>]
 //
 // Chromium is `CHROME_PATH` or a standard install, through Playwright.
@@ -77,7 +77,7 @@ const flag = (name, fallback) => {
 }
 if (args.includes("--help")) {
   console.error(
-    "usage: npm run walk -- --engine chromium|webkit|firefox [--out <folder>] [--root <built site>] [--jobs 4] [--only <text>] [--run all|family|none] [--styles tailwind,css,modules,stylex] [--light all|<n>] [--phone on|off] [--contrast on|off] [--a11y on|off] [--paint on|off] [--shard <k>/<n>] [--executable <browser>] [--driver <webdriver server>]",
+    "usage: npm run walk -- --engine chromium|webkit|firefox [--out <folder>] [--root <built site>] [--jobs 4] [--only <text>] [--run all|family|none] [--styles tailwind,css,modules] [--light all|<n>] [--phone on|off] [--contrast on|off] [--a11y on|off] [--paint on|off] [--shard <k>/<n>] [--executable <browser>] [--driver <webdriver server>]",
   )
   process.exit(0)
 }
@@ -96,7 +96,7 @@ const paint = flag("paint", "on") !== "off"
 const [shardAt, shards] = flag("shard", "1/1").split("/").map(Number)
 if (!(shards >= 1 && shardAt >= 1 && shardAt <= shards)) throw new Error("--shard takes <k>/<n>, 1 <= k <= n")
 /** The docs' styling systems each example is Run in, by the switch's labels. */
-const STYLE_LABELS = { tailwind: "Tailwind", css: "CSS", modules: "Modules", stylex: "StyleX" }
+const STYLE_LABELS = { tailwind: "Tailwind", css: "CSS", modules: "Modules" }
 const styles = flag("styles", Object.keys(STYLE_LABELS).join(",")).split(",").filter(Boolean)
 for (const st of styles)
   if (!STYLE_LABELS[st]) throw new Error(`unknown styling ${st}: ${Object.keys(STYLE_LABELS).join(", ")}`)
@@ -255,16 +255,14 @@ function codeIssues(code) {
   for (const f of code.files) if (f.error) issues.push(`${f.name}: ${f.error}`)
   for (const f of code.files) if (!f.error && !f.size) issues.push(`${f.name}: empty`)
   const text = example.text ?? ""
-  if (/\.tsx$/.test(example.name)) {
+  if (/\.svelte$/.test(example.name)) {
     if (
       /<script setup|<template[\s>]|\bv-(if|for|model|show|bind|on)\b|\s@[a-z]+=|\s:[a-z-]+="|defineProps|from "vue"/.test(
         text,
       )
     )
       issues.push(`${example.name}: Vue's notation shows through`)
-    if (text.includes('{"{"}')) issues.push(`${example.name}: script or a stylesheet printed as the component's text`)
-    if (!/export default function|export function|export const/.test(text))
-      issues.push(`${example.name}: no component exported`)
+    if (!/<script[\s>]/.test(text) && /from "/.test(text)) issues.push(`${example.name}: imports outside its script`)
     const imported = new Set(
       [...text.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s+from/g)].flatMap((m) =>
         m[1].split(",").map((n) =>
@@ -280,7 +278,7 @@ function codeIssues(code) {
     )
     if (loose.length) issues.push(`${example.name} renders ${loose.join(", ")} of the kit without importing it`)
     const kit = /from "@dither-kit[^"]*"/.test(text)
-    const kitTabs = rest.filter((f) => f.path.startsWith("dither-kit/") && /\.tsx?$/.test(f.name))
+    const kitTabs = rest.filter((f) => f.path.startsWith("dither-kit/") && /\.(svelte|ts)$/.test(f.name))
     if (kit && !kitTabs.length) issues.push(`${example.name} imports the kit, yet no kit file is a tab`)
     if (!rest.some((f) => f.name === "theme.css")) issues.push("no theme.css tab")
     if (!rest.some((f) => f.name === "prompt.md")) issues.push("no prompt.md tab")
@@ -291,7 +289,7 @@ function codeIssues(code) {
 /** Every name the kit's index exports, read from the kit's source as the build serves it. */
 const KIT = new Set(
   [
-    ...readFileSync(join(root, "kit/src/solid/solid/index.ts"), "utf8").matchAll(/export\s+(?:type\s+)?\{([^}]*)\}/g),
+    ...readFileSync(join(root, "kit/src/svelte/svelte/index.ts"), "utf8").matchAll(/export\s+(?:type\s+)?\{([^}]*)\}/g),
   ].flatMap((m) =>
     m[1]
       .split(",")

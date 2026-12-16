@@ -42,14 +42,10 @@ describe("DESIGN.md", () => {
   it("moves the cell pictures by their stylesheets, no timer, and SMIL on the clock a renderer directs", () => {
     expect(doc).toContain("`directSmil`")
     expect(read("packages/dither-kit/src/engine/clock.ts")).toContain("export function directSmil(")
-    for (const file of ["Mascot.tsx", "MascotCar.tsx"]) {
-      const src = read(`packages/site/src/shared/ui/${file}`)
-      expect(src, file).not.toMatch(/setInterval|setTimeout|requestAnimationFrame/)
-    }
     // every kit component that renders SMIL hands its SVG to the clock
-    const kit = "packages/dither-kit/src/solid"
-    const smil = readdirSync(new URL(`../${kit}`, import.meta.url)).filter(
-      (f) => f.endsWith(".tsx") && /<animate/.test(read(`${kit}/${f}`)),
+    const kit = "packages/dither-kit/src/svelte"
+    const smil = readdirSync(new URL(`../${kit}`, import.meta.url), { recursive: true, encoding: "utf8" }).filter(
+      (f) => f.endsWith(".svelte") && /<animate/.test(read(`${kit}/${f}`)),
     )
     expect(smil.length).toBeGreaterThan(0)
     for (const file of smil) expect(read(`${kit}/${file}`), file).toContain("directSmil(")

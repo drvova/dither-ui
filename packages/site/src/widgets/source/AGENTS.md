@@ -79,7 +79,7 @@ the Solid-bound modules beside what is framework free (see
   stylesheet it imports on CSS or CSS Modules, the kit's own
   source for each kit export it imports, the kit's tokens
   (`engine/theme.css`) and `prompt.md`. Kit files are the repo's, served
-  by the build under `KIT_SRC` (`kit/src/solid/`) with a recursive `files.json`
+  by the build under `KIT_SRC` (`kit/src/svelte/`) with a recursive `files.json`
   listing (`kitSources`, `build/kit-sources.ts`; the path and which
   files count are one rule, `src/shared/lib/kit-sources.ts`) — never a copy kept by hand.
   The kit is served as its files import each other (`solid/`,

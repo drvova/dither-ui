@@ -273,7 +273,7 @@ export function createWorldGpu(shared?: GlHandle): WorldGpu {
   let handle: GlHandle | null | undefined = shared
   let program: WebGLProgram | null = null
   let problem = ""
-  let pixels = new Uint8Array(0)
+  let pixels: Uint8Array = new Uint8Array(0)
   let uvPixels = new Uint8Array(0)
   let buffers = new WeakMap<WorldMesh, Buffers>()
   const uniforms: Record<string, WebGLUniformLocation | null> = {}
@@ -553,12 +553,12 @@ export function createWorldMaterial(shared?: GlHandle): WorldMaterial {
   let paletteTex: WebGLTexture | null = null
   let uvTex: WebGLTexture | null = null
   let channels: Channels | null = null
-  let packed = new Uint8Array(0)
-  let packedUv = new Uint8Array(0)
+  let packed: Uint8Array = new Uint8Array(0)
+  let packedUv: Uint8Array = new Uint8Array(0)
   // their rows bottom-up, as uploaded (`uploadRows`)
   let flipped: Uint8Array | undefined
   let flippedUv: Uint8Array | undefined
-  let pixels = new Uint8Array(0)
+  let pixels: Uint8Array = new Uint8Array(0)
   const palette = new Uint8Array(256 * 4)
   const uniforms: Record<string, WebGLUniformLocation | null> = {}
   let generation = 0

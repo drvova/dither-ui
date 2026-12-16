@@ -1,7 +1,7 @@
 // The kit's own source, served beside the site: what the docs' source panel
 // shows, runs and zips is the file in the kit's package, never a copy kept by hand.
-// `KIT_SRC` holds the kit as its files import each other (its Solid layer
-// under `solid/`, the engine under `engine/`, the Tailwind layer's
+// `KIT_SRC` holds the kit as its files import each other (its Svelte layer
+// under `svelte/`, the engine under `engine/`, the Tailwind layer's
 // framework-free modules under `tailwind/`) and a `files.json` listing
 // them. Served in dev, emitted with the browser's assets in a build.
 import { readdir, readFile } from "node:fs/promises"
@@ -17,7 +17,7 @@ const at = (path: string) => join(KIT, path)
 /** The kit's folders: where each is read inside its package, the folder it
  * is served under, and whether its subfolders come too. */
 const FOLDERS = [
-  { dir: "src/solid", under: "solid/", deep: true },
+  { dir: "src/svelte", under: "svelte/", deep: true },
   { dir: "src/engine", under: "engine/", deep: true },
   { dir: "src/tailwind", under: "tailwind/", deep: false },
 ] as const

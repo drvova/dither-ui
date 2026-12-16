@@ -5,8 +5,6 @@
     "moduleResolution": "bundler",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "preserve",
-    "jsxImportSource": "solid-js",
-    "types": ["@solidjs/start/env"],
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
@@ -19,7 +17,7 @@
     "rootDirs": ["./packages/site", "./packages/site/.svelte-kit/types"],
     "paths": {
       "@/*": ["./packages/site/src/*"],
-      "@dither-kit": ["./packages/dither-kit/src/solid/index.ts"]
+      "@dither-kit": ["./packages/dither-kit/src/svelte/index.ts"]
     }
   },
   "include": [

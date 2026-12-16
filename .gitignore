@@ -27,6 +27,4 @@ sources*.zip
 
 # the site's build output (Nitro, Vite; SvelteKit's while both build)
 .output/
-.nitro/
-.output-kit/
 .svelte-kit/

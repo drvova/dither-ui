@@ -18,8 +18,8 @@ function decode(bytes: Uint8Array): RasterBuffer {
   const indexed = bytes[25] === 3
   let at = 8
   const idat: Uint8Array[] = []
-  let plte = new Uint8Array()
-  let trns = new Uint8Array()
+  let plte: Uint8Array = new Uint8Array()
+  let trns: Uint8Array = new Uint8Array()
   while (at < bytes.length) {
     const length = view.getUint32(at)
     const type = String.fromCharCode(...bytes.subarray(at + 4, at + 8))

@@ -120,7 +120,7 @@ export function createShaderPass(state: ShaderState, inputs: ShaderInputs) {
   let compiled: string | null = null
   let locations: Partial<Record<(typeof SHADER_UNIFORMS)[number], WebGLUniformLocation | null>> = {}
   let channelSet: Channels | null = null
-  let pixels = new Uint8Array(0)
+  let pixels: Uint8Array = new Uint8Array(0)
   let generation = 0
   const mouse = { x: 0, y: 0, cx: 0, cy: 0, down: false }
 

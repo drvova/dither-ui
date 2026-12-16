@@ -1,5 +1,5 @@
 // The figures the site states, counted once from their sources: the kit's
-// public components (the `Dither*` exports of its Solid index) and the docs'
+// public components (the `Dither*` exports of its index) and the docs'
 // sections and families (`GROUPS`). Every module takes them as `#dither-facts`
 // (this package's `imports`): under Node (the configs, the post-build, the
 // framework-free specs) that is this module, counting as it loads; in a
@@ -10,10 +10,10 @@ import { createRequire } from "node:module"
 import type { Plugin } from "vite"
 import { GROUPS } from "../src/pages/docs/groups.ts"
 
-/** The kit's Solid index, wherever the workspace keeps it. */
-const KIT_INDEX = createRequire(import.meta.url).resolve("@dither-ui/kit/solid/index.ts")
+/** The kit's index, wherever the workspace keeps it. */
+const KIT_INDEX = createRequire(import.meta.url).resolve("@dither-ui/kit/svelte/index.ts")
 
-/** The kit's public components: each `Dither*` its Solid index exports. */
+/** The kit's public components: each `Dither*` its index exports. */
 const components = [...readFileSync(KIT_INDEX, "utf8").matchAll(/\bdefault as (Dither\w+)/g)].length
 
 /** Every docs family in sidebar order with its section count. */

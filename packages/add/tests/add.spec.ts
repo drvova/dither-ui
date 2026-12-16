@@ -21,33 +21,31 @@ const put = (path: string, text: string) => {
   writeFileSync(path, text)
 }
 
-/** A site with two components that share an engine file, in two layers. */
+/** A site with two components that share an engine file. */
 const FILES: Record<string, string> = {
   "engine/api.ts": "export const KIT = 1\n",
   "engine/pixel.ts": 'import { clsx } from "clsx"\nexport const px = clsx\n',
   "engine/theme.css": ":root { --ink: #000; }\n",
-  "solid/Button.tsx": 'import { px } from "../engine/pixel"\nexport default function Button() {\n  return px\n}\n',
-  "solid/Card.tsx":
-    'import "./Card.css"\nimport { px } from "../engine/pixel"\nexport default function Card() {\n  return px\n}\n',
-  "solid/Card.css": ".dk-card { color: red; }\n",
-  "stylex/Button.tsx":
-    'import * as stylex from "@stylexjs/stylex"\nexport default function Button() {\n  return stylex\n}\n',
+  "svelte/Button.svelte":
+    '<script lang="ts">\n  import { px } from "../engine/pixel"\n</script>\n\n<button>{px}</button>\n',
+  "svelte/Card.svelte":
+    '<script lang="ts">\n  import "./Card.css"\n  import { px } from "../engine/pixel"\n</script>\n\n<div class="dk-card">{px}</div>\n',
+  "svelte/Card.css": ".dk-card { color: red; }\n",
   "tailwind/kit.css": '@import "../engine/theme.css";\n',
   "dither-kit.css": ".dither-kit { color: black; }\n",
 }
-const PACKAGES: Record<string, string[]> = { "engine/pixel.ts": ["clsx"], "stylex/Button.tsx": ["@stylexjs/stylex"] }
+const PACKAGES: Record<string, string[]> = { "engine/pixel.ts": ["clsx"] }
 const SITE = join(scratch, "site")
 const manifest = {
   version: "test",
   stylings: {
     tailwind: {
-      layer: "solid",
+      layer: "svelte",
       base: ["engine/api.ts", "tailwind/kit.css", "engine/theme.css"],
       sheets: ["tailwind/kit.css"],
     },
-    css: { layer: "solid", base: ["engine/api.ts", "dither-kit.css"], sheets: ["dither-kit.css"] },
-    modules: { layer: "solid", base: ["engine/api.ts", "dither-kit.css"], sheets: ["dither-kit.css"] },
-    stylex: { layer: "stylex", base: ["engine/api.ts", "engine/theme.css"], sheets: ["engine/theme.css"] },
+    css: { layer: "svelte", base: ["engine/api.ts", "dither-kit.css"], sheets: ["dither-kit.css"] },
+    modules: { layer: "svelte", base: ["engine/api.ts", "dither-kit.css"], sheets: ["dither-kit.css"] },
   },
   files: Object.fromEntries(
     Object.entries(FILES).map(([path, text]) => [
@@ -56,25 +54,18 @@ const manifest = {
     ]),
   ),
   index: {
-    solid: {
-      path: "solid/index.ts",
+    svelte: {
+      path: "svelte/index.ts",
       statements: [
         { file: "engine/api.ts", text: 'export * from "../engine/api"' },
-        { file: "solid/Button.tsx", text: 'export { default as DitherButton } from "./Button"' },
-        { file: "solid/Card.tsx", text: 'export { default as DitherCard } from "./Card"' },
-      ],
-    },
-    stylex: {
-      path: "stylex/index.ts",
-      statements: [
-        { file: "engine/api.ts", text: 'export * from "../engine/api"' },
-        { file: "stylex/Button.tsx", text: 'export { default as DitherButton } from "./Button"' },
+        { file: "svelte/Button.svelte", text: 'export { default as DitherButton } from "./Button"' },
+        { file: "svelte/Card.svelte", text: 'export { default as DitherCard } from "./Card"' },
       ],
     },
   },
   components: {
-    DitherButton: { solid: ["engine/pixel.ts", "solid/Button.tsx"], stylex: ["stylex/Button.tsx"] },
-    DitherCard: { solid: ["engine/pixel.ts", "solid/Card.css", "solid/Card.tsx"] },
+    DitherButton: { svelte: ["engine/pixel.ts", "svelte/Button.svelte"] },
+    DitherCard: { svelte: ["engine/pixel.ts", "svelte/Card.css", "svelte/Card.svelte"] },
   },
 }
 put(join(SITE, "add/manifest.json"), JSON.stringify(manifest))
@@ -84,7 +75,7 @@ let projects = 0
 /** A new project: a package.json and nothing else. */
 function project(): string {
   const dir = join(scratch, `project-${++projects}`)
-  put(join(dir, "package.json"), JSON.stringify({ name: "app", dependencies: { "solid-js": "1" } }))
+  put(join(dir, "package.json"), JSON.stringify({ name: "app", dependencies: { svelte: "5" } }))
   return dir
 }
 function run(cwd: string, ...args: string[]) {
@@ -99,15 +90,21 @@ describe("add", () => {
     const cwd = project()
     const r = run(cwd, "add", "button", "--from", SITE)
     expect(r.status, r.err).toBe(0)
-    for (const f of ["engine/api.ts", "engine/pixel.ts", "solid/Button.tsx", "tailwind/kit.css", "engine/theme.css"])
+    for (const f of [
+      "engine/api.ts",
+      "engine/pixel.ts",
+      "svelte/Button.svelte",
+      "tailwind/kit.css",
+      "engine/theme.css",
+    ])
       expect(text(kit(cwd, f)), f).toBe(FILES[f])
-    expect(existsSync(kit(cwd, "solid/Card.tsx"))).toBe(false)
-    const index = text(kit(cwd, "solid/index.ts"))
+    expect(existsSync(kit(cwd, "svelte/Card.svelte"))).toBe(false)
+    const index = text(kit(cwd, "svelte/index.ts"))
     expect(index).toContain('export { default as DitherButton } from "./Button"')
     expect(index).toContain('export * from "../engine/api"')
     expect(index).not.toContain("DitherCard")
     // the one alias, the stylesheet and the packages the project lacks
-    expect(r.out).toContain("Point @dither-kit at src/dither-kit/solid")
+    expect(r.out).toContain("Point @dither-kit at src/dither-kit/svelte")
     expect(r.out).toContain('@import "./src/dither-kit/tailwind/kit.css";')
     expect(r.out).toContain("npm i clsx")
     expect(r.out).toContain('import { DitherButton } from "@dither-kit"')
@@ -119,7 +116,7 @@ describe("add", () => {
     })
     const lock = JSON.parse(text(kit(cwd, ".dither-add.json")))
     expect(lock.components).toEqual(["DitherButton"])
-    expect(lock.files["solid/Button.tsx"]).toBe(sha(FILES["solid/Button.tsx"]))
+    expect(lock.files["svelte/Button.svelte"]).toBe(sha(FILES["svelte/Button.svelte"]))
   })
 
   it("adds to what is there, from the settings it kept, and rewrites the index", () => {
@@ -127,32 +124,24 @@ describe("add", () => {
     run(cwd, "add", "DitherButton", "--from", SITE)
     const r = run(cwd, "add", "DitherCard")
     expect(r.status, r.err).toBe(0)
-    expect(text(kit(cwd, "solid/Card.css"))).toBe(FILES["solid/Card.css"])
-    const index = text(kit(cwd, "solid/index.ts"))
+    expect(text(kit(cwd, "svelte/Card.css"))).toBe(FILES["svelte/Card.css"])
+    const index = text(kit(cwd, "svelte/index.ts"))
     expect(index).toContain("DitherButton")
     expect(index).toContain("DitherCard")
     expect(JSON.parse(text(kit(cwd, ".dither-add.json"))).components).toEqual(["DitherButton", "DitherCard"])
   })
 
-  it("takes the styling system's files: the stylesheet for css and modules, the twin for stylex", () => {
+  it("takes the styling system's files: the stylesheet for css and modules", () => {
     const css = project()
-    expect(run(css, "add", "DitherButton", "--styling", "css", "--from", SITE).status).toBe(0)
+    const r = run(css, "add", "DitherButton", "--styling", "css", "--from", SITE)
+    expect(r.status, r.err).toBe(0)
     expect(text(kit(css, "dither-kit.css"))).toBe(FILES["dither-kit.css"])
     expect(existsSync(kit(css, "tailwind/kit.css"))).toBe(false)
-    const stylex = project()
-    const r = run(stylex, "add", "DitherButton", "--styling", "stylex", "--from", SITE)
-    expect(r.status, r.err).toBe(0)
-    expect(text(kit(stylex, "stylex/Button.tsx"))).toBe(FILES["stylex/Button.tsx"])
-    expect(existsSync(kit(stylex, "solid/Button.tsx"))).toBe(false)
-    expect(text(kit(stylex, "stylex/index.ts"))).toContain("DitherButton")
-    expect(r.out).toContain("Point @dither-kit at src/dither-kit/stylex")
-    expect(r.out).toContain("npm i @stylexjs/stylex")
+    expect(r.out).toContain("Load the kit's stylesheet once and wrap the kit's region in .dither-kit:")
     // one copy, one styling system
-    const other = run(stylex, "add", "DitherButton", "--styling", "css", "--from", SITE)
+    const other = run(css, "add", "DitherButton", "--styling", "tailwind", "--from", SITE)
     expect(other.status).toBe(1)
-    expect(other.err).toContain("holds the stylex kit")
-    // a component the layer does not have says so
-    expect(run(stylex, "add", "DitherCard").err).toContain("DitherCard has no stylex version")
+    expect(other.err).toContain("holds the css kit")
   })
 
   it("names what it does not know, and what a name could be", () => {
@@ -178,13 +167,13 @@ describe("the guard", () => {
     expect(r.out).toContain("+export const px = clsx")
     expect(r.out).toContain("Nothing was written")
     expect(text(kit(cwd, "engine/pixel.ts"))).toBe(mine)
-    expect(existsSync(kit(cwd, "solid/Card.tsx"))).toBe(false)
-    expect(text(kit(cwd, "solid/index.ts"))).not.toContain("DitherCard")
+    expect(existsSync(kit(cwd, "svelte/Card.svelte"))).toBe(false)
+    expect(text(kit(cwd, "svelte/index.ts"))).not.toContain("DitherCard")
     // --force replaces it
     const forced = run(cwd, "add", "DitherCard", "--force")
     expect(forced.status, forced.err).toBe(0)
     expect(text(kit(cwd, "engine/pixel.ts"))).toBe(FILES["engine/pixel.ts"])
-    expect(existsSync(kit(cwd, "solid/Card.tsx"))).toBe(true)
+    expect(existsSync(kit(cwd, "svelte/Card.svelte"))).toBe(true)
   })
 
   it("updates a file the reader left as it was written", () => {
@@ -211,7 +200,7 @@ describe("the guard", () => {
     const r = run(cwd, "add", "DitherButton", "--from", site)
     expect(r.status).toBe(1)
     expect(r.err).toContain("does not match the manifest")
-    expect(existsSync(kit(cwd, "solid/Button.tsx"))).toBe(false)
+    expect(existsSync(kit(cwd, "svelte/Button.svelte"))).toBe(false)
   })
 })
 
@@ -223,12 +212,12 @@ describe("--dry-run", () => {
     const r = run(cwd, "add", "DitherCard", "--dry-run")
     expect(r.status, r.err).toBe(0)
     expect(r.out).toContain("Dry run: nothing is written.")
-    expect(r.out).toMatch(/add {5}src\/dither-kit\/solid\/Card\.tsx/)
-    expect(r.out).toMatch(/same {4}src\/dither-kit\/solid\/Button\.tsx/)
-    expect(r.out).toMatch(/update {2}src\/dither-kit\/solid\/index\.ts/)
+    expect(r.out).toMatch(/add {5}src\/dither-kit\/svelte\/Card\.svelte/)
+    expect(r.out).toMatch(/same {4}src\/dither-kit\/svelte\/Button\.svelte/)
+    expect(r.out).toMatch(/update {2}src\/dither-kit\/svelte\/index\.ts/)
     expect(r.out).toMatch(/keep {4}src\/dither-kit\/engine\/pixel\.ts/)
     expect(r.out).toContain("would stop the run")
-    expect(existsSync(kit(cwd, "solid/Card.tsx"))).toBe(false)
+    expect(existsSync(kit(cwd, "svelte/Card.svelte"))).toBe(false)
     expect(text(kit(cwd, "engine/pixel.ts"))).toBe("mine\n")
     // nothing at all on a first run
     const fresh = project()
@@ -243,12 +232,15 @@ describe("diff and list", () => {
     const cwd = project()
     run(cwd, "add", "DitherButton", "--from", SITE)
     expect(run(cwd, "diff", "DitherButton").out).toContain("is the site's")
-    writeFileSync(kit(cwd, "solid/Button.tsx"), FILES["solid/Button.tsx"].replace("return px", "return px + 1"))
+    writeFileSync(
+      kit(cwd, "svelte/Button.svelte"),
+      FILES["svelte/Button.svelte"].replace("{px}</button>", "{px + 1}</button>"),
+    )
     const r = run(cwd, "diff")
     expect(r.status).toBe(1)
-    expect(r.out).toContain("@@ -1,4 +1,4 @@")
-    expect(r.out).toContain("-  return px + 1")
-    expect(r.out).toContain("+  return px")
+    expect(r.out).toContain("@@ -2,4 +2,4 @@")
+    expect(r.out).toContain("-<button>{px + 1}</button>")
+    expect(r.out).toContain("+<button>{px}</button>")
     expect(r.out).toContain("1 of the files differ")
   })
 
@@ -257,6 +249,6 @@ describe("diff and list", () => {
     run(cwd, "add", "DitherCard", "--from", SITE)
     const r = run(cwd, "list")
     expect(r.out.split("\n").slice(0, 2)).toEqual(["DitherButton", "DitherCard (added)"])
-    expect(run(cwd, "list", "--styling", "stylex", "--dir", "elsewhere").out.split("\n")[0]).toBe("DitherButton")
+    expect(run(cwd, "list", "--styling", "css", "--dir", "elsewhere").out.split("\n")[0]).toBe("DitherButton")
   })
 })

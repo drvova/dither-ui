@@ -1,5 +1,5 @@
-// The rules the Solid and Svelte layers both read from the engine, held here
-// once: the controls' input rules, the keyboard paths, the text formatters,
+// The rules the Svelte layer reads from the engine, held here once, framework
+// free: the controls' input rules, the keyboard paths, the text formatters,
 // the gesture pulls, the effects' arithmetic and the stage's clock.
 
 import { describe, expect, it } from "rstack/test"

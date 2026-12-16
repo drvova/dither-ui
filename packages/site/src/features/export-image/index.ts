@@ -1,1 +1,0 @@
-export { exportArtboardPng } from "./exportPng"

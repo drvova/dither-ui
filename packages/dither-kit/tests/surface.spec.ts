@@ -13,7 +13,7 @@ const fakeContext = {
 }
 const realGetContext = HTMLCanvasElement.prototype.getContext
 
-/** A surface as a binding drives it (`solid/runtime/surface.ts`): the loop
+/** A surface as a binding drives it (`svelte/runtime/surface.svelte.ts`): the loop
  * mounted on its elements, restarted and paused by hand. */
 function surfaceOn(render: (clock: number) => void, paused = () => false) {
   const wrap = document.createElement("div")

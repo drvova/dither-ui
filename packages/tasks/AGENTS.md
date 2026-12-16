@@ -90,7 +90,7 @@ by the site's post-build. Paths here are from this package's root.
   every demo card revealed and every canvas painted (a blank one is given
   a pointer first), each Code tab's files read, each example edited and
   Run in every styling system the docs' switch offers (`--styles`, all
-  four by default: every example runs as written in each; one that stops
+  three by default: every example runs as written in each; one that stops
   on a name it never declares, prints an elision, asks for an address the
   site does not hold or renders no visible box is a finding); in the
   Studio a frame added, selected, changed, undone, redone and search

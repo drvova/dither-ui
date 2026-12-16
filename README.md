@@ -20,7 +20,7 @@
   <img src="packages/site/public/emotes/face-excited.webp" alt="Excited dither face" width="94" height="126">
 </p>
 
-A dithered UI toolkit for Solid. 270 components draw themselves pixel by pixel
+A dithered UI toolkit for Svelte. 270 components draw themselves pixel by pixel
 from one seeded palette: charts, controls, forms, overlays, backgrounds, text
 effects, 3D models and GLSL shaders, all through the same ordered-dither
 (Bayer) engine. It has a live docs section for every component, and a Studio
@@ -33,15 +33,14 @@ Live at **[dither-ui.com](https://dither-ui.com)**, with the [docs](https://dith
 The kit is copy-in, shadcn-style: it lives in `packages/dither-kit/src/` with
 no imports from the app, so you copy the folder into your project and own every
 line. It is one kit in layers: `engine/` holds the styling-free logic (rasters,
-painters, contexts, the clock, the tokens), `solid/` the SolidJS components
+painters, contexts, the clock, the tokens), `svelte/` the Svelte 5 components
 styled with Tailwind classes and `tailwind/` what that layer shares (the class
-helpers and the kit's stylesheet entry). The same components in StyleX are a
-folder beside it, `packages/dither-kit-stylex/src/`, generated from the
-Tailwind ones so the two never drift. `@dither-kit` points at the layer your
-app styles with. Beside Solid it needs four packages: `d3-scale`, `d3-shape`,
-`clsx` and `tailwind-merge`. Tailwind is optional. `npm run build:css` compiles
+helpers and the kit's stylesheet entry). `@dither-kit` points at `svelte/`.
+Beside Svelte it needs four packages: `d3-scale`, `d3-shape`, `clsx` and
+`tailwind-merge` (and `three` with `@threlte/core` for `DitherWorld`'s GPU
+engine). Tailwind is optional. `npm run build:css` compiles
 the kit's own stylesheet (`packages/site/.output/public/kit/dither-kit.css`:
-tokens, a scoped base and every class the components use) for apps on StyleX,
+tokens, a scoped base and every class the components use) for apps on
 UnoCSS, plain CSS or CSS-in-JS.
 
 ## Quick start
@@ -68,53 +67,41 @@ a standard place. The GitHub Pages deploy runs on Node 24.
 # 1. copy the kit folder straight from the repo
 npx degit drvova/dither-ui/packages/dither-kit/src src/dither-kit
 
-# 2. install the four packages it needs beside Solid
+# 2. install the four packages it needs beside Svelte
 npm i d3-scale d3-shape clsx tailwind-merge
 
 # 3. alias @dither-kit (bundler resolve.alias and tsconfig paths)
-#    "@dither-kit" -> "./src/dither-kit/solid"
+#    "@dither-kit" -> "./src/dither-kit/svelte"
 ```
-
-On StyleX, copy the StyleX folder beside the kit
-(`npx degit drvova/dither-ui/packages/dither-kit-stylex/src src/dither-kit-stylex`),
-alias `"@dither-kit"` to `./src/dither-kit-stylex` and `"@dither-ui/kit"` to
-`./src/dither-kit` (the StyleX files read the engine from the kit by its
-package name), install `@stylexjs/stylex` (with your bundler's StyleX plugin) in place
-of `clsx` and `tailwind-merge`, and load `engine/theme.css` and
-`engine/base.css`. Every
-component that takes `class` also takes `xstyle`: your StyleX styles, merged
-after its own.
 
 Charts use a children-as-config API: compose parts inside a root.
 
-```tsx
-import {
-  AreaChart, Area, Grid, XAxis, YAxis, Legend, Tooltip,
-  type ChartConfig,
-} from "@dither-kit"
+```svelte
+<script lang="ts">
+  import {
+    AreaChart, Area, Grid, XAxis, YAxis, Legend, Tooltip,
+    type ChartConfig,
+  } from "@dither-kit"
 
-const data = [
-  { month: "Jan", desktop: 186, mobile: 80 },
-  { month: "Feb", desktop: 305, mobile: 200 },
-]
-const config: ChartConfig = {
-  desktop: { label: "Desktop", color: "blue" },
-  mobile: { label: "Mobile", color: "purple" },
-}
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+  ]
+  const config: ChartConfig = {
+    desktop: { label: "Desktop", color: "blue" },
+    mobile: { label: "Mobile", color: "purple" },
+  }
+</script>
 
-export default function Traffic() {
-  return (
-    <AreaChart class="h-80" data={data} config={config} bloom="low">
-      <Grid />
-      <XAxis dataKey="month" />
-      <YAxis />
-      <Area dataKey="desktop" isClickable />
-      <Area dataKey="mobile" variant="hatched" isClickable />
-      <Legend isClickable />
-      <Tooltip labelKey="month" />
-    </AreaChart>
-  )
-}
+<AreaChart class="h-80" {data} {config} bloom="low">
+  <Grid />
+  <XAxis dataKey="month" />
+  <YAxis />
+  <Area dataKey="desktop" isClickable />
+  <Area dataKey="mobile" variant="hatched" isClickable />
+  <Legend isClickable />
+  <Tooltip labelKey="month" />
+</AreaChart>
 ```
 
 Give every root a height: the canvas measures its box. Theme the kit by
@@ -252,8 +239,8 @@ plot canvas, so axes, legends, tooltips, and interactions can remain composed
 around it. The asset must match the chart's plot dimensions and should be
 invalidated when data, colors, dimensions, or dither props change:
 
-```tsx
-<AreaChart data={data} config={config} precompiled={{ src: chartPngUrl }} animate={false}>
+```svelte
+<AreaChart {data} {config} precompiled={{ src: chartPngUrl }} animate={false}>
   <Grid /><XAxis dataKey="month" /><YAxis />
   <Area dataKey="desktop" />
 </AreaChart>
@@ -268,7 +255,7 @@ and auto-uses lower backing-resolution caps (`320×200` vs `960×600`) since the
 visual difference at low opacity is imperceptible. Override per-instance with
 `maxCols`/`maxRows` props:
 
-```tsx
+```svelte
 <DitherGradient from="blue" opacity={0.14} renderMode="static" maxCols={480} maxRows={300} />
 ```
 
@@ -431,13 +418,12 @@ Fill `variant`: `gradient`, `dotted`, `hatched`, `solid`. Palette colours:
 ```
 package.json            the workspace: one install, one lockfile, every script
 packages/
-  dither-kit/           the Solid kit (@dither-kit): copy-in, MIT, no imports from the app
+  dither-kit/           the Svelte kit (@dither-kit): copy-in, MIT, no imports from the app
     src/engine/         styling-free logic: rasters, painters, contexts, clock, tokens
-    src/solid/          the components, styled with Tailwind (what @dither-kit points at)
+    src/svelte/         the components, styled with Tailwind (what @dither-kit points at)
     src/tailwind/       the class helpers, the kit's stylesheet entry
     tests/  benches/    the engine's and the components' specs; hot paths timed in Node and Chromium
-  dither-kit-stylex/    the same components in StyleX, generated from the kit's solid/
-  restyle/              writes Tailwind-classed code in your styling system; the StyleX generator
+  restyle/              writes Tailwind-classed code in your styling system
   site/                 the site on SolidStart
     src/                routes and the app, by slice: app, pages, widgets, features, entities, shared
     build/              the Vite plugins and the post-build
