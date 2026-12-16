@@ -766,7 +766,11 @@ generated twin. Inside the kit every import is relative
   a 16-bit depth code read back into the target — on WebGL2 through its
   own two-attachment framebuffer, so the texture coordinates come back too
   (`packUv`'s encoding: 16-bit s, 16-bit t offset by one, 0 = no uvs);
-  WebGL1 leaves them unset. Stage two `paintTarget`
+  WebGL1 leaves them unset. What any GPU raster of the world needs is
+  exported once beside it (`RASTER_VERTEX`/`RASTER_FRAGMENT`,
+  `rasterArrays`, `rasterGrain`, `rasterFrame`, `rasterModel`,
+  `unpackRaster`): the Svelte layer's Threlte engine draws with them and
+  fills the same target cell for cell. Stage two `paintTarget`
   is shared and never knows the engine: fill mode thresholds the shade
   against the Bayer cell (lit cells take the fill at full alpha, the rest
   `shade` alpha), `material` does the same in the file's colour, `ramp`

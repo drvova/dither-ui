@@ -96,7 +96,8 @@ Default section order:
   `@dither-ui/restyle` and `@dither-ui/tasks` on `@dither-ui/kit`;
   `@dither-ui/kit-stylex` on `@dither-ui/kit` (and on `@dither-ui/restyle`
   for the spec that generates it, never in its source);
-  `@dither-ui/kit-svelte` on `@dither-ui/kit`; `@dither-ui/site`
+  `@dither-ui/kit-svelte` on `@dither-ui/kit` (and three.js and Threlte as
+  peers, for the world's GPU engine); `@dither-ui/site`
   on those four and on `@dither-ui/bridge` and `@dither-ui/add`;
   `@dither-ui/bridge`, `@dither-ui/add` and `@dither-ui/discord` on
   nothing here. A package imports another by its
@@ -458,7 +459,8 @@ Default section order:
   (`packages/dither-kit/tests/wasm.spec.ts`; done: the image dither and
   the shader readback dither), a component to Svelte with a spec against
   its Solid twin (`packages/dither-kit-svelte/`; done: `DitherImage`,
-  `DitherScreen`, 57 generative backgrounds), behaviour both layers need
+  `DitherScreen`, 57 generative backgrounds, `DitherWorld` with its GPU
+  engine on Threlte), behaviour both layers need
   moved into the engine first (`@dither-ui/kit/engine/image.ts`). Until every component, the site and
   the Studio are ported and verified in a browser, Solid stays what the
   site ships and the product copy names; then Svelte becomes the default

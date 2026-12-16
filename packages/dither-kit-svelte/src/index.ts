@@ -189,3 +189,27 @@ export { type DitherBgParams, paintDitherBg } from "@dither-ui/kit/engine/dither
 export { default as DitherFerrofluid } from "./backgrounds/Ferrofluid.svelte"
 export { type FerrofluidProps, type FlowDirection } from "./backgrounds/ferrofluid"
 export { type FerrofluidParams, paintFerrofluid } from "@dither-ui/kit/engine/ferrofluid.ts"
+export { default as DitherWorld } from "./world/DitherWorld.svelte"
+export type { DitherWorldApi, DitherWorldProps } from "./world/props"
+export { createThrelteWorldGpu } from "./world/threlte-gpu"
+export {
+  createWorldGpu,
+  createWorldMaterial,
+  type WorldGpu,
+  type WorldMaterial,
+} from "@dither-ui/kit/engine/world-gl.ts"
+export {
+  packTarget,
+  packUv,
+  paintMaterial,
+  paintTarget,
+  paintWorld,
+  rasterizeWorld,
+  sampleWorld,
+  type World,
+  type WorldMesh,
+  type WorldStyle,
+  type WorldTarget,
+  type WorldView,
+} from "@dither-ui/kit/engine/world.ts"
+export { externalResources, formatOf, parseWorld, type ModelFormat } from "@dither-ui/kit/engine/models.ts"

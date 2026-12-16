@@ -41,7 +41,17 @@ root.
   LiquidChrome, LiquidEther, MetaBalls, MetallicPaint, Noise, Orb,
   Particles, PixelBlast, PixelSnow, Plasma, PlasmaWave, Prism,
   PrismaticBurst, RadarSweep, Ribbons, RippleGrid, ShapeBlur, ShapeGrid,
-  SideRays, Silk, SoftAurora, Strands, Threads, Waves).
+  SideRays, Silk, SoftAurora, Strands, Threads, Waves), and `DitherWorld`.
+- `src/world/`: `DitherWorld`, the Solid twin's logic over the same
+  engine, its GPU engine on Threlte (`ThrelteRaster.svelte` inside the
+  canvas `WorldGpuHost.svelte` makes, `createThrelteWorldGpu` in
+  `threlte-gpu.ts`): the engine's raster shaders as three.js materials,
+  drawn into a two-attachment render target and read back through the
+  engine's `unpackRaster`. three.js and Threlte load only when a world
+  first asks for the GPU, the canvas is mounted into a box never in the
+  page, Threlte's own frame loop is off (each raster renders when the
+  world's surface loop asks), and a held frame the CPU printed meanwhile
+  prints again once the engine stands.
 - `tests/svelte/`: the component specs (Vitest, jsdom), each with the
   Solid twin's cases and a case mounting both layers on the same input
   that must render the same markup and upload the same bytes;
@@ -100,5 +110,11 @@ root.
   seeded, a held frame reprinted on a new prop, paused and let go, a
   moving pointer, the pointer turned off and on, a printer's screen,
   stop-motion, a precompiled image).
+- The Threlte engine against the engine's WebGL pass needs a real
+  WebGL2, so jsdom cannot hold it: checked by hand in Chromium
+  (SwiftShader) on the sample worlds, a 50k-triangle mesh with uvs and
+  face colours, with and without grain: the same target cell for cell and
+  the same painted bytes; the world spec holds the CPU engine and the
+  markup.
 - `npm run typecheck` at the root: `tsc`, then `svelte-check` over the
   `.svelte` files.
