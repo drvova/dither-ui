@@ -331,7 +331,8 @@ around this tree (entries, routes, the build, how Solid is written) is
   canvas never reach the styling rewriter). A page is entered file by
   file where the routes, the shell and the build take it (`pages/docs`:
   `heads`, `share-cards`, `pages`, `pack-loaders`, `crawler-files`;
-  `pages/play`: `main`; its parts by their files), never through a barrel
+  `pages/play`: `main`; `pages/landing`: `parts`, which the landing's
+  route loads; its parts by their files), never through a barrel
   (`../AGENTS.md`). `app/` and `shared/` hold no slices: their files are
   imported by path, a segment's index (`shared/lib`, `shared/config`,
   `shared/ui`) only a short way to its light modules, never the one door
@@ -978,7 +979,9 @@ around this tree (entries, routes, the build, how Solid is written) is
   cards and panels are fills on one raised ground, never rings or tags;
   its only hairlines are the frame's.
 - The app hydrates the prerendered page whole (standard SvelteKit, no
-  islands: the user's call); before it does, `hooks.client.ts`'s `init`
+  islands: the user's call), save the landing's parts whose code comes
+  later (`pages/landing/Later.svelte`), each hydrated in place as it
+  nears; before it does, `hooks.client.ts`'s `init`
   installs the hand, sends a legacy hash address to its route and waits
   for the page's stylesheets (`app/sheets-ready.ts`). The prerendered
   page is what a crawler reads and what paints first, and kit components
@@ -1003,7 +1006,9 @@ around this tree (entries, routes, the build, how Solid is written) is
   the scroll scenes, the press) is the classes the server renders
   (Motion, below); a browser-only heavy part (a shader, the model
   parsers) loads with `{#await import(...)}` once `onMount` opens its
-  `{#if}`, so neither its chunk nor its work reaches the server render.
+  `{#if}`, so neither its chunk nor its work reaches the server render;
+  the landing's heavy parts come through `pages/landing/Later.svelte`
+  (`pages/AGENTS.md`).
 - Motion (the user's call: "I don't want any animations to be JS; I want
   them to be no JS and be class names"): every motion of the site's own
   is a class's CSS, a transition, `@keyframes` or a scroll-driven

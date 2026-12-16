@@ -123,7 +123,7 @@ tags or borders:
 - a bento of twelve live components, each leading into its docs section (a
   rail you swipe on a tablet or a phone): a 3D model you re-roll and recolour,
   a rating, a stat card, print screens, an area chart you reseed, the button's
-  fills and hues, a GLSL shader, a ferrofluid, one snippet written as StyleX,
+  fills and hues, a GLSL shader, a ferrofluid, one snippet written as
   CSS Modules, CSS or Tailwind beside the card it renders, a slide action,
   silk and decrypted text;
 - one agent session, played as you scroll: the ask, what the agent does said
@@ -141,8 +141,8 @@ tags or borders:
 ### Docs
 
 Every component has a section at `/docs/<id>`: a live preview, its props table,
-pickers for its variants and the code. The code is Solid, written
-with Tailwind classes, plain CSS, CSS Modules or StyleX. Every preview is also a
+pickers for its variants and the code. The code is Svelte, written
+with Tailwind classes, plain CSS or CSS Modules. Every preview is also a
 working tool.
 
 ![The workbench over a docs preview: rulers, a pinned element's box model and the tool tray](.github/readme/workbench.webp)
@@ -176,7 +176,7 @@ A canvas-first editor for every component in the kit:
 - **Evolve:** seeded variations of whatever you have selected.
 - **Reels:** a sequence of frames with ordered-dither transitions between them.
 - **Export:**
-  - code as a Solid component, in your styling system;
+  - code as a Svelte component, in your styling system;
   - PNG;
   - MP4, through a HyperFrames composition that renders the same video every time.
 - **Projects:** autosave, `.json` files, undo and redo.
@@ -294,21 +294,21 @@ The kit applies several main-thread optimizations that benefit every consumer:
   prerendered page): no canvas, no frame loop, nothing to wake; the
   entrance, the hover and the sparkles are CSS.
 
-Kit-level benchmarks on the Solid components, in a real DOM
-(`npm run bench:browser -w @dither-ui/kit`, Solid's production build, 3 warmups +
-5 batches × 3 runs, the mean, as the median of five such passes). Measured
-2026-11-13 on a cloud container (4 cores of an Intel Xeon at 2.30 GHz, 16 GB),
-headless Chromium 141 rendering in software (SwiftShader, no GPU):
+Kit-level benchmarks on the Svelte components, in a real DOM
+(`npm run bench:browser -w @dither-ui/kit`, Svelte's production build, 3 warmups +
+5 batches × 3 runs, the mean). Measured
+2026-12-16 on a cloud container (4 cores of an Intel Xeon at 2.30 GHz, 16 GB),
+headless Chromium 158 rendering in software (SwiftShader, no GPU):
 
 | Operation | Compute | Full (RAF incl.) | Notes |
 | --- | ---: | ---: | --- |
-| DitherGradient live mount | 0.10 ms | 16.6 ms | 960×120, cell=3 |
-| DitherGradient static mount | 0.10 ms | 16.6 ms | 320×200 cap, cell=4, idle-deferred |
-| DitherGradient live re-render | 0.34 ms | 16.7 ms | direction up to down |
-| DitherSpinner live mount | 0.26 ms | 16.6 ms | 32px, RAF loop |
-| Raw raster gradient | 2.25 ms | 2.2 ms | 480×300, no framework |
+| DitherGradient live mount | 0.29 ms | 16.5 ms | 960×120, cell=3 |
+| DitherGradient static mount | 0.22 ms | 16.5 ms | 320×200 cap, cell=4, idle-deferred |
+| DitherGradient live re-render | 0.41 ms | 16.7 ms | direction up to down |
+| DitherSpinner live mount | 0.27 ms | 16.5 ms | 32px, RAF loop |
+| Raw raster gradient | 1.45 ms | 1.4 ms | 480×300, no framework |
 
-**Compute time** is mount to the next microtask (Solid's render and the
+**Compute time** is mount to the next microtask (Svelte's mount and the
 component's `onMount`: the kit's actual work). **Full time** adds the wait for
 a `requestAnimationFrame` frame (~16.67 ms at 60 fps) before the canvas has
 visible pixels. The button is not among them: its fill is tone classes, printed
@@ -424,7 +424,7 @@ packages/
     src/tailwind/       the class helpers, the kit's stylesheet entry
     tests/  benches/    the engine's and the components' specs; hot paths timed in Node and Chromium
   restyle/              writes Tailwind-classed code in your styling system
-  site/                 the site on SolidStart
+  site/                 the site on SvelteKit
     src/                routes and the app, by slice: app, pages, widgets, features, entities, shared
     build/              the Vite plugins and the post-build
     public/             static files
@@ -443,7 +443,7 @@ goes the wrong way. Every package is named under the `@dither-ui/` scope (the
 kit is `@dither-ui/kit`) and taken from its folder (`file:../<folder>`), since
 the bare names (`dither-kit`, `tasks`, `site` and the rest) belong to other
 people's packages on the npm registry; none of these is published there. The site follows Feature-Sliced Design: imports only point
-down (app, pages, widgets, features, entities, shared). It is SolidStart on
+down (app, pages, widgets, features, entities, shared). It is SvelteKit on
 Vite, prerendered to static files (`vite`, `vitest`); the root runs the Rstack
 CLI (`rs`) with one config, `rstack.config.ts`: Rstest, Rslint and the
 formatter. Routes are `/`, `/docs/<section>` and `/studio`; old hash links
@@ -457,14 +457,18 @@ changing something.
 ## Port notes
 
 The charts began as a port of [Dither Kit](https://tripwire.sh/dither-kit),
-inspired by [Evil Charts](https://evilcharts.com), first to Vue and from
-there to Solid:
+inspired by [Evil Charts](https://evilcharts.com), first to Vue, then to Solid, and
+from there to Svelte:
 
-- React context became a Solid context holding one controller with reactive getters.
-- `useMemo`/`useCallback` ceremony became `createMemo` and signals.
+- React context became a Svelte context holding one controller with reactive getters.
+- `useMemo`/`useCallback` ceremony became `$derived` and `$state` runes.
 - The framework-agnostic `requestAnimationFrame` canvas painters ported almost verbatim.
 - The tooltip's `motion` spring became a CSS glide.
 - The shadcn-style tokens (`--foreground`, `--card`, …) live in `dither-kit/engine/theme.css`.
+- On the way to Svelte, the image dither and the shader readback dither moved to
+  Odin compiled to WebAssembly (`dither-kit/odin/`), each held to the TypeScript
+  it replaced, and `DitherWorld`'s GPU engine to Threlte. Every component was
+  held to what its Solid twin rendered and painted on the same inputs.
 
 ## Creator
 

@@ -12,13 +12,9 @@
 <script lang="ts" module>
   import type { ButtonVariant, DitherColor } from "@dither-ui/kit"
 
-  // The heavy cards are their own chunks, fetched as the card nears the
-  // viewport and rendered in a browser only: the shader's WebGL engine, the
-  // translator's utility map, the fluid's canvas engine.
-  const LAZY = new Set(["shader", "styling", "ferrofluid"])
-  const loadShader = () => import("@dither-ui/kit/svelte/shader/DitherShader.svelte")
-  const loadFerrofluid = () => import("@dither-ui/kit/svelte/backgrounds/Ferrofluid.svelte")
-  const loadExport = () => import("./ExportScene.svelte")
+  // The heavy cards' art comes later (`parts.ts`, `Later`): the world
+  // engine, the charts, the shader's WebGL engine, the fluid's engine and
+  // the translator's utility map are each a chunk fetched as its card nears.
   // Cards whose art runs to the card's edges.
   const FLUSH = new Set(["world", "print-screens", "silk", "shader", "ferrofluid", "styling"])
 
@@ -45,16 +41,6 @@
   }
   type Ramp = keyof typeof RAMPS
   const RAMP_NAMES = Object.keys(RAMPS) as Ramp[]
-
-  // Area chart: one seed sets every fill; roll it and every fill changes.
-  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-  const REVENUE = [42, 51, 48, 63, 71, 68, 79, 86, 82, 94, 102, 118]
-  const EXPENSES = [31, 34, 33, 39, 44, 47, 46, 52, 55, 58, 61, 67]
-  const AREA_ROWS = MONTHS.map((month, i) => ({ month, revenue: REVENUE[i], expenses: EXPENSES[i] }))
-  const AREA_CONFIG = {
-    revenue: { label: "Revenue", color: "blue" as DitherColor },
-    expenses: { label: "Expenses", color: "grey" as DitherColor },
-  }
 
   // Button: four fills, five hues.
   const FILLS: ButtonVariant[] = ["gradient", "dotted", "hatched", "solid"]
@@ -83,8 +69,6 @@
   import { onMount, untrack } from "svelte"
   import { SvelteSet } from "svelte/reactivity"
   import {
-    Area,
-    AreaChart,
     DitherButton,
     DitherDecryptedText,
     DitherGauge,
@@ -96,22 +80,19 @@
     DitherScreen,
     DitherSilk,
     DitherSlideAction,
-    DitherWorld,
-    Sparkline,
-    XAxis,
   } from "@dither-ui/kit"
   import { cssColor, SCREEN_KINDS, type ScreenKind } from "@dither-ui/kit/engine"
-  import { sampleWorld } from "@dither-ui/kit/engine/world.ts"
   import { routePath } from "@/shared/lib/routes"
   import { COMPONENT_COUNT } from "./facts"
   import { BENTO, staggers } from "./hub"
+  import Later from "./Later.svelte"
   import PauseChip from "./PauseChip.svelte"
   import RiseWords from "./RiseWords.svelte"
   import { spotlight } from "./spotlight"
+  import { AREA_ART, EXPORT_SCENE, FERROFLUID, SHADER, SPARKLINE, WORLD_ART } from "./parts"
   import { ago, DAYS, FRAMES, shown, WEEK_CHANGE } from "./stat"
   import "./Examples.css"
 
-  const near = new SvelteSet<string>()
   let bento: HTMLUListElement | undefined
 
   const stilled = new SvelteSet<Moving>()
@@ -153,11 +134,11 @@
   const watchCards = (
     selector: string,
     init: IntersectionObserverInit,
-    on: (el: HTMLElement, inside: boolean, io: IntersectionObserver) => void,
+    on: (el: HTMLElement, inside: boolean) => void,
   ) => {
     const cards = [...(bento?.querySelectorAll<HTMLElement>(selector) ?? [])]
     const io = new IntersectionObserver((entries) => {
-      for (const e of entries) on(e.target as HTMLElement, e.isIntersecting, io)
+      for (const e of entries) on(e.target as HTMLElement, e.isIntersecting)
     }, init)
     for (const c of cards) io.observe(c)
     observers.push(io)
@@ -199,20 +180,14 @@
         [...el.children].map((c) => c.getBoundingClientRect()),
       )
     if (typeof IntersectionObserver === "undefined") {
-      bento?.querySelectorAll<HTMLElement>("[data-lazy]").forEach((c) => near.add(c.dataset.lazy ?? ""))
       for (const id of MOVING) {
         visible.add(id)
         centred.add(id)
       }
       return stop
     }
-    // The heavy cards load 600px ahead; each moving card is tracked on screen
-    // and across the middle tenth of the viewport.
-    watchCards("[data-lazy]", { rootMargin: "600px 0px" }, (el, inside, io) => {
-      if (!inside) return
-      near.add(el.dataset.lazy ?? "")
-      io.unobserve(el)
-    })
+    // Each moving card is tracked on screen and across the middle tenth of
+    // the viewport.
     watchCards("[data-moving]", {}, (el, inside) => (inside ? visible.add(movingOf(el)) : visible.delete(movingOf(el))))
     watchCards("[data-moving]", { rootMargin: "-45% 0px -45% 0px" }, (el, inside) =>
       inside ? centred.add(movingOf(el)) : centred.delete(movingOf(el)),
@@ -253,14 +228,19 @@
 </script>
 
 <!-- A card's art: the component itself, with its own controls. -->
-{#snippet art(id: string)}{#if id === "world"}<DitherWorld
-      source={sampleWorld(model)}
-      colors={RAMPS[ramp]}
-      autoRotate={playing("world") ? 14 : 0}
-      grain={0.4}
-      frameRate={12}
-      label={`A seeded 3D probe, model ${model}, turning slowly through the kit's Bayer cells`}
-      class="h-full w-full"
+{#snippet art(id: string)}{#if id === "world"}<Later
+      part={WORLD_ART}
+      props={{
+        get model() {
+          return model
+        },
+        get colors() {
+          return RAMPS[ramp]
+        },
+        get playing() {
+          return playing("world")
+        },
+      }}
     /><PauseChip
       modelValue={playing("world")}
       onUpdateModelValue={(on) => setPlaying("world", on)}
@@ -300,17 +280,15 @@
         ></div
       ></div
     >{:else if id === "area"}<div class="panel"
-      ><!-- A new seed is a new chart, so every fill prints in again. -->{#key fills}<AreaChart
-          data={AREA_ROWS}
-          config={AREA_CONFIG}
-          seed={fills}
-          sparkles={false}
-          class="area-chart"
-          ><XAxis dataKey="month" maxTicks={6} /><Area dataKey="expenses" variant={fills + 1} /><Area
-            dataKey="revenue"
-            variant={fills}
-          /></AreaChart
-        >{/key}<div class="row"
+      ><Later
+        part={AREA_ART}
+        props={{
+          get seed() {
+            return fills
+          },
+        }}
+        class="contents"
+      /><div class="row"
         ><button type="button" class="key" onclick={roll}>Roll a seed</button><span class="readout"
           >seed <DitherNumberFlow value={fills} /></span
         ></div
@@ -335,18 +313,29 @@
             onclick={() => (btn.color = c)}
           ></button>{/each}</div
       ></div
-    >{:else if id === "shader"}<div
-      >{#if near.has("shader")}{#await loadShader() then { default: DitherShader }}<DitherShader
-            seed={program}
-            mono={output === "mono"}
-            colors={output === "ramp" ? SHADER_RAMP : undefined}
-            color="blue"
-            cell={4}
-            paused={!playing("shader")}
-            label={`The kit's sample shader, seed ${program}`}
-            class="h-full w-full"
-          />{/await}{/if}</div
-    ><PauseChip
+    >{:else if id === "shader"}<Later
+      part={SHADER}
+      props={{
+        get seed() {
+          return program
+        },
+        get mono() {
+          return output === "mono"
+        },
+        get colors() {
+          return output === "ramp" ? SHADER_RAMP : undefined
+        },
+        color: "blue",
+        cell: 4,
+        get paused() {
+          return !playing("shader")
+        },
+        get label() {
+          return `The kit's sample shader, seed ${program}`
+        },
+        class: "h-full w-full",
+      }}
+    /><PauseChip
       modelValue={playing("shader")}
       onUpdateModelValue={(on) => setPlaying("shader", on)}
       label="Pause the shader"
@@ -357,13 +346,18 @@
             >{m}</button
           >{/each}</div
       ><button type="button" class="key" onclick={() => program++}>New shader</button></div
-    >{:else if id === "ferrofluid"}<div
-      >{#if near.has("ferrofluid")}{#await loadFerrofluid() then { default: DitherFerrofluid }}<DitherFerrofluid
-            colors={[...FLUIDS[fluid]]}
-            paused={!playing("ferrofluid")}
-            class="h-full w-full"
-          />{/await}{/if}</div
-    ><PauseChip
+    >{:else if id === "ferrofluid"}<Later
+      part={FERROFLUID}
+      props={{
+        get colors() {
+          return [...FLUIDS[fluid]]
+        },
+        get paused() {
+          return !playing("ferrofluid")
+        },
+        class: "h-full w-full",
+      }}
+    /><PauseChip
       modelValue={playing("ferrofluid")}
       onUpdateModelValue={(on) => setPlaying("ferrofluid", on)}
       label="Pause the fluid"
@@ -374,9 +368,7 @@
             >{f}</button
           >{/each}</div
       ></div
-    >{:else if id === "styling"}<div
-      >{#if near.has("styling")}{#await loadExport() then { default: ExportScene }}<ExportScene />{/await}{/if}</div
-    >{:else if id === "slide-action"}<div class="stack"
+    >{:else if id === "styling"}<Later part={EXPORT_SCENE} props={{}} />{:else if id === "slide-action"}<div class="stack"
       ><DitherSlideAction
         label="Slide to confirm"
         color="blue"
@@ -389,15 +381,19 @@
         ><span data-on={day === null ? "" : undefined} aria-hidden={day !== null}
           ><b>+{WEEK_CHANGE}%</b> on the week before</span
         ><span data-on={day === null ? undefined : ""} aria-hidden={day === null}>{ago(day ?? DAYS - 1)}</span></span
-      ><Sparkline
-        data={FRAMES}
-        color="blue"
-        interactive
-        label="Frames exported"
-        hoverLift={false}
-        sparkles={false}
-        class="stat-spark"
-        onHoverChange={(d) => (day = d)}
+      ><Later
+        part={SPARKLINE}
+        props={{
+          data: FRAMES,
+          color: "blue",
+          interactive: true,
+          label: "Frames exported",
+          hoverLift: false,
+          sparkles: false,
+          class: "stat-spark",
+          onHoverChange: (d: number | null) => (day = d),
+        }}
+        class="contents"
       /></div
     >{:else if id === "silk"}<DitherSilk colors={SILK} frameRate={12} paused={!playing("silk")} class="h-full w-full" /><PauseChip
       modelValue={playing("silk")}
@@ -423,7 +419,6 @@
         id={cardId(t.id)}
         class={`card t-${t.id}`}
         data-press="card"
-        data-lazy={LAZY.has(t.id) ? t.id : undefined}
         data-moving={isMoving(t.id) ? t.id : undefined}
         onpointerenter={(e) => hover(e, t.id)}
         onpointerleave={() => leave(t.id)}

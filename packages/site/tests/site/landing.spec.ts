@@ -11,6 +11,7 @@ import { BUILD_CELLS } from "@/pages/landing/build"
 import { COMPONENT_COUNT, HARNESSES, MODEL_NAMES, RUNTIME_DEPS, SPECS, WORKS } from "@/pages/landing/facts"
 import { FILM } from "@/pages/landing/film"
 import { BENTO, DOCS_FAMILIES, STAGGER } from "@/pages/landing/hub"
+import { sighted } from "@/pages/landing/parts"
 import { layoutPixelText, PIXEL_ROWS } from "@/pages/landing/pixel-type"
 import { PLATES } from "@/pages/landing/plate"
 import { WORDMARK } from "@/pages/landing/road"
@@ -451,9 +452,22 @@ describe("mounting reads no layout", () => {
     flushSync()
     const run = w.container.querySelector(".build-run")!
     expect(run.classList.contains("still")).toBe(false)
-    expect(run.querySelector(".build-stage [role='img']")?.getAttribute("aria-label")).toContain(
-      `in ${BUILD_CELLS} cells`,
-    )
+    // The world engine comes as the run nears, never with the page.
+    const model = () => run.querySelector(".build-stage [role='img']")
+    expect(model()).toBeNull()
+    page.show()
+    await vi.waitFor(() => expect(model()).not.toBeNull())
+    expect(model()!.getAttribute("aria-label")).toContain(`in ${BUILD_CELLS} cells`)
+  })
+
+  // A host standing as `display: contents` (the build's, the area's) has no
+  // box: watched itself it never came into view, and its part never woke.
+  it("a later part is watched by what its host prints, the host only while empty", () => {
+    const host = document.createElement("div")
+    host.className = "contents"
+    expect(sighted(host)).toEqual([host])
+    const printed = host.appendChild(document.createElement("canvas"))
+    expect(sighted(host)).toEqual([printed])
   })
 
   it("the build stands whole and still under reduced motion, with no run", () => {
@@ -535,11 +549,12 @@ describe("the examples", () => {
     expect(all(section, "[data-moving]").map((c) => c.dataset.moving)).toEqual(
       BENTO.map((t) => t.id).filter((id) => ["world", "shader", "ferrofluid", "silk"].includes(id)),
     )
-    expect(
-      all(section, "[data-lazy]")
-        .map((c) => c.dataset.lazy)
-        .sort(),
-    ).toEqual(["ferrofluid", "shader", "styling"])
+    // The heavy cards' art comes later, each its own chunk.
+    expect(all(section, "[data-later]").map((h) => h.closest("li.card")!.id)).toEqual(
+      BENTO.map((t) => t.id)
+        .filter((id) => ["world", "area", "stats-cards", "shader", "ferrofluid", "styling"].includes(id))
+        .map((id) => `example-${id}`),
+    )
   })
 
   it("plays one moving surface at a time, a pause the reader's and a play their choice", async () => {
@@ -604,6 +619,7 @@ describe("the examples", () => {
     expect(w.container.querySelector(".stat-v")!.textContent?.replace(/\D/g, "")).toContain(String(TOTAL))
     // A roll keeps four digits.
     const chart = () => w.container.querySelector(".area-chart")
+    await vi.waitFor(() => expect(chart()).not.toBeNull())
     const before = chart()
     vi.spyOn(Math, "random").mockReturnValue(0.5)
     await fireEvent.click(w.getByRole("button", { name: "Roll a seed" }))

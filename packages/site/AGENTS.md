@@ -55,7 +55,10 @@ are from the repository's.
   (`routes/+layout.ts`: `prerender`, `trailingSlash = "always"`, a page a
   folder's `index.html`; a link to nothing or a missing id fails the
   build, `vite.config.ts`) and hydrated whole, standard
-  SvelteKit (the user's call: no islands). Components therefore render on
+  SvelteKit (the user's call: no islands), save the landing's parts whose
+  code comes later (`pages/landing/Later.svelte`, `parts.ts`): printed by
+  the server in place, hydrated where they stand as they near the view
+  (`src/pages/AGENTS.md`). Components therefore render on
   a server: nothing touches `window`, `document` or a canvas outside
   `onMount`, an effect, an attachment or an event handler, and nothing a
   page renders there reads the clock or a random source, so a build with
@@ -115,7 +118,7 @@ are from the repository's.
   (`sound-switch.ts`, `styling-choice.ts`), so `play` and `styling()`
   stay importable by `rs test`. A browser-only heavy part (a shader, the
   model parsers) loads with `{#await import(...)}` inside an `{#if}` that
-  `onMount` opens.
+  `onMount` opens; on the landing, through `Later` (`src/pages/AGENTS.md`).
 - A component's scoped styles are `<Name>.css` beside it, nested under a
   root hook class `<kebab-name>-scope`.
 - The figures the site states (the kit's `Dither*` components, the docs'
@@ -140,8 +143,10 @@ are from the repository's.
   component's API table off its props type; `kitPropRows(edits)` reads
   the kit with a file's text replaced, for the docs-api spec),
   `kit-add.ts` (`kitAdd`: the add command, its manifest and the kit
-  stylesheet), and `standalone.ts` (the worker and the single-file
-  player).
+  stylesheet), `standalone.ts` (the worker and the single-file
+  player) and `chunk-modules.ts` (`.vite/chunks.json` in SvelteKit's
+  client output, never in the site: the source modules of every chunk,
+  which the first-load budget, `tests/site/budget.spec.ts`, reads).
   `vite.config.ts` runs them all; the component specs
   (`vitest.config.ts`) the ones a part imports from.
 - The post-build (`build/postbuild.mjs`: the share-card renderer over
@@ -181,8 +186,9 @@ page stands and `npm run build` is `vite build` then the post-build.
   it). A spec mounts a part with `@testing-library/svelte` (`render`,
   its `fireEvent`); a snippet, a held value or two parts in one tree go
   through a small helper `.svelte` beside the specs (`Controlled.svelte`
-  holds a `modelValue` as its page would). `heads.spec.ts` and
-  `page-reading.spec.ts` also read the built pages when
+  holds a `modelValue` as its page would). `heads.spec.ts`,
+  `page-reading.spec.ts` and `budget.spec.ts` (each page's first load
+  of script, gzipped, against its budget) also read the built pages when
   a build stands;
   the chart prints' move to files is checked once the post-build has
   drawn the cards (`og/home.png`).

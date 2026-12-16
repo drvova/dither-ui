@@ -48,6 +48,9 @@ const ENTRIES: Record<string, readonly string[]> = {
   // the landing once loaded the docs through one (`../AGENTS.md`).
   "pages/docs": ["heads.ts", "share-cards.ts", "pages.ts", "pack-loaders.ts", "crawler-files.ts"],
   "pages/play": ["main.ts"],
+  // the parts that come later: the landing's route loads the printed ones
+  // before a server renders it
+  "pages/landing": ["parts.ts"],
   // the frame as code (a chart's, a widget's, and the frame's over the
   // styling rewriter): never reached from what draws a frame (the player,
   // the canvas)

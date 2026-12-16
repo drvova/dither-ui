@@ -19,8 +19,9 @@
 
 <script lang="ts">
   import { onMount } from "svelte"
-  import { DitherWorld } from "@dither-ui/kit"
   import { latestEntry } from "@dither-ui/kit/engine/visibility.ts"
+  import Later from "./Later.svelte"
+  import { WORLD } from "./parts"
   import "./BrandBuild.css"
 
   let run: HTMLDivElement | undefined
@@ -100,27 +101,43 @@
 
 <div bind:this={run} class={["brand-build-scope build-run", still && "still"]}
   ><!-- svelte-ignore a11y_no_static_element_interactions --><div class="build-stage" onpointermove={stir} onpointerdown={stir}
-    ><DitherWorld
-      source={MODEL}
-      format="vrml"
-      colors={RAMP}
-      heat={BUILD_HEAT}
-      build={stage.build}
-      scatter={stage.scatter}
-      yaw={stage.yaw}
-      pitch={22}
-      {zoom}
-      fov={30}
-      autoRotate={0}
-      fog={0.25}
-      grain={0.22}
-      grainScale={9}
-      cell={3}
-      nudge={!still}
-      paused={still || !awake}
-      engine="cpu"
-      label={`The dither-ui mark and wordmark in ${BUILD_CELLS} cells on a tiled floor, built by the kit's world engine as the page scrolls`}
-      class="h-full w-full"
+    ><!-- The world engine comes as the run nears (`parts.ts`). --><Later
+      part={WORLD}
+      props={{
+        source: MODEL,
+        format: "vrml",
+        colors: RAMP,
+        heat: BUILD_HEAT,
+        get build() {
+          return stage.build
+        },
+        get scatter() {
+          return stage.scatter
+        },
+        get yaw() {
+          return stage.yaw
+        },
+        pitch: 22,
+        get zoom() {
+          return zoom
+        },
+        fov: 30,
+        autoRotate: 0,
+        fog: 0.25,
+        grain: 0.22,
+        grainScale: 9,
+        cell: 3,
+        get nudge() {
+          return !still
+        },
+        get paused() {
+          return still || !awake
+        },
+        engine: "cpu",
+        label: `The dither-ui mark and wordmark in ${BUILD_CELLS} cells on a tiled floor, built by the kit's world engine as the page scrolls`,
+        class: "h-full w-full",
+      }}
+      class="contents"
     /></div
   ></div
 >

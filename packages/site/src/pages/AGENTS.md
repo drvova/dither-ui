@@ -61,9 +61,34 @@ in the page's folder.
   (`InsideArt`, given its card from `inside.ts`), the close's heat
   (`CloseHeat`), the prompt's copy key (`PromptKey`), the install box
   (`InstallBlock`) and the footer (`LandingFoot`, the road, the car and
-  the brand on its art). Each wakes its canvas as it nears the view; a
-  browser-only engine (the shader, the fluid, the export card) loads
-  once its part mounts.
+  the brand on its art). Each wakes its canvas as it nears the view.
+- A part whose code is heavy and shows below the first screen comes
+  later: `parts.ts` is the one table of them (the world engine raising
+  the brand, the bento's model card `WorldArt`, area chart `AreaArt` and
+  stat card's sparkline, the Deploys screen's sparkline, and the
+  browser-only shader, fluid and styling card) with the one margin,
+  `NEAR` (600px ahead), and `Later.svelte` the one way a part stands:
+  a host `<div data-later="<its id>">` (`contents` where the art is a
+  flex or grid child of its own; the model card's host is the flush
+  art's first child, the Deploys chart's the part's `.chart`), written
+  as an `{@html}` whose one node it is, so hydrating the page adopts the
+  host whole, whatever is in it. A `printed` part is rendered inside it
+  by the server (a nested `render`, its ids under the host's own, its
+  module loaded first by `printParts`, which the landing's route,
+  `routes/+page.ts`, awaits), so the bytes show it and the post-build
+  bakes its canvases; the browser leaves those bytes alone until the
+  part's chunk loads, as what the host prints nears (`sighted`: a
+  `contents` host has no box to watch; an empty host is watched itself;
+  no observer: at once), then
+  hydrates them where they stand under the page's contexts, the baked
+  canvas taking over with its own pixels. Nothing imports a part
+  statically (the bundler would place it with the page, used or not);
+  `parts.ts` imports the charts' stylesheet so their print is styled
+  before their code arrives. A part that is not printed mounts into its
+  empty host as it nears. `props` are getters where they follow the
+  page's state. Held by `tests/site/budget.spec.ts` (no heavy engine in
+  a first load; each printed part still in the bytes) and
+  `landing.spec.ts`.
 - The landing layer lives ONCE in `chapters.css` (plain CSS under
   `.landing`, imported by `LandingPage`) over the site voice (only
   `.nav-a`, `.led`, `.chrome-type` and `.key-chrome` from it): the ground
@@ -342,14 +367,12 @@ in the page's folder.
   hovers or keyboard focus is in; else the reader's last choice while any
   of it shows; else the first, in page order, crossing the middle tenth of
   the viewport; else the last that played. The rest hold a still frame.
-  The shader's WebGL engine, the
-  translator's utility map and the fluid's engine are async chunks a
-  card loads as it nears the viewport (one IntersectionObserver, 600px
-  ahead; without one, at once); the world engine with its model parsers
-  (the model card, `#build`) and the charts (the area and stat cards,
-  the Deploys screen) come with the page from `@dither-ui/kit` and
-  render whole on the server; their card art keeps a wrapper so the
-  flush rule never stretches the pause chip. The demos speak the kit's
+  The model card's world engine, the area and stat cards' charts, the
+  shader's WebGL engine, the fluid's engine and the translator's utility
+  map are parts that come later (`Later`, above): the first two printed
+  whole by the server, the rest drawn in a browser as their card nears;
+  the card art keeps a wrapper so the flush rule never stretches the
+  pause chip. The demos speak the kit's
   blue, the ember for a second voice and grey for a third (the silk on
   blue stops; the button's hues are its subject); no chart grid. Under 1024px the bento is a rail the
   reader swipes (scroll-snapped, a card `min(86%, 440px)` wide with the
@@ -1645,7 +1668,7 @@ in the page's folder.
   (no page scroll sideways) with every card drawn and
   its controls working (the model's ramps and "New model", "Roll a seed",
   the button's fills and hues, "New shader" and its outputs, the fluid's
-  palettes, the styling systems, the slide count, the gauge's knob), the lazy cards loading as they near, each pause
+  palettes, the styling systems, the slide count, the gauge's knob), the later parts loading as they near, each pause
   chip stopping its surface, at most one bento surface playing at every
   scroll stop (a mouse hover, keyboard focus and a chip tap each taking
   it as set above), each card's art printing once as it nears,

@@ -29,8 +29,9 @@
     DitherSpinner,
     DitherSwitch,
     DitherText,
-    Sparkline,
   } from "@dither-ui/kit"
+  import Later from "./Later.svelte"
+  import { SPARKLINE } from "./parts"
   import { ASK, DAYS, DEPLOYS, lineState, PARTS, RENDER } from "./story"
   import "./AgentStory.css"
 
@@ -138,11 +139,9 @@
             ></div
           ></div
         ><div class={["part part-chart", step >= PARTS.chart && "on"]} inert={step < PARTS.chart || undefined}
-          ><span class="slot"></span><Sparkline
-            data={[...DAYS]}
-            color="blue"
-            variant="dotted"
-            sparkles={false}
+          ><span class="slot"></span><Later
+            part={SPARKLINE}
+            props={{ data: [...DAYS], color: "blue", variant: "dotted", sparkles: false, class: "chart" }}
             class="chart"
           /></div
         ></div

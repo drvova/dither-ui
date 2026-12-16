@@ -8,6 +8,7 @@ import { sveltekit } from "@sveltejs/kit/vite"
 import { defineConfig } from "vite"
 import { ALIASES } from "./build/aliases.ts"
 import { exampleCatalog } from "./build/catalog.ts"
+import { chunkModules } from "./build/chunk-modules.ts"
 import { siteFacts } from "./build/facts.ts"
 import { kitAdd } from "./build/kit-add.ts"
 import { kitSources } from "./build/kit-sources.ts"
@@ -38,6 +39,7 @@ export default defineConfig({
     kitProps(),
     exampleCatalog(),
     standaloneScripts(),
+    chunkModules(),
     sveltekit({
       adapter: adapter({ pages: OUT, assets: OUT, strict: true }),
       files: {
