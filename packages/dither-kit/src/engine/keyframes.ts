@@ -8,7 +8,7 @@
 // time, a layer asks for the moment.
 
 import { type EasingInput, resolveEasing } from "./dither-paint"
-import type { Easing } from "./timing"
+import { type Easing, frameIndex } from "./timing"
 
 /** A query container's content box, px. */
 export type CqBox = { width: number; height: number }
@@ -338,4 +338,46 @@ export function keyframeTransform(s: KeyframeSample, box?: CqBox, env?: LengthEn
   if (s.numbers.skewX || s.numbers.skewY)
     parts.push(`skew(${fmt(s.numbers.skewX ?? 0)}deg, ${fmt(s.numbers.skewY ?? 0)}deg)`)
   return parts.join(" ") || "none"
+}
+
+/** A stage's moment, seconds, from its own clock or the kit clock's
+ * directed `moment` (ms, played at `speed`), looped over `duration` when
+ * one is set. */
+export function stageTime(own: number, moment: number | null, speed: number, duration: number | undefined): number {
+  const t = moment === null ? own : (moment / 1000) * speed
+  return duration && duration > 0 ? ((t % duration) + duration) % duration : t
+}
+
+/** A stage's step between two frames, seconds: none on its first frame,
+ * at most a tenth of a second (two frames' worth under stop-motion). */
+export function stageStep(now: number, last: number, fps: number): number {
+  const cap = fps > 0 ? Math.max(0.1, 2 / fps) : 0.1
+  return last ? Math.min(cap, (now - last) / 1000) : 0
+}
+
+/** The stop-motion frame a stage `elapsed` seconds in shows (`-1`: no
+ * stop-motion, every frame its own). */
+export const stageFrame = (elapsed: number, fps: number): number => (fps > 0 ? frameIndex(elapsed * 1000, fps) : -1)
+
+/** What a stage is doing, its `data-stage`. */
+export const stageState = (reduced: boolean, paused: boolean, directed: boolean) =>
+  reduced ? "still" : paused ? "paused" : directed ? "directed" : "playing"
+
+/** A layer's inline style at a sample, by CSS property name: its transform
+ * in the keyframes' own units from `origin`, its opacity, `--layer-p` and a
+ * `--layer-<name>` per property resolved (lengths in px). */
+export function layerStyle(
+  sample: KeyframeSample,
+  resolved: Record<string, number>,
+  origin: string,
+): Record<string, string> {
+  const s: Record<string, string> = {
+    transform: keyframeTransform(sample),
+    "transform-origin": origin,
+    "--layer-p": fmt(sample.progress),
+  }
+  if (sample.numbers.opacity !== undefined) s.opacity = fmt(sample.numbers.opacity)
+  for (const [name, value] of Object.entries(resolved))
+    s[`--layer-${name}`] = name in sample.lengths ? `${fmt(value)}px` : fmt(value)
+  return s
 }

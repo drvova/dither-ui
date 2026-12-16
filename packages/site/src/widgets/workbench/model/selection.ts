@@ -1,11 +1,11 @@
-// The workbench's selection (`../bench.ts`): what an annotation's box is,
+// The workbench's selection (`../bench.svelte.ts`): what an annotation's box is,
 // what lies under a point, the selection box and its handles, and the
 // moves, scales and rotations that map the gesture's origin snapshot.
 import { boxOf } from "@/shared/lib/inspect/measure"
 import { distances, type Box, type Point } from "@/shared/lib/inspect/geometry"
 import { boundsOf, hitLine, toSegment } from "@/widgets/workbench/model/ink"
 import type { Item, Workspace } from "@/widgets/workbench/model/workspace"
-import type { Draft, Handle, State } from "@/widgets/workbench/model/state"
+import type { Draft, Handle, State } from "@/widgets/workbench/model/state.svelte"
 
 export function createSelection(s: State) {
   const { overlay, say, ws, change, size, selection, setSelection } = s

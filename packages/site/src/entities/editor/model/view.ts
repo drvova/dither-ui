@@ -4,7 +4,7 @@
 // from a key, a wheel or a harness.
 import type { Artboard } from "@/entities/artboard"
 import { MAX_ZOOM, MIN_ZOOM } from "./document"
-import { centreOn, editor, selectedArtboard } from "./store"
+import { centreOn, editor, selectedArtboard } from "./store.svelte"
 import { clamp } from "@dither-ui/kit/engine/pixel.ts"
 
 /** A zoom key's step: in multiplies, out divides. */

@@ -17,7 +17,7 @@
 //   list                 every component the site has, the added ones marked
 //   diff [component...]  what differs between the copy and the site
 //
-//   --styling tailwind|css|modules|stylex   --dir <path>   --from <url|folder>
+//   --styling tailwind|css|modules   --dir <path>   --from <url|folder>
 //   --dry-run   --force
 //
 // The first add writes dither-kit.json beside package.json: the folder,
@@ -37,7 +37,7 @@ const MANIFEST = "add/manifest.json"
 const CONFIG = "dither-kit.json"
 /** What was written, inside the copy. */
 const LOCK = ".dither-add.json"
-const STYLINGS = ["tailwind", "css", "modules", "stylex"]
+const STYLINGS = ["tailwind", "css", "modules"]
 const DEFAULTS = { dir: "src/dither-kit", styling: "tailwind", from: SITE }
 
 const HELP = `dither-add: adds dither-kit components to your project
@@ -46,7 +46,7 @@ const HELP = `dither-add: adds dither-kit components to your project
   list                 the components you can add
   diff [component...]  what changed between your copy and the site
 
-  --styling <system>   tailwind, css, modules or stylex (default tailwind)
+  --styling <system>   tailwind, css or modules (default tailwind)
   --dir <path>         where the kit goes (default src/dither-kit)
   --from <url|folder>  the site or a built copy of it (default ${SITE})
   --dry-run            say what would change, write nothing
@@ -251,12 +251,6 @@ function nextSteps(manifest, o, dir, missing) {
       "",
       "In your Tailwind stylesheet, after tailwindcss (the path from that file):",
       `  @import "./${sheet[0]}";`,
-    )
-  else if (o.styling === "stylex")
-    lines.push(
-      "",
-      "Compile the copy with your bundler's StyleX plugin, and load the tokens and the base once:",
-      ...sheet.map((s) => `  import "./${s}"`),
     )
   else
     lines.push(

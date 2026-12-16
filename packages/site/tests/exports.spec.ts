@@ -19,9 +19,9 @@ const SITE_SRC = join(PACKAGES, "site/src")
  * service's are run, not imported. */
 const HELD = ["site/src", "restyle/src", "tasks/src"].map((p) => join(PACKAGES, p))
 
-/** Modules read by their place rather than by an import: SolidStart's file
- * routes (`default`, `route`), the entries and the shell. */
-const READ_BY_PLACE = [/^site\/src\/routes\//, /^site\/src\/entry-(client|server)\.tsx$/, /^site\/src\/app\.tsx$/]
+/** Modules read by their place rather than by an import: SvelteKit's
+ * routes (`prerender`, `trailingSlash`, `load`, ...) and its hooks. */
+const READ_BY_PLACE = [/^site\/src\/routes\//, /^site\/src\/hooks\.(server|client)\.ts$/]
 
 /** Exports a build reads by their place: a docs example's `meta`, read as
  * data by `packages/site/build/catalog.ts`, and the example itself, whose
@@ -29,7 +29,7 @@ const READ_BY_PLACE = [/^site\/src\/routes\//, /^site\/src\/entry-(client|server
  * whose card is still a string is imported by no page). */
 const READ_BY_BUILD = {
   names: new Set(["meta", "default"]),
-  file: /^site\/src\/pages\/docs\/[\w-]+\/examples\/[\w-]+\.tsx$/,
+  file: /^site\/src\/pages\/docs\/[\w-]+\/examples\/[\w-]+\.svelte$/,
 }
 
 /** Every package by its name: its folder in `packages/`. */
@@ -40,7 +40,7 @@ const FOLDER: Record<string, string> = Object.fromEntries(
 )
 
 const SKIP = new Set(["node_modules", "public", ".output", "dist"])
-const CODE = /\.(tsx?|mts|mjs|js)$/
+const CODE = /\.(ts|mts|mjs|js|svelte)$/
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory()
@@ -61,7 +61,7 @@ const FILES = [
     .map((f) => join(ROOT, f)),
 ]
 
-const EXTENSIONS = ["", ".ts", ".tsx", ".mts", ".mjs", ".js", "/index.ts", "/index.tsx"]
+const EXTENSIONS = ["", ".ts", ".mts", ".mjs", ".js", "/index.ts"]
 const fileAt = (base: string): string | null => {
   for (const ext of EXTENSIONS) {
     const f = base + ext
@@ -109,8 +109,16 @@ const isDefault = (n: ts.Node) =>
 const bindingNames = (b: ts.BindingName): string[] =>
   ts.isIdentifier(b) ? [b.text] : b.elements.flatMap((e) => (ts.isOmittedExpression(e) ? [] : bindingNames(e.name)))
 
-for (const file of FILES) {
+/** A module's code: a part's scripts alone. */
+const codeOf = (file: string) => {
   const text = readFileSync(file, "utf8")
+  return file.endsWith(".svelte")
+    ? [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n")
+    : text
+}
+
+for (const file of FILES) {
+  const text = codeOf(file)
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
   const mod: Module = { own: new Set(), forwards: new Map(), stars: [] }
   const imported = new Map<string, { to: string; name: string }>()
@@ -158,9 +166,9 @@ for (const file of FILES) {
       }
     }
   }
-  // `import("x")`, in code or a type: its one named member, else all of it
+  // `import("x")`, in code, a type or a part's markup: its one named member, else all of it
   // (a promise's `then` reads whatever it likes).
-  for (const m of text.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)(?:\.(?!then\b)(\w+))?/g)) {
+  for (const m of readFileSync(file, "utf8").matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)(?:\.(?!then\b)(\w+))?/g)) {
     const to = target(file, m[1])
     if (to) take(to, m[2] ?? ALL)
   }

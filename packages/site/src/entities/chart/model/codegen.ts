@@ -1,11 +1,11 @@
-// A chart frame as a Solid component file (`.tsx`) on the kit's Solid
+// A chart frame as a Svelte component file (`.svelte`) on the kit's Svelte
 // layer.
 import { LABEL_KEY } from "@/entities/chart/model/data"
 import { activeSeries, dataOf } from "@/entities/chart/model/derive"
 import { defaultEasing } from "@/entities/chart/model/factory"
 import type { ChartModel } from "@/entities/chart/model/types"
 import { familyOf } from "@/shared/config"
-import { componentFile, js, key, prop } from "../../../shared/lib/sfc"
+import { componentFile, js, key, prop } from "@/shared/lib/sfc"
 
 const ROOT: Record<string, string> = {
   area: "AreaChart",
@@ -166,7 +166,7 @@ export function chartCode(chart: ChartModel): string {
   return componentFile({
     kit: [root, series, ...parts],
     types: ["ChartConfig"],
-    module: [dataLiteral(chart), configLiteral(chart)],
+    script: [dataLiteral(chart), configLiteral(chart)],
     view: `<div class="h-80">\n  ${openTag}\n${body}\n  </${root}>\n</div>`,
   })
 }

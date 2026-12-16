@@ -4,7 +4,7 @@
 // contrast, alt, tabindex). Boxes are the frame's own CSS px, whatever the
 // canvas's zoom.
 import { type Artboard, surfaceOf } from "@/entities/artboard"
-import { editor } from "../../entities/editor"
+import { editor } from "@/entities/editor/model/store.svelte"
 import { audit, boxOf, focusOrder, nameOf, roleOf, statesOf } from "@/shared/lib/inspect/measure"
 
 /** At most this many controls come back, so a busy screen stays a short answer. */

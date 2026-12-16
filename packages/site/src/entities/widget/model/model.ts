@@ -1,4 +1,4 @@
-// A registry component's model, as Solid binds it. The registry
+// A registry component's model, as the canvas binds it. The registry
 // (`@/entities/widget/model/registry`, framework free) names a
 // model by its event (`model`: a default, and a prop and an event where they
 // are not `modelValue` and `update:modelValue`); this is the one place that
@@ -34,18 +34,3 @@ export function modelOf(entry: ComponentEntry | undefined): ModelBinding | null 
   const event = m.event ?? "update:modelValue"
   return { default: m.def, prop: m.prop ?? "modelValue", on: listenerOf(event), carries: event.startsWith("update:") }
 }
-
-/** The kit components whose children are a function of their scope: a
- * frame's slot text reaches them as one, on
- * the canvas and in the code export. Held to the kit's own prop types by
- * `tests/site/codegen.spec.tsx`. */
-export const SCOPED_CHILDREN: ReadonlySet<string> = new Set([
-  "DitherClipboard",
-  "DitherHoverArea",
-  "DitherInView",
-  "DitherPluralText",
-])
-
-/** A component's slot text as the children the canvas hands it. */
-export const slotChildren = (is: string, text: string): string | (() => string) =>
-  SCOPED_CHILDREN.has(is) ? () => text : text

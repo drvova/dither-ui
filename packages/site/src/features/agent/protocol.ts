@@ -15,8 +15,10 @@
 //
 // Every command is untrusted input, parsed once by its row of the command
 // table (`commands.ts`), which `runCommand` runs.
-import { directedTime, isDirected, release, seek } from "@dither-ui/kit"
-import { documentSnapshot, editor, type StudioDocument, watch } from "../../entities/editor"
+import { directedTime, isDirected, release, seek } from "@dither-ui/kit/engine"
+import { documentSnapshot, editor } from "@/entities/editor/model/store.svelte"
+import { type StudioDocument } from "@/entities/editor"
+import { watch } from "@/entities/editor/model/watch.svelte"
 import { type CommandResult, PROTOCOL_VERSION, registrySchema, runCommand } from "./commands"
 import { isPlain } from "./fields"
 

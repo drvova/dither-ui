@@ -79,3 +79,47 @@ export function paintGauge(
   }
   px.flush()
 }
+
+/** A segment of the dial's face, in its 100-unit box. */
+export type GaugeLine = { x1: number; y1: number; x2: number; y2: number }
+
+/** The dial's major ticks for `ticks` intervals over `min..max`: each tick,
+ * where its numeral stands and reads, and whether it is named (past six
+ * intervals a numeral goes on every other major, the ends always). */
+export function gaugeScale(
+  ticks: number,
+  min: number,
+  max: number,
+): (GaugeLine & { t: number; nx: number; ny: number; text: string; named: boolean })[] {
+  return gaugeTicks(ticks).map((t, i) => {
+    const a = gaugeAngle(t)
+    const [x1, y1] = gaugePoint(a, 0.6)
+    const [x2, y2] = gaugePoint(a, 0.69)
+    const [nx, ny] = gaugePoint(a, 0.47)
+    const n = min + (max - min) * t
+    const named = Math.round(ticks) <= 6 || i % 2 === 0
+    return { t, x1, y1, x2, y2, nx, ny, text: Number.isInteger(n) ? String(n) : n.toFixed(1), named }
+  })
+}
+
+/** A minor tick halfway between each pair of majors. */
+export function gaugeMinor(ticks: number): GaugeLine[] {
+  const n = Math.max(1, Math.round(ticks))
+  return Array.from({ length: n }, (_, i) => {
+    const a = gaugeAngle((i + 0.5) / n)
+    const [x1, y1] = gaugePoint(a, 0.64)
+    const [x2, y2] = gaugePoint(a, 0.69)
+    return { x1, y1, x2, y2 }
+  })
+}
+
+/** The needle at `shown` (0..1 of the sweep), its tail past the hub. */
+export function gaugeNeedle(shown: number): GaugeLine {
+  const a = gaugeAngle(shown)
+  const [x1, y1] = gaugePoint(a + 180, 0.12)
+  const [x2, y2] = gaugePoint(a, 0.84)
+  return { x1, y1, x2, y2 }
+}
+
+/** Whether a dial of `ticks` intervals prints numerals at all. */
+export const gaugeNumerals = (ticks: number): boolean => Math.round(ticks) <= 12

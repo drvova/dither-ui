@@ -1,8 +1,8 @@
 /**
- * The kit's browser benchmark: real Solid components mounted in Chromium,
+ * The kit's browser benchmark: real Svelte components mounted in Chromium,
  * and the gradient's two painters side by side. It bundles
- * `browser-bench-page.tsx` in memory (Solid's production build, nothing
- * written), serves it to a headless Chromium with the kit's standalone
+ * `browser-bench-page.svelte.ts` in memory (Svelte's production build,
+ * nothing written), serves it to a headless Chromium with the kit's standalone
  * stylesheet, and prints the tables the README carries with the machine
  * they were measured on.
  *
@@ -18,8 +18,8 @@ import { cpus } from "node:os"
 import { join } from "node:path"
 import { chromium } from "playwright-core"
 import { build } from "vite"
-import solid from "vite-plugin-solid"
-import type { MountRow, PainterRow } from "./browser-bench-page"
+import { svelte } from "@sveltejs/vite-plugin-svelte"
+import type { MountRow, PainterRow } from "./browser-bench-page.svelte.ts"
 
 const HERE = import.meta.dirname
 const ORIGIN = "https://dither-bench.test"
@@ -37,8 +37,11 @@ const built = await build({
   configFile: false,
   root: HERE,
   logLevel: "error",
-  plugins: [solid()],
-  build: { write: false, lib: { entry: join(HERE, "browser-bench-page.tsx"), formats: ["es"], fileName: "page" } },
+  plugins: [svelte()],
+  build: {
+    write: false,
+    lib: { entry: join(HERE, "browser-bench-page.svelte.ts"), formats: ["es"], fileName: "page" },
+  },
 })
 const script = [built]
   .flat()

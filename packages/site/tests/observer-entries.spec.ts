@@ -15,7 +15,7 @@ const SOURCES = ["packages/site/src", "packages/dither-kit/src"]
 const files = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
     const path = join(dir, name)
-    return statSync(path).isDirectory() ? files(path) : /\.tsx?$/.test(name) ? [path] : []
+    return statSync(path).isDirectory() ? files(path) : /\.(?:ts|svelte)$/.test(name) ? [path] : []
   })
 
 /** An observer whose callback opens by destructuring its first entry. */

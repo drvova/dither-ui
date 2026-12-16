@@ -3,143 +3,167 @@ import { describe, expect, it } from "rstack/test"
 import { bytesToBase64, fromBase64Url, toBase64Url } from "@/shared/lib/base64"
 import { crc32 } from "@dither-ui/kit/engine/png.ts"
 import { zip } from "@/shared/lib/files"
-import { asTsx, snippetKind } from "@/widgets/source/model/snippet"
-import * as stylex from "@/widgets/source/model/stylex"
+import { compiler, CompileError, cssModule, evaluate, linkModule, scopeTokens } from "@/widgets/source/model/compile"
+import { exampleName, kitFilesOf, kitIndex, promptFor, resolveKitFile } from "@/widgets/source/model/files"
+import { asSvelte, snippetKind } from "@/widgets/source/model/snippet"
 
-// The kit names these snippets use (a page hands `asTsx` its whole index).
+// The kit names these snippets use (a page hands `asSvelte` its whole index).
 const KIT_NAMES = new Set(["DitherButton", "DitherSlider", "DitherSwitch", "bayerMatrix"])
 
-const SWITCH = `import { createSignal } from "solid-js"
-import { DitherSwitch } from "@dither-kit"
+const SWITCH = `<script lang="ts">
+  import { DitherSwitch } from "@dither-kit"
 
-export default function Example() {
-  const [bloom, setBloom] = createSignal(true)
+  let bloom = $state(true)
+</script>
 
-  return (
-    <label class="flex items-center justify-between gap-4">
-      <span class="text-[13px]">Bloom on hover</span>
-      <DitherSwitch modelValue={bloom()} onUpdateModelValue={setBloom} label="Bloom on hover" color="blue" />
-    </label>
-  )
-}`
+<label class="flex items-center justify-between gap-4">
+  <span class="text-[13px]">Bloom on hover</span>
+  <DitherSwitch bind:modelValue={bloom} label="Bloom on hover" color="blue" />
+</label>
+`
 
-const SLIDER = "<DitherSlider modelValue={level()} onUpdateModelValue={setLevel} />"
+const SLIDER = `<DitherSlider modelValue={4} />\n<p>{bayerMatrix(4).length}</p>`
 
 describe("source files", () => {
   it("tells a snippet's kind", () => {
     expect(snippetKind(SWITCH)).toBe("file")
-    // a module the formatter left on one line returns its markup bare
-    expect(snippetKind('export default function Example() {\n  return <DitherKbd keys="K" />\n}')).toBe("file")
-    expect(snippetKind('<DitherButton color="blue">Deploy</DitherButton>')).toBe("fragment")
-    expect(snippetKind(`const [level, setLevel] = createSignal(40)\n\n${SLIDER}`)).toBe("fragment")
-    expect(snippetKind(`{/* one */}\n${SLIDER}`)).toBe("fragment")
-    expect(snippetKind("# 1 — copy the kit\nnpx degit drvova/dither-ui/packages/dither-kit/src src/dither-kit")).toBe(
-      "sh",
-    )
-    expect(snippetKind(":root {\n  --accent: #3f8ff3;\n}")).toBe("css")
-    expect(snippetKind('toast("Saved", { tone: "green" })')).toBe("ts")
-    expect(snippetKind("export default function plugin() {\n  return {}\n}")).toBe("ts")
+    expect(snippetKind(SLIDER)).toBe("fragment")
+    expect(snippetKind("{#if on}<p>on</p>{/if}")).toBe("fragment")
+    expect(snippetKind("npm install three")).toBe("sh")
+    expect(snippetKind(":root {\n  --ring: red;\n}")).toBe("css")
+    expect(snippetKind('import { toast } from "@dither-kit"\n\ntoast("Saved")')).toBe("ts")
   })
 
-  it("completes a fragment into a module with what it uses imported", () => {
-    expect(asTsx(SWITCH, KIT_NAMES)).toBe(SWITCH)
-    expect(asTsx("<DitherButton matrix={bayerMatrix(4)}>Go</DitherButton>\n<Transition />", KIT_NAMES)).toBe(
-      `import { DitherButton, bayerMatrix } from "@dither-kit"
-
-export default function Example() {
-  return (
-    <>
-      <DitherButton matrix={bayerMatrix(4)}>Go</DitherButton>
-      <Transition />
-    </>
-  )
-}`,
+  it("completes markup alone into a component that imports the kit names it uses", () => {
+    expect(asSvelte(SLIDER, KIT_NAMES)).toBe(
+      `<script lang="ts">\n  import { DitherSlider, bayerMatrix } from "@dither-kit"\n</script>\n\n${SLIDER}`,
     )
-    expect(asTsx(`const [level, setLevel] = createSignal(40)\n\n{/* one */}\n${SLIDER}`, KIT_NAMES)).toBe(
-      `import { createSignal } from "solid-js"
-import { DitherSlider } from "@dither-kit"
-
-export default function Example() {
-  const [level, setLevel] = createSignal(40)
-
-  return (
-    <>
-      {/* one */}
-      ${SLIDER}
-    </>
-  )
-}`,
-    )
+    // a file is whole already, without the newline that ends it; other languages stay as written
+    expect(asSvelte(SWITCH, KIT_NAMES)).toBe(SWITCH.trimEnd())
+    expect(asSvelte("npm install three", KIT_NAMES)).toBe("npm install three")
+    expect(asSvelte("<p>plain</p>", KIT_NAMES)).toBe("<p>plain</p>")
   })
 
-  it("keeps what a fragment imports already, after what it is given", () => {
+  it("reads the kit's index and resolves its imports, components and runes modules included", () => {
+    const files = [
+      "svelte/index.ts",
+      "svelte/controls/Button.svelte",
+      "svelte/runtime/field.svelte.ts",
+      "engine/api.ts",
+      "engine/pixel.ts",
+    ]
+    expect(resolveKitFile("./controls/Button.svelte", files, "svelte/index.ts")).toBe("svelte/controls/Button.svelte")
+    expect(resolveKitFile("./field", files, "svelte/runtime/props.ts")).toBe("svelte/runtime/field.svelte.ts")
+    expect(resolveKitFile("../../engine/pixel", files, "svelte/controls/Button.svelte")).toBe("engine/pixel.ts")
+    const index = kitIndex(
+      `export * from "../engine/api.ts"\nexport { default as DitherButton } from "./controls/Button.svelte"\nexport type { ButtonProps } from "./controls/props"\nexport { type FieldApi, useField } from "./runtime/field.svelte"`,
+      files,
+      "svelte/index.ts",
+    )
+    expect([...index]).toEqual([
+      ["DitherButton", { file: "svelte/controls/Button.svelte", name: "default" }],
+      ["useField", { file: "svelte/runtime/field.svelte.ts", name: "useField" }],
+    ])
     expect(
-      asTsx(
-        `import { DitherSwitch } from "@dither-kit"\nconst [level, setLevel] = createSignal(40)\nonMount(() => {})\n\n${SLIDER}`,
-        KIT_NAMES,
-      ),
-    ).toBe(
-      `import { createSignal, onMount } from "solid-js"
-import { DitherSlider } from "@dither-kit"
-import { DitherSwitch } from "@dither-kit"
-
-export default function Example() {
-  const [level, setLevel] = createSignal(40)
-  onMount(() => {})
-
-  return (
-    ${SLIDER}
-  )
-}`,
-    )
+      kitFilesOf(`<script>\n  import { DitherButton, type X } from "@dither-kit"\n</script>`, index, files),
+    ).toEqual(["svelte/controls/Button.svelte"])
   })
 
-  it("reads loose script lines under the markup as script, never as the markup's text", () => {
-    expect(
-      asTsx(
-        `<DitherSlider modelValue={level()} onUpdateModelValue={log} />\n{/* one */}\n\n// the level\nconst [level, setLevel] = createSignal(40)\nfunction log(v: number) {\n  setLevel(v > 1 ? v : 1)\n}`,
-        KIT_NAMES,
-      ),
-    ).toBe(
-      `import { createSignal } from "solid-js"
-import { DitherSlider } from "@dither-kit"
-
-export default function Example() {
-  // the level
-  const [level, setLevel] = createSignal(40)
-  function log(v: number) {
-    setLevel(v > 1 ? v : 1)
-  }
-
-  return (
-    <>
-      <DitherSlider modelValue={level()} onUpdateModelValue={log} />
-      {/* one */}
-    </>
-  )
-}`,
+  it("names the example's file and briefs an agent in Svelte", () => {
+    expect(exampleName("switch", 1, "file")).toBe("SwitchExample.svelte")
+    expect(exampleName("area-chart", 2, "fragment")).toBe("AreaChartExample2.svelte")
+    expect(exampleName("install", 1, "sh")).toBe("install.sh")
+    const prompt = promptFor(
+      {
+        title: "Switch",
+        description: "A switch.",
+        url: "https://dither-ui.com/docs/switch",
+        install: "npm i",
+        styling: "css",
+      },
+      [{ path: "SwitchExample.svelte", name: "SwitchExample.svelte", lang: "svelte", role: "example" }],
     )
-    // a tag left open, a comment, or a line of a loop's body is still markup to its end
-    const open = "<DitherSlider\n  value={40}\n/>"
-    expect(asTsx(open, KIT_NAMES)).toContain("  return (\n    <DitherSlider\n      value={40}\n    />\n  )")
-    const comment = "<DitherSlider />\n{/* its\n     type: a number */}"
-    expect(asTsx(comment, KIT_NAMES)).toContain("           type: a number */}\n    </>\n  )")
-    const loop = "<ul>\n  <For each={rows}>\n    {(r) => (\n      <li title={'a > b'}>{r}</li>\n    )}\n  </For>\n</ul>"
-    expect(asTsx(loop, KIT_NAMES)).toBe(
-      `import { For } from "solid-js"
+    expect(prompt).toContain("Svelte 5")
+    expect(prompt).toContain("`SwitchExample.svelte`")
+    expect(prompt).not.toMatch(/Solid|StyleX|\.tsx/)
+  })
+})
 
-export default function Example() {
-  return (
-    <ul>
-      <For each={rows}>
-        {(r) => (
-          <li title={'a > b'}>{r}</li>
-        )}
-      </For>
-    </ul>
-  )
-}`,
+describe("Run's compiler", () => {
+  it("links a module's imports and exports into a body over require, exports live", () => {
+    const linked = linkModule(
+      "a.ts",
+      `import * as $ from 'svelte/internal/client';\nimport D, { b, c as d } from "./b";\nimport "./c.css";\nexport { x as y } from "./x";\nexport * from "./all";\nexport const one = 1;\nexport function two() { return b + d + D }\nlet three = 3;\nexport { three };\nexport default function Comp() {}\nconst m = import.meta.env;`,
     )
+    expect(linked.imports).toEqual([
+      { spec: "svelte/internal/client", names: [] },
+      { spec: "./b", names: ["default", "b", "c"] },
+      { spec: "./c.css", names: [] },
+      { spec: "./x", names: ["x"] },
+      { spec: "./all", names: [] },
+    ])
+    const mods: Record<string, Record<string, unknown>> = {
+      "svelte/internal/client": {},
+      "./b": { default: 1, b: 10, c: 100 },
+      "./c.css": {},
+      "./x": { x: "x" },
+      "./all": { z: "z", default: "no" },
+    }
+    const out = evaluate(linked, (spec) => mods[spec], { env: { DEV: false } })
+    expect(out).toMatchObject({ one: 1, three: 3, y: "x", z: "z" })
+    expect((out.two as () => number)()).toBe(111)
+    expect(typeof out.default).toBe("function")
+    expect(linked.body).toContain("__meta.env")
+  })
+
+  it("refuses an import its module does not provide, as a module would", () => {
+    const linked = linkModule("a.ts", `import { nope } from "./b";\nexport const a = nope;`)
+    expect(() => evaluate(linked, () => ({}))).toThrow(/does not provide an export named "nope"/)
+  })
+
+  it("compiles a component and a TypeScript module with Svelte's compiler, types gone", async () => {
+    const compile = await compiler()
+    const component = compile("SwitchExample.svelte", SWITCH)
+    expect(component.imports.map((i) => i.spec)).toContain("@dither-kit")
+    expect(component.imports.map((i) => i.spec)).toContain("svelte/internal/client")
+    expect(component.body).toContain("SwitchExample")
+    const module = compile(
+      "field.svelte.ts",
+      `export const n: number = 2\nexport let s = $state<number>(1)\ntype T = string`,
+    )
+    expect(module.body).not.toMatch(/: number|__dither_module|type T/)
+    const out = evaluate(module, (spec) => (spec === "svelte/internal/client" ? { state: (v: unknown) => v } : {}))
+    expect(out.n).toBe(2)
+  })
+
+  it("locates a problem in the file and line that has it", async () => {
+    const compile = await compiler()
+    let err: unknown
+    try {
+      compile("Broken.svelte", "<script>\n  let a = \n</script>\n<p>{a</p>")
+    } catch (e) {
+      err = e
+    }
+    expect(err).toBeInstanceOf(CompileError)
+    const [p] = (err as CompileError).problems
+    expect(p.file).toBe("Broken.svelte")
+    expect(p.line).toBeGreaterThan(0)
+    let moduleErr: CompileError | undefined
+    try {
+      compile("bad.ts", "export const x = = 1")
+    } catch (e) {
+      moduleErr = e as CompileError
+    }
+    expect(moduleErr?.problems[0]).toMatchObject({ file: "bad.ts", line: 1 })
+  })
+
+  it("scopes tokens and renames CSS Modules for one preview", () => {
+    expect(scopeTokens(":root { --a: 1 }\n.dark { --a: 2 }\n.x { color: red }", "[data-run]")).toBe(
+      "\n[data-run] { --a: 1 }\n.dark [data-run] { --a: 2 }\n[data-run] .x { color: red }",
+    )
+    const mod = cssModule(".row { display: flex }\n.row:hover .cell { color: red }", "h1")
+    expect(mod.map).toEqual({ row: "row_h1", cell: "cell_h1" })
+    expect(mod.css).toContain(".row_h1:hover .cell_h1")
   })
 })
 
@@ -158,7 +182,7 @@ describe("files out", () => {
 
   it("writes a zip every unzip reads", () => {
     const files = [
-      { path: "SwitchExample.tsx", text: SWITCH },
+      { path: "SwitchExample.svelte", text: SWITCH },
       { path: "dither-kit/théme.css", text: ":root { --a: 1 }" },
     ]
     const bytes = zip(files, new Date(2026, 9, 23, 12, 30, 10))
@@ -180,54 +204,5 @@ describe("files out", () => {
       expect(view.getUint32(at + 16, true)).toBe(crc32(data))
       at += 46 + nameLength
     }
-  })
-})
-
-describe("StyleX at run time", () => {
-  const sheet = (kind: string) => document.head.querySelector(`style[data-run-stylex="${kind}"]`)?.textContent ?? ""
-
-  it("applies styles as atomic classes, the last style to set a property winning", () => {
-    const styles = stylex.create({
-      a: { display: "flex", color: "red" },
-      b: { color: "blue", padding: 8, opacity: 0.5 },
-    })
-    const names = stylex.attrs(styles.a, false, [null, styles.b]).class!.split(" ")
-    expect(names).toHaveLength(4)
-    expect(sheet("plain")).toContain(`.${names[0]}{display:flex}`)
-    expect(sheet("plain")).toContain("color:blue")
-    expect(sheet("plain")).not.toContain("color:red")
-    expect(sheet("plain")).toContain("padding:8px")
-    expect(sheet("plain")).toContain("opacity:0.5")
-    // The same styles are the same classes, written once; React's spelling agrees.
-    expect(stylex.attrs(styles.a, styles.b).class).toBe(names.join(" "))
-    expect(stylex.props(styles.a, styles.b).className).toBe(names.join(" "))
-    expect(sheet("plain").split(`.${names[0]}{`)).toHaveLength(2)
-    expect(stylex.attrs(null, false)).toEqual({})
-    expect(stylex.cssName("WebkitLineClamp")).toBe("-webkit-line-clamp")
-  })
-
-  it("writes conditions after plain rules: pseudo-classes in the selector, at-rules around it", () => {
-    const styles = stylex.create({
-      link: { color: { default: "gray", ":hover": { default: null, "@media (hover: hover)": "white" } } },
-      mark: { "::before": { content: "'>'", color: { default: "gray", ":hover": "red" } } },
-    })
-    stylex.attrs(styles.link, styles.mark)
-    expect(sheet("plain")).toContain("color:gray")
-    expect(sheet("conditional")).toMatch(/@media \(hover: hover\)\{\.x\w+:hover\{color:white\}\}/)
-    expect(sheet("conditional")).toMatch(/\.x\w+::before\{content:'>'\}/)
-    // The pseudo-element is last in the selector, after the pseudo-class.
-    expect(sheet("conditional")).toMatch(/\.x\w+:hover::before\{color:red\}/)
-  })
-
-  it("defines variables and keyframes, and keeps fallbacks in order", () => {
-    const vars = stylex.defineVars({ accent: { default: "blue", "@media (prefers-color-scheme: light)": "navy" } })
-    expect(vars.accent).toMatch(/^var\(--x\w+-accent\)$/)
-    expect(sheet("plain")).toMatch(/:root\{--x\w+-accent:blue\}/)
-    expect(sheet("conditional")).toMatch(/@media \(prefers-color-scheme: light\)\{:root\{--x\w+-accent:navy\}\}/)
-    const spin = stylex.keyframes({ from: { rotate: "0deg" }, to: { rotate: "360deg" } })
-    expect(sheet("plain")).toContain(`@keyframes ${spin}{from{rotate:0deg}to{rotate:360deg}}`)
-    const styles = stylex.create({ box: { position: stylex.firstThatWorks("sticky", "fixed") } })
-    const [name] = stylex.attrs(styles.box).class!.split(" ")
-    expect(sheet("plain")).toContain(`.${name}{position:fixed;position:sticky}`)
   })
 })

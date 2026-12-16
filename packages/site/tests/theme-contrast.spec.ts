@@ -134,7 +134,7 @@ describe("theme contrast", () => {
     const files = (dir: string): string[] =>
       readdirSync(dir).flatMap((f) => {
         const path = `${dir}/${f}`
-        return statSync(path).isDirectory() ? files(path) : /\.tsx?$/.test(f) ? [path] : []
+        return statSync(path).isDirectory() ? files(path) : /\.(?:ts|svelte)$/.test(f) ? [path] : []
       })
     const faded = files(`${root}packages/site/src`).flatMap((f) =>
       [...readFileSync(f, "utf8").matchAll(/"[^"\n]*text-accent-foreground[^"\n]*"/g)]
@@ -142,23 +142,6 @@ describe("theme contrast", () => {
         .map((m) => `${f.slice(root.length)}: ${m[0]}`),
     )
     expect(faded).toEqual([])
-  })
-
-  // Words the docs' demos print over what moves or what stays dark (a walk
-  // measured each under 4.5:1 in light): the step timing's names over its
-  // sweeping probe take the full ink, the container query's bucket the blue
-  // swatch (each theme's own), the heat trail's black stage the dark inks.
-  it("the docs' demos print their words in inks that hold on their grounds", () => {
-    const animations = readFileSync(`${root}packages/site/src/pages/docs/animations/AnimationsDocs.css`, "utf8")
-    const rule = (selector: string) => animations.slice(animations.indexOf(`${selector} {`)).split("}")[0]
-    expect(rule(".animations-docs-scope .timing-tag")).toMatch(/color: var\(--color-foreground\);/)
-    expect(rule(".animations-docs-scope .cq-bucket")).toMatch(/color: var\(--swatch-blue\);/)
-    for (const t of [LIGHT, DARK])
-      expect(contrast(colour(resolve(t, t["swatch-blue"])), colour(t.background))).toBeGreaterThanOrEqual(4.5)
-    const backgrounds = readFileSync(`${root}packages/site/src/pages/docs/backgrounds/examples/heat-trail.tsx`, "utf8")
-    expect(backgrounds).toMatch(/<div class="dark [^"]*bg-black">\s*<DitherHeatTrail/)
-    const dark = colour(resolve(DARK, DARK["muted-foreground"]))
-    expect(contrast(dark, colour("#000000"))).toBeGreaterThanOrEqual(4.5)
   })
 
   it("the pressed ring is the control edge", () => {

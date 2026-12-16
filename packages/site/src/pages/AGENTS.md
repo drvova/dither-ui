@@ -52,20 +52,43 @@ in the page's folder.
   external one says "(opens in a new tab)" to screen readers). No space
   is left empty. Everything that moves is the kit itself (real
   components, hands on); no film player or animation runtime ships.
-- The page is static (`../AGENTS.md`, Islands): `LandingPage.tsx` is the
-  page's bytes (the skip link, the section heads, the copy, the cards'
-  names and lines, the families, what it works with, the spec sheet),
-  and what moves is a row of `LANDING` (`islands.ts`): the header,
-  the pointer's trail (idle), the hero (`Showcase`, with the page), the
-  bento (`Examples`), the plates (`Plate`, by its row's name), the build
+- The page is one app hydrated whole (`../AGENTS.md`): `LandingPage.svelte`
+  lays out the skip link, the section heads, the copy, the cards' names
+  and lines, the families, what it works with and the spec sheet around
+  its moving parts: the header, the pointer's trail, the hero
+  (`Showcase`), the bento (`Examples`), the plates (`Plate`), the build
   (`BrandBuild`), the ask (`AgentStory`), each inside card's strip
-  (`InsideArt`, by the card's name; the cards are `inside.ts`, their
-  characters still prints in the bytes),
-  the close's heat (`CloseHeat`), the prompt's copy key (`PromptKey`,
-  idle), the install box (`InstallBlock`) and the footer (`LandingFoot`,
-  the road, the car and the brand on its art), each woken as it nears the
-  view. A new moving part is a row there and a module of its own; a
-  static part takes no state, effect or handler.
+  (`InsideArt`, given its card from `inside.ts`), the close's heat
+  (`CloseHeat`), the prompt's copy key (`PromptKey`), the install box
+  (`InstallBlock`) and the footer (`LandingFoot`, the road, the car and
+  the brand on its art). Each wakes its canvas as it nears the view.
+- A part whose code is heavy and shows below the first screen comes
+  later: `parts.ts` is the one table of them (the world engine raising
+  the brand, the bento's model card `WorldArt`, area chart `AreaArt` and
+  stat card's sparkline, the Deploys screen's sparkline, and the
+  browser-only shader, fluid and styling card) with the one margin,
+  `NEAR` (600px ahead), and `Later.svelte` the one way a part stands:
+  a host `<div data-later="<its id>">` (`contents` where the art is a
+  flex or grid child of its own; the model card's host is the flush
+  art's first child, the Deploys chart's the part's `.chart`), written
+  as an `{@html}` whose one node it is, so hydrating the page adopts the
+  host whole, whatever is in it. A `printed` part is rendered inside it
+  by the server (a nested `render`, its ids under the host's own, its
+  module loaded first by `printParts`, which the landing's route,
+  `routes/+page.ts`, awaits), so the bytes show it and the post-build
+  bakes its canvases; the browser leaves those bytes alone until the
+  part's chunk loads, as what the host prints nears (`sighted`: a
+  `contents` host has no box to watch; an empty host is watched itself;
+  no observer: at once), then
+  hydrates them where they stand under the page's contexts, the baked
+  canvas taking over with its own pixels. Nothing imports a part
+  statically (the bundler would place it with the page, used or not);
+  `parts.ts` imports the charts' stylesheet so their print is styled
+  before their code arrives. A part that is not printed mounts into its
+  empty host as it nears. `props` are getters where they follow the
+  page's state. Held by `tests/site/budget.spec.ts` (no heavy engine in
+  a first load; each printed part still in the bytes) and
+  `landing.spec.ts`.
 - The landing layer lives ONCE in `chapters.css` (plain CSS under
   `.landing`, imported by `LandingPage`) over the site voice (only
   `.nav-a`, `.led`, `.chrome-type` and `.key-chrome` from it): the ground
@@ -101,7 +124,7 @@ in the page's folder.
   apart, `--rise-words` on the holder); without scroll timelines, under
   reduced motion or with no script everything stands; the bento keeps its
   own reveal and the footer its own motion; every riser stands inside a
-  holder, `tests/site/landing.spec.tsx`), `.lead` and `.more-link` (an underline that inks on hover, a
+  holder, `tests/site/landing.spec.ts`), `.lead` and `.more-link` (an underline that inks on hover, a
   24px target through padding cancelled by a negative margin), `.key` (a
   filled shape on `--surface`, never a ring), `.seg` (`aria-pressed`
   buttons, quiet labels, the pressed one filled with `--surface`), and
@@ -172,13 +195,13 @@ in the page's folder.
   `(hover: hover)`, since a tap's hover sticks on a phone) and the menu key's bands
   part on a hover (none of it under reduced motion). A focused band rings
   in the ring ink with the ground inside it. `menu.ts` (fills, seam, wipe) and `site-header.css` (the capsule and the sheet)
-  are the one tables and stylesheet; `tests/site/shared.spec.tsx` opens
+  are the one tables and stylesheet; `tests/site/shared.spec.ts` opens
   and shuts it. A pointer on one of the nav's links fills that link's own
   ground (`.site-nav .nav-a:hover`, a colour's time; it never travels
   between links, which only a script could do). It stays positioned
   (`z-40`): `main` is `relative isolate`, so a positioned sibling paints
   over a static header.
-- Hero (`Showcase.tsx`, our own): the first screen's height under the
+- Hero (`Showcase.svelte`, our own): the first screen's height under the
   header (`clamp(34rem, 100svh - 64px, 52rem)`) on the page's own ground,
   where the pointer prints as it does on every section's ground (the
   page's one `.page-trail`, a `DitherHeatTrail` `pinned` to the viewport
@@ -194,8 +217,8 @@ in the page's folder.
   the lede (three or four lines), the keys (`.key-chrome` "Open the
   studio", `.key` "Read the docs" and "Watch the film" under the Play
   glyph, which opens the trailer; `TrailerDialog` lives in the hero),
-  then a quiet line of what the kit works with (`WORKS` in `facts.ts`: Solid,
-  Tailwind, StyleX, CSS Modules, CSS, each under its mark, after "Works
+  then a quiet line of what the kit works with (`WORKS` in `facts.ts`: Svelte,
+  Tailwind, CSS Modules, CSS, each under its mark, after "Works
   with"). Right, in `.print-col`: the PRINT, a live `DitherPoster` (seed
   5, cell 4, `INKS` from `plate.ts`: the kit's blue, the ember and the page's bone ink;
   the ember diamond whole on the blue, half knocked out in bone, the open
@@ -236,14 +259,14 @@ in the page's folder.
   it, landscape (5:4); on a phone both keep the page's 16px gutter. The
   h1 AND the keys must clear the fold at 1440×900, 1280×800 and
   1920×1080.
-- The missing page (`MissingPage.tsx`, an address nothing lives at):
+- The missing page (`MissingPage.svelte`, an address nothing lives at):
   the landing's print and header, centred on one screen: the mascot
   (alive), "This page did not print." rising word by word, a two-tone
   line saying why, and the keys back (the chrome "Back to the start",
   then the docs and the Studio), the pointer printing over the whole
   ground (`TRAIL` in `plate.ts`, the hero's stroke). It turns the shell's
   robots tag to `noindex` while it stands and gives it back after.
-- The trailer (`TrailerDialog.tsx`): the kit's `DitherDialog` (focus
+- The trailer (`TrailerDialog.svelte`): the kit's `DitherDialog` (focus
   trapped and handed back, Escape and the backdrop close it) titled "The
   dither-ui film", its description the film in words (no speech in it;
   both in `film.ts`).
@@ -282,12 +305,12 @@ in the page's folder.
 - Pixel type (`pixel-type.ts`): a proportional 5×7 bitmap face, a string
   in and its lit cells out, with a lowercase set (four wide, x-height from
   the third row); the brand's lockup sets "DITHER-UI" in it and
-  `PixelWord.tsx` draws the parts' names. A
+  `PixelWord.svelte` draws the parts' names. A
   string with a glyph the face lacks throws; every string the page sets
   is covered by `tests/pixel-type.spec.ts`.
 - Facts are claims: `facts.ts` holds `COMPONENT_COUNT` (the hero's and
   the examples' ledes, the build's count: `#dither-facts`), `MATRIX` (the threshold matrix as the page writes
-  it, read from `SCREENS`), `RUNTIME_DEPS` (the packages beside Solid, which
+  it, read from `SCREENS`), `RUNTIME_DEPS` (the packages beside Svelte, which
   the install bar's commands and the install lede's count are built from)
   and `SPECS` (the spec sheet closing the
   install: label and value rows on the raised ground, two columns from
@@ -299,7 +322,7 @@ in the page's folder.
   ground's mix; section counts come from `hub.ts`. A change that moves one
   fails until the page says it; a component or a section added moves the
   counts by itself.
-- Examples (`Examples.tsx`, `#examples`, "Every component, live."): a
+- Examples (`Examples.svelte`, `#examples`, "Every component, live."): a
   section head (the component count from `facts.ts`, "See every section in
   the docs"), then the bento: `BENTO` (`hub.ts`), twelve live kit
   components (the strongest; the docs hold the rest) on a 12-column grid
@@ -324,9 +347,8 @@ in the page's folder.
   what it does, never a second slogan; its lines never wrap, so their
   size follows the card, a size container, and the longest fits from a
   320px phone's rail up: `tests/landing-fit.spec.ts`); the styling card
-  (8, flush, `ExportScene.tsx`: one snippet, an Invoices card, rendered
-  live beside its code in the picked system through `restyle`, StyleX
-  first; its code wraps inside its panel, never cut mid-token, each line
+  (8, flush, `ExportScene.svelte`: one snippet, an Invoices card, rendered
+  live beside its code in the picked system through `restyle`; its code wraps inside its panel, never cut mid-token, each line
   hanging under its own indent, the pane fading at its foot; its code
   alone when the card is narrow, a size container) and
   the slide action ("Slide to confirm", its count); the button (6, its
@@ -345,15 +367,12 @@ in the page's folder.
   hovers or keyboard focus is in; else the reader's last choice while any
   of it shows; else the first, in page order, crossing the middle tenth of
   the viewport; else the last that played. The rest hold a still frame.
-  The shader's WebGL engine, the
-  translator's utility map and the fluid's engine are async chunks a
-  card loads as it nears the viewport (one IntersectionObserver, 600px
-  ahead; without one, at once); the world engine with its model parsers
-  (the model card, `#build`: `landing/parts.tsx`) and the charts (the
-  area and stat cards, the Deploys screen: `shared/ui/charts.tsx`) are
-  chunks too, out of the page's first load, loaded with the page and
-  rendered whole by the server (`tests/site/budget.spec.ts`); their card art keeps a wrapper so the
-  flush rule never stretches the pause chip. The demos speak the kit's
+  The model card's world engine, the area and stat cards' charts, the
+  shader's WebGL engine, the fluid's engine and the translator's utility
+  map are parts that come later (`Later`, above): the first two printed
+  whole by the server, the rest drawn in a browser as their card nears;
+  the card art keeps a wrapper so the flush rule never stretches the
+  pause chip. The demos speak the kit's
   blue, the ember for a second voice and grey for a third (the silk on
   blue stops; the button's hues are its subject); no chart grid. Under 1024px the bento is a rail the
   reader swipes (scroll-snapped, a card `min(86%, 440px)` wide with the
@@ -385,7 +404,7 @@ in the page's folder.
   first section is a section of the family it names).
 - Build (`#build`, "Built from the wire up."), between the bento's plate
   and the ask: a section head (the cell count read from the model, "See
-  the world engine"), then `BrandBuild.tsx`: the brand itself as a model
+  the world engine"), then `BrandBuild.svelte`: the brand itself as a model
   (`build.ts`: every cell of `LOCKUP`, the mark and the pixel wordmark, a
   deep block with chamfered front edges and a hairline seam, the mark
   standing proud of the word, on a plinth of thin tiles written as the
@@ -415,7 +434,7 @@ in the page's folder.
   still. `tests/assemble.spec.ts` holds its piece count to the lockup and
   the run's mapping.
 - Ask (`#ask`, "Your agent builds the screen."): a section head ("Read the
-  agent skill"), then `AgentStory.tsx`, one agent session played as the
+  agent skill"), then `AgentStory.svelte`, one agent session played as the
   page scrolls: a stage pinned under the header (`--pin`, most of the
   screen, at most 40rem: the stage is the frame, never a band over bare
   ground)
@@ -477,7 +496,7 @@ in the page's folder.
   character standing on the strip's foot at the right, half over the card
   (the kit's `DitherAvatar` seeded by its title, in its ink, 56px, still (a print in the page's bytes, no canvas), on a
   plate of the card's ground so its ink never melts into the strip's), then
-  its name chunky in the pixel face (`PixelWord.tsx`, 5px cells: "kit",
+  its name chunky in the pixel face (`PixelWord.svelte`, 5px cells: "kit",
   "studio", "bridge"; its title the heading's text for screen readers),
   two lines and its link: the kit,
   the Studio, the agent bridge. Under them the five big families, biggest
@@ -488,7 +507,7 @@ in the page's folder.
   sections, never read against the kit's component count) over its name,
   both the link to
   its first section, and its line.
-- Works with (`#works`, `WorksWith.tsx`, "Plays well with others."): the
+- Works with (`#works`, `WorksWith.svelte`, "Plays well with others."): the
   section head (a lede with a wink, the link to the styling docs), then
   one raised panel of three lists at reading size, generous like a menu
   (18px marks, 15px names; three columns down to 640px, one under it with
@@ -502,7 +521,7 @@ in the page's folder.
   kit's own type and written in that order (the page lists its names, so
   the model parsers stay out of the first load), each after an ember cell;
   then GLSL).
-- The brand's moment (`brand.ts` + `BrandGather.tsx`, decorative): the
+- The brand's moment (`brand.ts` + `BrandGather.svelte`, decorative): the
   brand as `LOCKUP`, the mark's `MARK_CELLS` (the diamond's 25 cells
   around its ember core, ONE table in `shared/ui/brand-mark.ts` that the
   header, the install icons and the share cards' brand read too), three
@@ -550,7 +569,7 @@ in the page's folder.
   `onMoving` as its moment starts (the first time or again) and `onSettled`
   when home (at once when it does not move), so a parent keeps one moving
   layer at a time; the brand's moment cases of
-  `tests/site/landing.spec.tsx` hold the replay.
+  `tests/site/landing.spec.ts` hold the replay.
   `tests/landing-facts.spec.ts` holds the mark's cells to the diamond, the
   four places to four different moves, each move's opening (rain's one
   line, converge's rows at the edges, strike's stack at the carriage), and every place's moment: home inside five seconds, every
@@ -576,7 +595,7 @@ in the page's folder.
   folds than the close's, each plate its own region of the noise, read for
   a balanced mix of clear ground and each ink at the page's full width,
   `span`: a narrower sheet folds finer by as much, so a phone prints the
-  same picture smaller, never a cold corner of it). `Plate.tsx` prints a row:
+  same picture smaller, never a cold corner of it). `Plate.svelte` prints a row:
   a passage of its proportion (at least 240px tall, so a phone's clouds
   billow rather than print as scraps) on the page's width,
   on the page's own ground (no box, no stock: the user's call, the
@@ -606,7 +625,7 @@ in the page's folder.
   every fourth cell, and blended between, the final noise per cell: within
   a cell in a hundred of the exact fold at a quarter of its noise, a
   phone's finer fold every cell (`tests/heat.spec.ts`), `closeField`
-  here; `HeatPrint.tsx` paints
+  here; `HeatPrint.svelte` paints
   it on the kit's background runtime at `CLOSE.fps`; while it runs the
   close is painted in a worker, `heat-offload.ts` (the page's side: each
   paint takes the worker's latest frame and asks for the one due at the
@@ -637,7 +656,7 @@ in the page's folder.
 - Install (`#install`, "Copy one folder. Every pixel is yours."): the
   head centred (the lede, then the `.key` "Copy agent prompt" through
   `DitherClipboard`: the prompt names this origin's `SKILL.md`, the degit
-  command, the four packages and the alias), then `InstallBlock.tsx`: a
+  command, the four packages and the alias), then `InstallBlock.svelte`: a
   box on the raised ground whose top row is the `.seg` step picker (the
   kit's Folder glyph, then npm, pnpm and Bun's own marks) and the Copy
   key (both filled with the page's ground), the command under them in
@@ -654,8 +673,8 @@ in the page's folder.
   run the docs' own commands (`docs/install.ts`; the landing never imports
   the docs, so `tests/docs-install.spec.ts` holds its folder and
   `RUNTIME_DEPS` to `INSTALL_STEPS` and `INSTALL_DEPS`).
-- Marks: tool logos (the package managers, Node, Solid, Tailwind,
-  StyleX, CSS Modules, CSS, GitHub and the coding agents) come ONLY from
+- Marks: tool logos (the package managers, Node, Svelte, Tailwind,
+  CSS Modules, CSS, GitHub and the coding agents) come ONLY from
   `src/shared/ui/marks.ts` through
   `ToolMark` (the site's sprite, `shared/ui/sprite.ts`), one-colour in
   `currentColor` beside the tool's name, never restyled or dithered;
@@ -672,7 +691,7 @@ in the page's folder.
   the hand's spring, the one motion past its mark, the user's lift for a
   press let go). Motion is the live kit
   surfaces, one moving layer at a time in the bento. Pause chips
-  (`PauseChip.tsx`, WCAG 2.2.2): every surface that moves by itself for
+  (`PauseChip.svelte`, WCAG 2.2.2): every surface that moves by itself for
   more than five seconds carries one in its corner, named for it ("Pause
   the model", "Pause the shader", "Pause the fluid", "Pause the silk"), `aria-pressed` while the
   surface is still, wired to its `paused` (the model's turn is its
@@ -684,7 +703,7 @@ in the page's folder.
   toggle what it just started. Chips stay under reduced motion, where
   every surface paints one frame and holds it.
 - Mounting reads no layout (the mounting cases of
-  `tests/site/landing.spec.tsx`): a read of a
+  `tests/site/landing.spec.ts`): a read of a
   box, `scrollY` or `offsetParent` while the landing mounts forced a
   layout of the whole page that the rest of the mount then undid (about
   350ms of a 4x-throttled load, now about 30ms). A reading waits for the
@@ -729,7 +748,7 @@ in the page's folder.
   after: under five seconds on its own, so no pause chip (the user's
   call); it holds while the brand forms (`moving` holds, `settled`
   frees); under reduced motion one frame. The mascot drives its car
-  (`shared/ui/MascotCar.tsx`, the user's call: a wedge speedster of our
+  (`shared/ui/MascotCar.svelte`, the user's call: a wedge speedster of our
   own, never a real maker's car, badge or name) along the wordmark's top,
   its wheels a screen row under the ink's top (`WORDMARK` in `road.ts`,
   the one geometry the wordmark and the car read): it drives exactly
@@ -756,7 +775,7 @@ in the page's folder.
   copyright line as separate items (the year and dither-ui.com,
   `v<version>`, MIT license), then the road with the line-screen wordmark over its foot. Three columns
   under the brand under 900px, two under 640px.
-- Footer signature: the line-screen wordmark (`LineWordmark.tsx`):
+- Footer signature: the line-screen wordmark (`LineWordmark.svelte`):
   "dither-ui" in the display face across the page width, filled by 24
   rows of ink that thicken toward the baseline (30% of the row's pitch at
   the top to 92% at the foot, each bar at the foot of its pitch), a
@@ -771,21 +790,20 @@ in the page's folder.
 
 - Sidebar IA (after Base UI): Overview · Handbook (Styling, Composition,
   Seeds, Engine, Verification, Animation, Accessibility — prose +
-  CodeBlock, no DemoCard; Engine, `handbook/EngineSection.tsx`, names the
+  CodeBlock, no DemoCard; Engine, `handbook/EngineSection.svelte`, names the
   parts under every surface, each with a figure read from the kit's own
   constants and a link to its section, a dead id failing the render;
-  Verification, `handbook/VerificationSection.tsx`, is a lab report: each
+  Verification, `handbook/VerificationSection.svelte`, is a lab report: each
   claim of the kit (`CHECKS` in `handbook/lab.ts`: what, how, against
   what, the spec that holds it) measured with the kit's engine in the
   reader's browser as the section nears, one check per task, again on
   "Measure again", the engine and time as its conditions, the results
   copied as a Markdown table; the static page ships it unmeasured, and
   linked from the landing footer; both read the model parsers and the
-  world engine, so each is a chunk of its own the Handbook pack
-  (`handbook/HandbookDocs.tsx`) mounts only once its section opens
-  (`useOpened`, from the shown section `DocsPage` provides as
-  `SHOWN_SECTION`), its arrival read for "On this page" by the flow's
-  watcher) · Examples ·
+  world engine, so the Handbook pack (`handbook/HandbookDocs.svelte`)
+  renders each only once its section opens (`useOpened` in `context.ts`,
+  over the shown section the page provides, `provideShownSection`)) ·
+  Examples ·
   Components · Backgrounds · Text · Animations · Utils. Section ids are permanent deep links — relabel freely
   (`motion` → "Animation") but never rename an id.
 - Component section anatomy: `<section id>` → heading row (h2 in ink,
@@ -813,15 +831,15 @@ in the page's folder.
   `DemoFit`): inset, or bled, where its first frame meets the well's top
   and sides, takes its top corners and drops its own border (a surface
   reads as the well's picture, never a framed thumbnail; the controls
-  under it, 24px below); a family sets its default through
-  `<DEMO_FIT.Provider>` (Backgrounds bleeds, its square demos and the
+  under it, 24px below); a family sets its default with
+  `provideDemoFit` (`context.ts`; Backgrounds bleeds, its square demos and the
   poster opt back in to the inset). Inset, its padding is 16px on phones and 40px from sm (the
   docs column is 16px from the screen's edge on phones, 24px from sm, as
   the user's design system sets), and every demo fits its well from
   320px up: a wide one (pagination, the bracket, the ASCII art) is
   centred inside an `overflow-x-auto` row by an `mx-auto w-max` box, so
   it centres while it fits and scrolls on the narrowest phones; a fixed
-  width becomes `w-full max-w-*`. Chips (framework, styling, Inspect) sit
+  width becomes `w-full max-w-*`. Chips (styling, Inspect) sit
   in tracks, 24px tall; the tab row wraps, so on a phone the Code tab's
   chips drop under the tabs instead of running off the card.
 - Docs ground: in the dark the docs wear the landing's print, the user's
@@ -832,7 +850,7 @@ in the page's folder.
   grain (`--grain`, the one tile the landing reads too); their light
   theme and the Studio keep the kit's neutrals. The section lists (the
   rail and the sheet) keep each group's heading stuck to the top while
-  its sections scroll under it (`NAV_PLACE` in `DocsNav.tsx` holds each
+  its sections scroll under it (`NAV_PLACE` in `DocsNav.svelte` holds each
   place's top room and the heading's ground: unseen on the rail's page
   ground, a filled band on the page's ground in the sheet's shell).
 - Docs copy follows the landing's bans: no em dashes or middle dots in
@@ -863,7 +881,7 @@ in the page's folder.
 - Code: the source panel (`widgets/source`, lazy) — the example as a
   complete file, the kit files it imports, `theme.css` and `prompt.md`,
   editable, copied, zipped and run. The card hands it the snippet as
-  written, `docsFiles`, the framework, the styling system and where it sits
+  written, `docsFiles`, the styling system and where it sits
   (section, place, the section's h2 and first line, its URL, `INSTALL`). A
   run replaces the demo in the frame (shown above the source while it
   runs, with "Restore the demo"), carries its CSS in one `<style>` per card
@@ -871,7 +889,7 @@ in the page's folder.
   like the demo.
 - Interface sounds (`shared/lib/sound.ts`): the page row's "Interface sounds"
   toggle (`aria-pressed`, remembered) beside the theme toggle (which plays
-  its own chord); the Preview/Code tabs, the framework and styling chips
+  its own chord); the Preview/Code tabs, the styling chips
   (only when they change something), Inspect on/off and copies sound.
 - Galleries and chip rows are PICKERS, not decoration: `aria-pressed`
   buttons drive the main preview's props; chart previews also bump a
@@ -881,7 +899,7 @@ in the page's folder.
   `tests/rocket.spec.ts`) is our own atomic-age rocket, never a real
   vehicle, flag or marking: a VRML file whose flame flickers and whose
   climb and fireball run on its own tracks; the example
-  (`components/examples/world-2.tsx`, the file as written, held to
+  (`components/examples/world-2.svelte`, the file as written, held to
   `ROCKET` by `tests/site/example-copies.spec.ts`) drives one clock from
   its Launch key: the file's moment, then `scatter` blowing the pieces
   apart at the top; reduced motion goes straight to the debris.
@@ -889,30 +907,34 @@ in the page's folder.
   reading the page itself (frames a second, the worst frame over the last
   half second, the page's elements in thousands), measured by its own rAF
   loop that runs only while the panel is in view (`DitherInView`, the
-  example `components/examples/gauge-2.tsx`), so Run plays it as the demo
+  example `components/examples/gauge-2.svelte`), so Run plays it as the demo
   does.
-- Docs serve Solid: snippets are written in Solid, once, for DemoCard
-  code tabs and Handbook CodeBlocks (a fragment, or a whole `.tsx`
-  module; the source panel completes a fragment, see
+- Docs serve Svelte: snippets are written in Svelte 5, once, for DemoCard
+  code tabs and Handbook CodeBlocks (a fragment, or a whole `.svelte`
+  component; the source panel completes a fragment, see
   `widgets/source/AGENTS.md`); the API tables are the kit's props types
   (`kitTable` over `virtual:dither-props/<Component>`,
   `packages/site/AGENTS.md`), a note or a default the docs show written
-  as the prop's `@docs`/`@default` in the kit, never in a pack. `tests/site/source.spec.tsx` compiles every snippet in every
-  styling system and holds every one to Solid (no Vue notation: no
-  `<template>`, directives, `:prop`/`@event` bindings, `{{ }}` or HTML
+  as the prop's `@docs`/`@default` in the kit, never in a pack
+  (`tests/site/docs-api.spec.ts`). `tests/site/docs-snippets.spec.ts`
+  compiles every snippet in every styling system and holds every one to
+  Svelte (no other framework's notation: no `<template>`, directives,
+  `:prop`/`@event` bindings, `{{ }}`, signals, `className` or `{/* */}`
   comments in markup).
 - Docs serve any styling system: `docs/snippet.ts` `docsCode()` (and
   `docsFiles()`, the file with its stylesheet for the source panel) is the
   `@dither-ui/restyle` package's rewriter with the reader's
-  `styling` (header switch at lg+, per-card chips). Every DemoCard code tab
+  `styling` (header switch at lg+, per-card chips); a block a component
+  shows passes the choice it reads (`docsCode(code, chosenStyling())`), so
+  it follows the switch. Every DemoCard code tab
   and Handbook block goes through it, so a snippet idiom the rewriter mangles
   gets a rule in `packages/restyle/src/index.ts` + a
   `packages/restyle/tests/restyle.spec.ts` case.
-- An example is written once: `docs/<pack>/examples/<id>.tsx`
-  (`<section id>.tsx`, `-<n>` for a section's later cards) is the whole
-  module a reader copies, importing the kit as `@dither-kit`; the pack
+- An example is written once: `docs/<pack>/examples/<id>.svelte`
+  (`<section id>.svelte`, `-<n>` for a section's later cards) is the whole
+  component a reader copies, importing the kit as `@dither-kit`; the pack
   renders it as the demo (`<IdExample />`, inside whatever frame the
-  page lays around it) and hands its text (`./examples/<id>.tsx?raw`) to
+  page lays around it) and hands its text (`./examples/<id>.svelte?raw`) to
   the card as `code`. It holds its own state, data and controls; what the
   page owns around it (a gallery or chips that pick a variant, a screen, a
   palette) reaches it as props, which `exampleCode` writes into the code
@@ -920,11 +942,13 @@ in the page's folder.
   keeps its code as a string beside its demo; a card of a command, a
   module or a stylesheet is text, with no demo to drift from.
 - An example about one component (its file named for it or for its
-  section: `knob.tsx` is `DitherKnob`'s, `toast.tsx` `DitherToaster`'s)
+  section: `knob.svelte` is `DitherKnob`'s, `toast.svelte` `DitherToaster`'s)
   carries what the kit's props type cannot say beside its
   code: `export const meta = defineExample({ component, title, studio?,
-  states? })` (`@/shared/lib/example`, imported last, the meta last in the
-  file), its Studio row (shelf, frame, settings in order with a range, an
+  states? })` in its `<script module lang="ts">`, which imports the
+  component the meta names and `defineExample` (`@/shared/lib/example`)
+  and nothing else (the instance script imports the kit's other names),
+  its Studio row (shelf, frame, settings in order with a range, an
   option list, a kind (`number` or `boolean` too, for a union that also
   takes another kind) or a `demo` value only where the type, the
   example's own props and the kit's default do not give it, `story` for
@@ -955,23 +979,20 @@ in the page's folder.
   entry sends on; `/docs` itself opens on the first section and keeps the
   docs' front, the chrome title, its tags and intro, `data-docs-front`,
   which a section's page keeps only as the screen readers' h1). The page
-  is static (`../AGENTS.md`, Islands): `DocsPage.tsx` is its bytes (the
-  breadcrumb, the pager, the footer, the rails' places) and `DOCS`
-  (`docs/islands.ts`) its islands: the flow (`DocsPack.tsx`, with the page:
-  the front's title over the section's pack, `packs.ts` `PACKS`, each pack
-  component and the nav naming its sections; the pack's other sections
-  held back in the bytes by the flow's rule, a deferred one rendering
-  nothing until its own page), the header with search and the sheet
-  (`DocsHeader.tsx`), the page's switches (`DocsSwitches.tsx`), the rail
-  (`DocsNav`), On this page and Share (`DocsAside.tsx`) and the ad, the
-  switches, the rail and the aside at idle. A section's page holds only its pack: 27,564
-  nodes on a section's page became 4,115; each pack is a chunk of its
-  own (`pack-loaders.ts`: `PACK_LOADERS`), asked for by the section's
-  route as the page loads (`preloadOpenPacks`); every section is a
-  pack's, DocsPage writing none (the 24 it once wrote itself, a second
-  path, held 3,000 of a section page's 4,200 nodes);
+  is prerendered and hydrated whole (`packages/site/AGENTS.md`):
+  `DocsPage.svelte` holds the breadcrumb, the pager, the footer and the
+  rails' places around the flow (`DocsPack.svelte`: the front's title
+  over the section's pack, `packs.ts` `PACKS`, each pack component and
+  the nav naming its sections; the pack's other sections held back in the
+  bytes by the flow's rule, a deferred one rendering nothing until its
+  own page), the header with search and the sheet (`DocsHeader.svelte`),
+  the page's switches (`DocsSwitches.svelte`), the rail (`DocsNav`), On
+  this page and Share (`DocsAside.svelte`) and the ad. A section's page
+  holds only its pack; each pack is a chunk of its own, which the
+  section's route loads (`loadPack` in `pack-loaders.ts`, from its
+  `+page.ts`); every section is a pack's, DocsPage writing none;
   `tests/docs-packs.spec.ts` holds a section's pack,
-  `tests/site/docs-page.spec.tsx` every pack's sections to its nav. The
+  `tests/site/docs-snippets.spec.ts` every pack's sections to its nav. The
   sidebar, search, the sheet and the pager are links to each section's
   own page, the browser's to follow (the page transition dithers
   between them; back and forward are the browser's). Over
@@ -994,7 +1015,7 @@ in the page's folder.
   every card anyway) returns at lg. Under lg the header's tools add a key,
   "Browse sections" (the Book glyph, `aria-haspopup="dialog"`,
   `aria-expanded`, `aria-controls` = `SHEET_ID`), opens the sections sheet
-  from anywhere on the page (`DocsSheet.tsx`), a sheet of the site
+  from anywhere on the page (`DocsSheet.svelte`), a sheet of the site
   menu's bands but the whole screen, `SheetHead` at its top ("Sections" and the
   count in the capsule, "Close sections"), the families under it as bands
   (`DocsNav`'s sheet place, read like the menu: one step of the ink per
@@ -1075,7 +1096,7 @@ in the page's folder.
   section is one nav row plus its `<DocSection id>` in that nav's pack;
   a new pack is a nav file, a row in `DOCS` and its loader; never the
   sitemap, llms.txt or DocsPage.
-- `DocSection.tsx` is every section's element: `<section id>` from its nav
+- `DocSection.svelte` is every section's element: `<section id>` from its nav
   item (`id: SectionId`, so a typo fails the type check), the shell
   (`mt-16 scroll-mt-24`, after an optional `class` scope hook) and the h2
   (`headingOf`: `title`, else `label`); `head` wraps the heading in a row
@@ -1089,13 +1110,13 @@ in the page's folder.
   your project", a `CodeBlock`): the add command for the kit components
   its cards' code uses (each `DemoCard` hands its code up through
   `SECTION_KIT`; `kitNamesIn` reads the names it imports from
-  `@dither-kit` and the tags it renders, less Solid's and its own), in
+  `@dither-kit` and the tags it renders, less Svelte's and its own), in
   the reader's styling system, from the site the page is served by
   (`--from` once mounted on another). Its text is no `<p>`, so a section's
-  lede stays its own first paragraph. `tests/site/source.spec.tsx` holds
-  every card's names to the kit's.
+  lede stays its own first paragraph. `tests/site/docs-snippets.spec.ts`
+  holds every card's names to the kit's.
   No docs source writes a `<section id>` or the
-  section heading by hand (`tests/site/docs-page.spec.tsx`, which also
+  section heading by hand (`tests/site/docs-snippets.spec.ts`, which also
   renders every pack and holds each section's id and heading to its nav
   item).
 - Search metadata: `docs/seo.ts` derives per-section title, canonical,
@@ -1113,20 +1134,20 @@ in the page's folder.
   elsewhere — the handler accepts both; `isApple` in `shared/lib/keys.ts`). The styling switch carries the
   systems' names (`STYLING_LABELS`), sound
   and theme the kit's glyphs (Volume/VolumeOff, Sun/Moon), GitHub its
-  mark. The section list is ONE component, `DocsNav.tsx` (the sidebar
+  mark. The section list is ONE component, `DocsNav.svelte` (the sidebar
   rail at lg, the sheet under it; `docsUrl` is the one section address):
   groups under their glyphs (`GROUP_ICON`), each with its section count as
   a `.spec`; `NAV_LINK` sizes its links per place, 25px targets at a 27px
-  pitch on the rail, 30px in the sheet; "On this page" is `OnThisPage.tsx`. The page title is the h1
+  pitch on the rail, 30px in the sheet; "On this page" is `OnThisPage.svelte`. The page title is the h1
   "Documentation" in the display face (`font-display`, 1.6rem) in plain
   ink, no eyebrow; on its
-  baseline, the kit's spec as `.speed-tag`s (the section count, Solid,
-  Tailwind or StyleX). At xl the rail right of
+  baseline, the kit's spec as `.speed-tag`s (the section count, Svelte,
+  Tailwind or CSS). At xl the rail right of
   the content is "On this page": the section in view, its gallery headings
   and its API table, read from its DOM as the scroll-spy moves (headings
   inside a preview are the demo's), each a button that scrolls to it (the
   sheet lists the same parts under the section's link).
-  Under it, Share (`SectionShare.tsx`, a disclosure: `aria-expanded`, the
+  Under it, Share (`SectionShare.svelte`, a disclosure: `aria-expanded`, the
   name "Share this section"): opened, the section's share card playing
   (`og/<id>.gif`, loaded only then, hidden where no build drew it) and
   three copies with the copy sound and a polite announcement: the link,
@@ -1143,30 +1164,30 @@ in the page's folder.
   the table (`PACK_NAMES`). What several packs' galleries share (the
   months, the area fills, the palette's colours) is `docs/demo-data.ts`;
   each example holds its own data; the gallery tiles' pressed classes `docs/gallery.ts`.
-  `docs/handbook/` = the Handbook (`HandbookDocs.tsx`), `docs/overview/` =
-  the Quick start pack, `docs/utils/` = Utils (`UtilsDocs.tsx`: the
-  palette, then `ScreensSection.tsx`).
-  `docs/examples/` = Examples packs (`PageExamples.tsx`, the whole
+  `docs/handbook/` = the Handbook (`HandbookDocs.svelte`), `docs/overview/` =
+  the Quick start pack, `docs/utils/` = Utils (`UtilsDocs.svelte`: the
+  palette, then `ScreensSection.svelte`).
+  `docs/examples/` = Examples packs (`PageExamples.svelte`, the whole
   screens: dashboard, app shell, monitoring, team, usage, sign in; the
   sidebar pack's app windows, each example's own frame, keep a desktop's
   width and scroll in their card on a phone, as the bracket does, rather
   than crush the page beside the sidebar; the page beside a sidebar is a
   plain block, as a page holds one main),
   `docs/components/` = component-doc
-  packs (`ChartDocs.tsx`: the charts and the sparkline; `BasicsDocs.tsx`:
+  packs (`ChartDocs.svelte`: the charts and the sparkline; `BasicsDocs.svelte`:
   button, avatar, gradient, image; form/feedback/structure, ...),
   `docs/backgrounds/` = the full-bleed
   generative canvas surfaces (aurora, faulty-terminal, ferrofluid, ...),
   `docs/text/` = DOM/CSS text animations (gradient/shiny/glitch/split/...),
   `docs/animations/` = interaction/motion effects (content reveals, animated
   borders, cursor + hover effects; a section with its own state lives in
-  its own file, as `TransitionSection.tsx`, the page transition's stage,
-  mounted where the nav orders it; so does `backgrounds/PosterSection.tsx`,
+  its own file, as `TransitionSection.svelte`, the page transition's stage,
+  mounted where the nav orders it; so does `backgrounds/PosterSection.svelte`,
   the poster with a seed to roll and its screens, and
-  `utils/ScreensSection.tsx`, `print-screens`: one `DitherScreen` around a
+  `utils/ScreensSection.svelte`, `print-screens`: one `DitherScreen` around a
   chart, an avatar and a gradient, its screen picked by chips). New
   packs follow this shape; DocsPage writes no section. `docs/overview/` =
-  the Quick start (`QuickStart.tsx`, `getting-started`): the install as
+  the Quick start (`QuickStart.svelte`, `getting-started`): the install as
   steps from `docs/install.ts` (`INSTALL_STEPS`; `INSTALL_DEPS`, the packages the kit needs), one at a
   time, each its title, why where a reader would ask, and its own
   `CodeBlock` (full width on a phone), then
@@ -1180,7 +1201,7 @@ in the page's folder.
 
 ### studio/
 
-- Boot order in `StudioPage.tsx` matters: `hydrate()` → `startAutosave()` →
+- Boot order in `StudioPage.svelte` matters: `hydrate()` → `startAutosave()` →
   `startHistory()` → deep-link handling (`/studio#new/<type>` or legacy
   `#/studio/new/<type>`), so deep-link artboards are part of the restored doc
   and undoable; the URL is cleaned via `replaceState` to prevent duplication.
@@ -1203,7 +1224,7 @@ in the page's folder.
   dialog's download is the `.key-chrome`, and the menus (project, library,
   context menu) are rounded cards with a `.rim`. Every glyph button is a
   kit icon (the sidebar, undo/redo, properties, agent, theme, close, zoom,
-  fit, replay, menus). The canvas bar (`widgets/toolbar/CanvasBar.tsx`) is
+  fit, replay, menus). The canvas bar (`widgets/toolbar/CanvasBar.svelte`) is
   ONE bar at the canvas's foot, centred: the view (zoom out, the
   percentage, which goes to 100%, zoom in, fit every frame), the
   selection's name in a slot of its own width, then Duplicate,
@@ -1212,7 +1233,7 @@ in the page's folder.
   Video; Inspect. Every key is a glyph with its name (`aria-label`) and its
   words and keys in the title, always present: one that does not apply is
   disabled, never removed, so the bar keeps its width whatever is picked
-  (the canvas bar cases of `tests/site/panels.spec.tsx`). A narrower canvas
+  (the canvas bar cases of `tests/site/panels.spec.ts`). A narrower canvas
   (container queries)
   lets the label go under 760px, the zoom steps under 600px, and closes
   the keys to 28px under 540px (the 1024px window with both columns
@@ -1230,10 +1251,10 @@ in the page's folder.
   the top (`Toolbar`, a `1fr auto 1fr` grid: the sidebar key and
   undo/redo on the left, the project and its menu at the window's centre,
   the Library chrome key, the Chat key, the properties key, the mascot's
-  tour key and the theme on the right); under it the sidebar (`ui/StudioSidebar.tsx`, folded by
+  tour key and the theme on the right); under it the sidebar (`ui/StudioSidebar.svelte`, folded by
   the sidebar key or ⌘B: New chat, Search with its ⌘K hint, Add a frame
   (the Library); Projects, a plus for a new one, each project a row with
-  its `DitherAvatar` and a row menu (`ui/RowMenu.tsx`, a real menu:
+  its `DitherAvatar` and a row menu (`ui/RowMenu.svelte`, a real menu:
   Rename, Duplicate, Delete project behind a confirm whose words come
   from `deleteWarning`, the title bar's too; a double-click renames in
   place; the key shows on hover or focus, always where there is no hover); the open project unfolds into its chats grouped
@@ -1244,9 +1265,9 @@ in the page's folder.
   Docs at the foot), the chat column (`AgentPanel`, always mounted, ⌘I or
   the Chat key hides and shows it), the canvas in its shell (the canvas
   bar and the data editor inside it) and the right column: the panel
-  (`ui/StudioPanel.tsx`: Properties and Layers tabs, arrow keys between
+  (`ui/StudioPanel.svelte`: Properties and Layers tabs, arrow keys between
   them, the tab kept; open by default from 1600px, the choice kept),
-  gone when closed. ⌘K opens Search (`ui/SearchPalette.tsx`, a
+  gone when closed. ⌘K opens Search (`ui/SearchPalette.svelte`, a
   combobox): every project's chats (the open one's first; one in another
   project opens that project, then the chat), the projects, the open
   project's frames (one picked is selected and framed) and the actions
@@ -1272,13 +1293,13 @@ in the page's folder.
   land at the centre of the canvas as seen (`editor.stage`, which the
   canvas measures; never the window's size). The canvas bar's Evolve
   places a generation of the primary selection.
-- The mascot (`shared/ui/Mascot.tsx`) stands in the Studio's moments:
+- The mascot (`shared/ui/Mascot.svelte`) stands in the Studio's moments:
   the empty chat's hello and the bridge setup card (alive), the sidebar's
   empty chats, Search with no match (blinking) and the narrow notice;
   the agent's run row, flying in the spinner's slot while the harness
   works; in the docs, their search with no match (blinking, through
   `DitherCommand`'s `empty`). Its
-  tour (`guide.ts`, `ui/StudioGuide.tsx`) flies it, rotor turning, to
+  tour (`guide.ts`, `ui/StudioGuide.svelte`) flies it, rotor turning, to
   each part of the window by the page's own refs (the canvas, its bar,
   the sidebar, the chat, the panel, then its own key; a thin part from
   beside it, over it at the window's foot), opening a part folded
@@ -1290,7 +1311,7 @@ in the page's folder.
   (`navigator.webdriver`: the build's browser would meet it), and again from
   the title bar's key. Guarded by `tests/studio-guide.spec.ts` (where it
   hovers, the first visit) and the tour cases of
-  `tests/site/studio.spec.tsx`.
+  `tests/site/studio.spec.ts`.
 - `StudioPage` opens the agent protocol on mount (`installStudioAgentApi`)
   and closes it on unmount; a project `.json` dropped anywhere on the studio
   loads through `importDocument`, the same path as Open file.
@@ -1303,7 +1324,7 @@ in the page's folder.
   (`features/export-video` over `entities/video`, lazy like `ExportDialog`): length, frame rate
   and theme, then download the self-contained HyperFrames composition,
   open the live player preview, or copy the render command.
-- The Agent panel (`widgets/agent/AgentPanel.tsx`, the chat column; ⌘I
+- The Agent panel (`widgets/agent/AgentPanel.svelte`, the chat column; ⌘I
   hides and shows it; it stays mounted and closing only hides it, so a
   turn keeps running, and the title bar's Chat key carries a dot while the
   chat is hidden: breathing while it works, the signal ink while a
@@ -1320,9 +1341,9 @@ in the page's folder.
   returns, a scroll or a follow). `bridge.ts` holds the connection and the
   looks for a bridge, `approvals.ts` the prompts, `model/changes.ts` the
   changes bar, `model/composer.ts` the composer's menus, recall, queue
-  and keys; `ui/ThreadEntry.tsx` draws one entry, `ui/Composer.tsx` the
-  composer (`ui/ComposerMenus.tsx` its menus), `ui/TurnTrays.tsx` the
-  trays over the input (`ui/ChangesBar.tsx` the changes), `model/thread.ts`
+  and keys; `ui/ThreadEntry.svelte` draws one entry, `ui/Composer.svelte` the
+  composer (`ui/ComposerMenus.svelte` its menus), `ui/TurnTrays.svelte` the
+  trays over the input (`ui/ChangesBar.svelte` the changes), `model/thread.ts`
   every reading of the thread (title, to-dos, a turn's changes, the
   blocks it draws; one shared set of keys, folds, chips and the spinner
   lives unscoped under `.agent`).
@@ -1341,7 +1362,7 @@ in the page's folder.
   so a reloaded chat keeps none); the harness's reasoning as a fold, open
   while it streams ("Thinking"), then closed under how long it took; the
   reply as prose (`widgets/agent/model/prose.ts` reads the harness's Markdown
-  into blocks, `Prose.tsx` renders them as elements, never as HTML, a
+  into blocks, `Prose.svelte` renders them as elements, never as HTML, a
   caret while it streams) with a copy key under it; each Studio tool call
   one step in words with a kit glyph (`widgets/agent/model/steps.ts` `STEPS`,
   each Studio tool's `step` in the command table, `features/agent/commands.ts`), its args
@@ -1362,7 +1383,7 @@ in the page's folder.
   still and a "Latest" key brings you back. Replies, your messages and
   thoughts read in the proportional face (`--font-sans`, the user's call
   after the composer board); code, steps and the chrome stay mono. The
-  composer is ONE surface: the stack (`ui/TurnTrays.tsx`, rows straight
+  composer is ONE surface: the stack (`ui/TurnTrays.svelte`, rows straight
   on it, a hairline between parts, none over the card) rests on the
   input card, and a row under the card says where it runs. Alignment
   (the user's call, measured in a browser, never eyeballed): the panel
@@ -1378,7 +1399,7 @@ in the page's folder.
   (the site's stylesheet, used by the sidebar too: one line, ellipsis,
   and where the browser has `text-box`, trimmed to cap height and
   baseline with even padding back), never bare text in the flex row, whose face's line box
-  sits the words high beside a glyph; `tests/site/agent-panel.spec.tsx` finds
+  sits the words high beside a glyph; `tests/site/agent-panel.spec.ts` finds
   bare words on a row. The stack, top to bottom: after a
   turn that finished on its own and while the field is empty, up to three
   next prompts (`model/suggest.ts` `nextPrompts`, from the frames the turn
@@ -1401,7 +1422,7 @@ in the page's folder.
   while it holds the focus), two lines tall when empty: the context chips
   (the selection, any of it left out by its x, plus frames picked on the
   canvas or by name with `@`, typed or from the @ key, through a
-  listbox) and the attachments (`model/compose.ts`, `ui/Attached.tsx`:
+  listbox) and the attachments (`model/compose.ts`, `ui/Attached.svelte`:
   a paste of `FOLD_LINES` lines or `FOLD_CHARS` characters folds into a
   "Pasted text" chip that, pressed, goes back into the field as text, and
   Cmd/Ctrl+Shift+V pastes it raw; a pasted or dropped picture, scaled to
@@ -1421,7 +1442,7 @@ in the page's folder.
   the bridge knows with its PATH status, a custom command, stop;
   `/harness <id | command>` is the same; the choice persists and starts
   again on the next prompt; when no bridge answers, the thread shows
-  `ui/BridgeSetup.tsx` in place of the greeting and the starters: the one
+  `ui/BridgeSetup.svelte` in place of the greeting and the starters: the one
   line that starts it (`bridgeCommand`: curl the bridge the site serves,
   then node, with `--origin` or `--port` only when needed) with a copy
   key, and the panel looking again every 2.5s for five minutes, then Look
@@ -1444,7 +1465,7 @@ in the page's folder.
   the bridge's folder (the one key that gives way when the row is
   short), how full the harness's context is when it reports
   (`usage_update`: a ring and its percentage, the tokens and cost in its
-  title, `ui/ContextMeter.tsx`; the destructive ink from 90%; in this row,
+  title, `ui/ContextMeter.svelte`; the destructive ink from 90%; in this row,
   not the foot, which it would crowd: the harness's and model's names keep
   their room), and the settings key (the bridge address, each other
   setting the harness offers (effort, thinking, as many as it has: a
@@ -1464,7 +1485,7 @@ in the page's folder.
   bar and checkpoints cover what generated code did. Every grid in the
   panel that stacks blocks names one `minmax(0, 1fr)` column, so a long
   line (a path, a code line, a long suggestion) never widens the panel
-  (`tests/site/agent-panel.spec.tsx` reads the styles). Words that are content
+  (`tests/site/agent-panel.spec.ts` reads the styles). Words that are content
   wrap, never cut short: a to-do, a queued message, a suggestion, a
   changed frame, a context chip, a permission choice, a step's title
   (`.row-label.is-wrap`, breaking inside a word only when one word is
@@ -1485,11 +1506,11 @@ in the page's folder.
   hands it over or takes it back, a dashed ring in the signal ink marks
   it, nothing inside the frame sees the press, the canvas shows a
   crosshair and a "Click frames to hand them to the agent" bar with Done,
-  Esc ends it) and the ask at the selection (`widgets/canvas/SelectionAsk.tsx`:
+  Esc ends it) and the ask at the selection (`widgets/canvas/SelectionAsk.svelte`:
   one frame selected, a one-line composer under it, or above its label
   when there is no room above the bar at the canvas's foot (`FOOT`, the
   canvas bar's 60px; the selection's ask cases of
-  `tests/site/render.spec.tsx`), away while a pointer is down, picking or
+  `tests/site/render.spec.ts`), away while a pointer is down, picking or
   inspecting; its
   message opens the panel, which sends it with the frame as context; asks
   waiting before the panel mounted are taken once it has). The harness reads
@@ -1539,16 +1560,16 @@ in the page's folder.
   session opened. The conversation persists per project and follows the
   active project; unanswered approvals are not saved. Pinned by
   `tests/agent-composer.spec.ts` (the reply's prose),
-  `tests/site/agent-session.spec.tsx` (the fold replayed over the panel
+  `tests/site/agent-session.spec.ts` (the fold replayed over the panel
   spec's event sequences, each union state read as the panel shows it,
   the changes bar, the queue, recall and the answer keys),
-  `tests/site/agent-panel.spec.tsx` (steps, the
+  `tests/site/agent-panel.spec.ts` (steps, the
   thread's readings, the panel mounted:
   its setup in order, the draft back, history, IME, Esc, the key scope,
   picked frames as context and the pick key, asks taken off the queue),
-  `tests/site/carried.spec.tsx` (the harness's updates, slash
+  `tests/site/carried.spec.ts` (the harness's updates, slash
   commands, next prompts) and the checkpoint, handoff, thought, picture
-  and draft cases in `tests/site/state.spec.tsx`;
+  and draft cases in `tests/site/state.spec.ts`;
   the attachments, the queue tray, edit from here and the context ring by
   `tests/agent-compose.spec.ts`, with the quote, the drafts, Follow, the
   harness's settings, the slash hint and refusal and the frames' heading.
@@ -1575,12 +1596,12 @@ in the page's folder.
   are untrusted and go through `parseDocument` (`entities/editor`) before they
   render. `main.ts` installs `directFromHyperframes()` before mount and
   registers `window.__hf.buildReady["dither-ui"]` as fonts + one
-  macrotask (Solid mounts in the call itself) — never an animation frame: the renderer drives
+  macrotask (Svelte mounts in the call itself) — never an animation frame: the renderer drives
   Chrome with begin-frame control, so frames and rAF only happen when it
   captures one, and every surface paints its moment synchronously on seek
   (a chart prints as SVG, its entrance a CSS animation the renderer
   seeks).
-  `routes/play.tsx` is the page (noindex, outside the site's shell,
+  `routes/play/+page.svelte` is the page (noindex, outside the site's shell,
   prerendered as `play/index.html`) and the
   same `main.ts` (`mountPlayer`) is the entry of the single-file bundle
   (`build/standalone.ts`, whose entry brings `app.css` as the app shell
@@ -1612,11 +1633,24 @@ in the page's folder.
   dark theme's ember), every named spec existing, and pins `POSTER_HASH`
   (the poster's bytes, the cross-engine row): a change to the poster's
   arithmetic fails it until the hash is recorded again.
-- `tests/site/docs-page.spec.tsx`: the rail scrolls itself (never the page) to
+- `tests/site/docs-page.spec.ts`: the rail scrolls itself (never the page) to
   the current link,
   `DocsNav` lists every section once with 24px targets per
-  place, and the sections sheet opens as a modal (focus in, page held,
-  Escape, backdrop and close key, focus back, the parts under the link).
+  place and keeps the reader's folds, the sections sheet opens as a modal
+  (focus in, page held, Escape, backdrop and close key, focus back, the
+  parts under the link), Share starts clean on a new section, each route
+  loads its section's pack and holds only it, the head follows the
+  section, the page's switches act on its code, and no `sr-only` text
+  starts with a space Svelte would drop.
+- The packs' behaviour, each section in its nav's order under its
+  heading, each preview mounting its demo once in view and the demos'
+  own state: `tests/site/docs-animations.spec.ts`,
+  `docs-backgrounds.spec.ts` (with Utils' print screens),
+  `docs-components-a.spec.ts` (Feedback, Field, Form, Layout, Media),
+  `docs-components-b.spec.ts` (Navigation, Overlay, Selection,
+  Structure, Surface), `docs-examples.spec.ts` (the Examples packs) and
+  `docs-forms.spec.ts` (Forms, Primitives, Typography, Text, the Quick
+  start, the Engine and the Verification).
 - `tests/marks.spec.ts`: every harness the bridge starts has a mark under
   its id and name, the landing lists them in the bridge's order, every
   mark is path data in a positive box.
@@ -1634,7 +1668,7 @@ in the page's folder.
   (no page scroll sideways) with every card drawn and
   its controls working (the model's ramps and "New model", "Roll a seed",
   the button's fills and hues, "New shader" and its outputs, the fluid's
-  palettes, the styling systems, the slide count, the gauge's knob), the lazy cards loading as they near, each pause
+  palettes, the styling systems, the slide count, the gauge's knob), the later parts loading as they near, each pause
   chip stopping its surface, at most one bento surface playing at every
   scroll stop (a mouse hover, keyboard focus and a chip tap each taking
   it as set above), each card's art printing once as it nears,

@@ -4,13 +4,13 @@
 import { describe, expect, it } from "vitest"
 import { sampleShader, sampleWorld } from "@dither-ui/kit"
 import { ROCKET } from "@/pages/docs/components/rocket"
-import world from "@/pages/docs/components/examples/world.tsx?raw"
-import rocket from "@/pages/docs/components/examples/world-2.tsx?raw"
-import shader from "@/pages/docs/components/examples/shader.tsx?raw"
+import world from "@/pages/docs/components/examples/world.svelte?raw"
+import rocket from "@/pages/docs/components/examples/world-2.svelte?raw"
+import shader from "@/pages/docs/components/examples/shader.svelte?raw"
 
-/** The text of the template literal a module declares as `name`. */
+/** The text of the template literal the example's script declares as `name`. */
 function literal(source: string, name: string): string {
-  const m = new RegExp("^const " + name + " = `([\\s\\S]*?)`$", "m").exec(source)
+  const m = new RegExp("^[ \\t]*const " + name + " = `([\\s\\S]*?)`$", "m").exec(source)
   if (!m) throw new Error(`no ${name}`)
   return m[1].replace(/\\([`\\$])/g, "$1")
 }

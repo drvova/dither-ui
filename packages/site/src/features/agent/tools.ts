@@ -7,9 +7,10 @@
 // runs as the user's own signed-in process behind the local bridge
 // (`bridge/dither-bridge.mjs`), and reaches the canvas through an MCP server
 // made of the tools below (`acp.ts` is the browser side).
-import { editor } from "../../entities/editor"
+import { editor } from "@/entities/editor/model/store.svelte"
 import { artboardPng } from "@/entities/artboard"
-import { normalizeVideoOptions, selfContainedComposition, slugOf, type VideoOptions } from "@/entities/video"
+import { normalizeVideoOptions, slugOf, type VideoOptions } from "@/entities/video"
+import { selfContainedComposition } from "@/entities/video/video"
 import { readJson, storage, writeJson } from "@/shared/lib/storage"
 import { type CommandResult, commandRows, type CommandType, runCommand, type ToolDef } from "./commands"
 import { STORAGE_KEYS, STORAGE_PREFIXES } from "@/shared/config/storage"

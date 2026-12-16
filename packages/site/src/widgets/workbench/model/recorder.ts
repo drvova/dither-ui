@@ -1,4 +1,4 @@
-// The workbench's captures (`../bench.ts`): a still of a region, a
+// The workbench's captures (`../bench.svelte.ts`): a still of a region, a
 // recording of one, and the recording trimmed and saved as a video or as a
 // GIF dithered by the kit.
 import { BAYER8 } from "@dither-ui/kit"
@@ -16,7 +16,7 @@ import {
   videoTypes,
 } from "@/widgets/workbench/model/capture"
 import type { Box } from "@/shared/lib/inspect/geometry"
-import { isOverlay, type Capture, type State } from "@/widgets/workbench/model/state"
+import { isOverlay, type Capture, type State } from "@/widgets/workbench/model/state.svelte"
 
 /** The export format that is not a video: a GIF through the kit's dither. */
 export const GIF = "image/gif"

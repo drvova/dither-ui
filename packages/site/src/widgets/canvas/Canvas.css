@@ -59,7 +59,7 @@
   }
 }
 
-/* The canvas's SVG layer (`Overlay.tsx`): the accent blue is the canvas's
+/* The canvas's SVG layer (`Overlay.svelte`): the accent blue is the canvas's
    selection colour (outline, handles, snap guides, marquee). */
 .canvas-scope .canvas-overlay {
   position: absolute;

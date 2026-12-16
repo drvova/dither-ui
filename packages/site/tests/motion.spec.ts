@@ -23,16 +23,12 @@ const MOTION_ROOTS = [
   "packages/site/src/app",
   "packages/site/src/pages/landing",
   "packages/site/src/widgets/site-header",
-  "packages/site/src/pages/landing",
-  "packages/site/src/widgets/site-header",
 ]
+/** The docs' and the Studio's moving parts, by file; a slice still being
+ * ported adds its components here as they land. */
 const MOTION_FILES = [
-  "packages/site/src/pages/docs/DocsNav.tsx",
   "packages/site/src/pages/docs/DocsNav.css",
-  "packages/site/src/pages/docs/DocsSheet.tsx",
-  "packages/site/src/pages/studio/StudioPage.tsx",
   "packages/site/src/pages/studio/StudioPage.css",
-  "packages/site/src/widgets/toolbar/Toolbar.tsx",
   "packages/site/src/widgets/toolbar/Toolbar.css",
 ]
 
@@ -40,7 +36,7 @@ function* files(dir: string): Generator<string> {
   for (const name of readdirSync(join(root, dir))) {
     const path = join(dir, name)
     if (statSync(join(root, path)).isDirectory()) yield* files(path)
-    else if (/\.(tsx|css|ts)$/.test(name)) yield path
+    else if (/\.(svelte|css|ts)$/.test(name)) yield path
   }
 }
 

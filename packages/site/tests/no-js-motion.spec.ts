@@ -23,33 +23,39 @@ const MOTION = [
   /\.style\.(?:transform|translate|scale|opacity)\s*=/,
   /\bsetProperty\(\s*["'](?:transform|translate|scale|opacity)["']/,
   /\b(?:transform|translate|scale|opacity):\s*`/,
+  // a component's own style directive, or a written style it fills in
+  /\bstyle:(?:transform|translate|scale|opacity)=/,
+  /\bstyle="[^"]*\b(?:transform|translate|scale|opacity):[^"]*\{/,
 ]
 
-/** Where a script still does, and why. Paths from `src/`; a folder ends in `/`. */
+/** Where a script still does, and why. Paths from `src/`; a folder ends in
+ * `/`. A slice still being ported adds its rows as its files land. */
 const ALLOWED: Record<string, string> = {
   // the kit's art and its drivers: dither is drawn cell by cell, never by a stylesheet
-  "pages/landing/BrandGather.tsx":
+  "pages/landing/BrandGather.svelte":
     "the brand's cells, each on its own path choreographed from the field it is laid out in, stepped whole cells",
-  "pages/landing/BrandBuild.tsx": "drives the kit's world (a canvas) from the scroll, read in the frame",
-  "pages/docs/animations/TransitionSection.tsx": "the docs' demo of the kit's own transition engine, its API",
+  "pages/landing/BrandBuild.svelte": "drives the kit's world (a canvas) from the scroll, read in the frame",
+  "pages/docs/animations/TransitionSection.svelte": "the docs' demo of the kit's own transition engine, its API",
   "pages/docs/": "a docs example: the code a reader copies, the kit's API at work",
-  "widgets/frame-renderer/ReelRenderer.tsx": "a reel's clips played on the kit clock: the Studio's film",
-  "widgets/frame-renderer/ReelClip.tsx": "a clip's camera on the kit clock: the Studio's film",
+  "widgets/frame-renderer/ReelRenderer.svelte": "a reel's clips played on the kit clock: the Studio's film",
+  "widgets/frame-renderer/ReelClip.svelte": "a clip's camera on the kit clock: the Studio's film",
   // tools that draw on a canvas or read what moves
   "widgets/workbench/model/measuring.ts": "the inspect tools' overlays, drawn on a canvas each frame they are open",
   "widgets/workbench/model/recorder.ts": "waits for the preview's frames to paint before it captures them",
   "widgets/workbench/model/capture.ts": "records a preview into a canvas, frame by frame",
-  "widgets/workbench/ui/Loupe.tsx": "the loupe's magnified canvas",
-  "widgets/workbench/ui/Motion.tsx": "the motion inspector lists the page's animations; it plays none",
-  "widgets/source/SourcePanel.tsx": "waits a frame to measure its tabs and to reveal an editor's line; moves nothing",
+  "widgets/workbench/ui/Loupe.svelte": "the loupe's magnified canvas",
+  "widgets/workbench/ui/Motion.svelte": "the motion inspector lists the page's animations; it plays none",
+  "widgets/workbench/ui/Responsive.svelte": "a preview scaled to fit its frame",
+  "widgets/source/SourcePanel.svelte":
+    "waits a frame to measure its tabs and to reveal an editor's line; moves nothing",
   // a file written, not a page moved
   "entities/artboard/css-svg.ts": "writes an exported SVG's static transform attributes; nothing on the page moves",
-  // placements under the hand, or a stylesheet's travel
-  "widgets/canvas/Canvas.tsx": "the canvas's pan and zoom, where the reader's hand put it",
-  "widgets/workbench/ui/Responsive.tsx": "a preview scaled to fit its frame",
-  "pages/studio/ui/StudioGuide.tsx": "places the tour by the part it explains; its travel is its CSS transition",
+  // placements under the hand
+  "widgets/canvas/Canvas.svelte": "the canvas's pan and zoom, where the reader's hand put it",
+  "pages/studio/ui/StudioGuide.svelte": "places the tour by the part it explains; its travel is its CSS transition",
+  "pages/play/PlayPage.svelte": "scales a frame wider than the window down to fit it: a placement, nothing moves",
   // the one transition a control starts, its motion all the stylesheet's
-  "shared/lib/useTheme.ts":
+  "shared/lib/theme.ts":
     "the theme toggle starts the one typed view transition (a whole page cannot transition its theme in CSS alone)",
 }
 
@@ -57,7 +63,7 @@ function* sources(dir: string): Generator<string> {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name)
     if (statSync(path).isDirectory()) yield* sources(path)
-    else if (/\.tsx?$/.test(name)) yield path
+    else if (/\.(?:ts|svelte)$/.test(name)) yield path
   }
 }
 
@@ -90,10 +96,8 @@ describe("the site's motion", () => {
   })
 
   it("installs no press, rise, glide, scene or page hand-off", () => {
-    const client = readFileSync(join(SRC, "entry-client.tsx"), "utf8")
-    const shell = readFileSync(join(SRC, "entry-server.tsx"), "utf8")
-    for (const text of [client, shell])
-      expect(text).not.toMatch(
+    for (const file of ["hooks.client.ts", "hooks.server.ts", "app/shell.ts", "app.html"])
+      expect(readFileSync(join(SRC, file), "utf8"), file).not.toMatch(
         /installPress|RISE_HEAD_SCRIPT|PAGE_REVEAL_SCRIPT|takePageTransition|lib\/(press|rise|glide)/,
       )
     for (const file of [

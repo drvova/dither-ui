@@ -1,4 +1,4 @@
-import type { Component } from "solid-js"
+import type { Component } from "svelte"
 import type { Artboard } from "@/entities/artboard"
 import type { ChartModel, Layer, LayerKind } from "@/entities/chart"
 import type { WidgetKind, WidgetModel } from "@/entities/widget"

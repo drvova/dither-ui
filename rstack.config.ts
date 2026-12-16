@@ -21,22 +21,22 @@ define.test({
   testEnvironment: "node",
   setupFiles: ["./packages/dither-kit/tests/support/setup.ts"],
   // The utility map the styling rewriter reads (`virtual-dither-utilities`),
-  // compiled from the vocabulary the site's build compiles it from, and the
-  // docs' examples as the Studio's registry reads them (`virtual-dither-catalog`).
-  plugins: [utilityMap(UTILITY_SOURCES), exampleCatalogRsbuild()],
+  // compiled from the vocabulary the site's build compiles it from and the
+  // class strings the rewriter's own spec writes, and the docs' examples
+  // as the Studio's registry reads them (`virtual-dither-catalog`).
+  plugins: [utilityMap([...UTILITY_SOURCES, at("packages/restyle/tests")]), exampleCatalogRsbuild()],
   // The site's one alias, for its own specs; packages name each other.
   resolve: { alias: { "@": at("packages/site/src") } },
 })
 
-/* Rslint lints the TypeScript and JavaScript of every package, the site's
-   and the kit's `.tsx` included. */
+/* Rslint lints the TypeScript and JavaScript of every package. */
 define.lint(({ js, ts }) => [
   {
     ignores: [
       "dist/**",
-      // the site's build output (Nitro's and Vite's)
+      // the site's build output and SvelteKit's generated types
       "packages/site/.output/**",
-      "packages/site/.nitro/**",
+      "packages/site/.svelte-kit/**",
       "node_modules/**",
       "**/node_modules/**",
       "ui-laws/**",
@@ -82,6 +82,6 @@ define.fmt({
     ".scratch/**",
     ".claude/**",
     "packages/site/.output/**",
-    "packages/site/.nitro/**",
+    "packages/site/.svelte-kit/**",
   ],
 })

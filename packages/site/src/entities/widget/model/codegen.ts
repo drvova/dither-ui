@@ -1,15 +1,15 @@
-// A frame's widget as a Solid component file (`.tsx`), on the kit's Solid
-// layer (props camelCase, a model as its prop and `on<Event>` callback, the
-// slot as children, state as a signal).
+// A frame's widget as a Svelte component file (`.svelte`), on the kit's
+// Svelte layer (props camelCase, a model as its prop and `on<Event>`
+// callback, the slot as children, state as `$state`).
 import EXAMPLES from "virtual-dither-catalog/sources"
 import { boundProps, componentEntry, demoToast, fieldLabel } from "@/entities/widget/model/registry"
 import type { PixelBloomInput, WidgetModel } from "@/entities/widget/model/types"
-import { comment, componentFile, js, objectLiteral, prop, px, text } from "../../../shared/lib/sfc"
+import { comment, componentFile, js, objectLiteral, prop, px, text } from "@/shared/lib/sfc"
 import { createComponent } from "./factory"
-import { modelOf, SCOPED_CHILDREN } from "./model"
+import { modelOf } from "./model"
 
-// Every document value reaches the file through `shared/lib/sfc`: as a JSX
-// attribute, a JS literal or JSX text, never spliced raw.
+// Every document value reaches the file through `shared/lib/sfc`: as an
+// attribute, a JS literal or the markup's text, never spliced raw.
 
 const bloomAttr = (bloom: PixelBloomInput): string => (bloom === "off" ? "" : prop("bloom", bloom))
 
@@ -28,24 +28,27 @@ function propAttrs(is: string, props: Record<string, unknown>): string[] {
     .map(([key, v]) => prop(key, v))
 }
 
-/** A model's signal and the attributes that bind a control to it. `n` tells
- * the signals of one file apart ("" when there is one). */
+/** A model's state and the attributes that bind a control to it. `n` tells
+ * the states of one file apart ("" when there is one). The state is typed
+ * as the component's prop, which a default alone may say too narrowly (a
+ * slider's number that a range makes a pair, an empty file list). */
 function modelBinding(is: string, value: unknown, n: number | "") {
   const model = modelOf(componentEntry(is))
   if (!model) return null
-  const get = `value${n}`
-  const set = `setValue${n}`
+  const name = `value${n}`
   return {
-    signal: `const [${get}, ${set}] = createSignal(${js(value)})`,
-    attrs: [`${model.prop}={${get}()}`, `${model.on}={${model.carries ? set : `() => ${set}(false)`}}`],
+    signal: `let ${name}: ComponentProps<typeof ${is}>["${model.prop}"] = $state(${js(value)})`,
+    attrs: [
+      `${model.prop}={${name}}`,
+      `${model.on}={${model.carries ? `(next) => (${name} = next)` : `() => (${name} = false)`}}`,
+    ],
   }
 }
 
 const tagOf = (is: string, attrs: string[], slot: string | null | undefined): string => {
   const a = attrs.length ? ` ${attrs.join(" ")}` : ""
   if (slot == null) return `<${is}${a} />`
-  // A scoped component's children are a function of its scope.
-  return `<${is}${a}>${SCOPED_CHILDREN.has(is) ? `{() => ${js(slot)}}` : text(slot)}</${is}>`
+  return `<${is}${a}>${text(slot)}</${is}>`
 }
 
 /** A field's tag inside the DitherField that carries its label (the tag
@@ -60,7 +63,7 @@ function toasterCode(props: Record<string, unknown>): string {
   const { message, color } = demoToast(props)
   return componentFile({
     kit: ["DitherButton", "DitherToaster", "toast"],
-    view: `<>\n  <DitherToaster />\n  <DitherButton onClick={() => toast(${js(message)}, ${objectLiteral({ color })})}>Show toast</DitherButton>\n</>`,
+    view: `<DitherToaster />\n<DitherButton onclick={() => toast(${js(message)}, ${objectLiteral({ color })})}>Show toast</DitherButton>`,
   })
 }
 
@@ -85,8 +88,8 @@ function componentCode(w: Extract<WidgetModel, { kind: "component" }>): string {
   const label = fieldLabel(w.is, w.props)
   return componentFile({
     kit: label ? ["DitherField", w.is].sort() : [w.is],
-    signals: !!model,
-    setup: model ? [model.signal] : [],
+    svelte: model ? ["ComponentProps"] : [],
+    script: model ? [model.signal] : [],
     view: inField(label, tagOf(w.is, [...(model?.attrs ?? []), ...propAttrs(w.is, w.props)], w.slotText), ""),
   })
 }
@@ -127,8 +130,8 @@ function screenCode(w: Extract<WidgetModel, { kind: "screen" }>): string {
     .join("\n")
   return componentFile({
     kit: [...imports].sort(),
-    signals: signals.length > 0,
-    setup: signals,
+    svelte: signals.length ? ["ComponentProps"] : [],
+    script: signals.length ? [signals.join("\n")] : [],
     view: `<div class="flex flex-col" style="gap: ${px(w.gap)}; padding: ${px(w.padding)}">\n${rows}\n</div>`,
   })
 }
@@ -152,12 +155,12 @@ export function widgetCode(w: WidgetModel, frame: { w: number; h: number }): str
         .map((part) => `; ${part}`)
         .join("")
     // A film's words may hold what would close the comment.
-    return `/*
+    return `<!--
   A reel plays other frames in order with ordered-dither transitions. It has no
   component of its own: export it as a video (the Studio's "video" action or
   the video.export command) for one MP4 of the whole sequence.
 ${comment(`${w.clips.map((c, i) => `  ${i + 1}. ${c.id} — ${c.seconds}s, in by ${c.transition.kind}${c.transition.kind === "cut" ? "" : ` over ${c.transition.seconds}s`}${film(c)}`).join("\n")}${w.score ? `\n  Score: synthesized from the cut, seed ${w.score.seed}.` : ""}`)}
-*/`
+-->`
   }
   if (w.kind === "avatar") {
     const attrs: string[] = [prop("name", w.name), prop("size", Math.round(Math.min(frame.w, frame.h)))]
@@ -208,6 +211,6 @@ ${comment(`${w.clips.map((c, i) => `  ${i + 1}. ${c.id} — ${c.seconds}s, in by
   return componentFile({
     kit: ["DitherGradient"],
     // Fills its nearest positioned ancestor.
-    view: `<div class="relative h-64">\n  {/* Fills its nearest positioned ancestor. */}\n  <DitherGradient ${attrs.join(" ")} />\n</div>`,
+    view: `<div class="relative h-64">\n  <!-- Fills its nearest positioned ancestor. -->\n  <DitherGradient ${attrs.join(" ")} />\n</div>`,
   })
 }

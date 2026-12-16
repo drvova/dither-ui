@@ -1,1 +1,1 @@
-export { default as AgentPanel, type AgentPanelApi } from "./AgentPanel"
+export type { AgentPanelApi } from "./props"

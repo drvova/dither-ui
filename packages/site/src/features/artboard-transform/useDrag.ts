@@ -1,4 +1,4 @@
-import { editor } from "../../entities/editor"
+import { editor } from "@/entities/editor/model/store.svelte"
 import { followPointer } from "@/shared/lib/follow"
 
 /** Pointer drag that reports world-space deltas and always tears down cleanly

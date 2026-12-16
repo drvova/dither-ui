@@ -1,4 +1,4 @@
-// The workbench's measuring loop (`../bench.ts`): every frame it reads what
+// The workbench's measuring loop (`../bench.svelte.ts`): every frame it reads what
 // the tool in hand points at (the box and its CSS, the type, the
 // accessibility reading, a comment's aim, Alt's distances, the threads'
 // pins), every 300 ms X-ray and the audit, and writes a signal only when the
@@ -19,7 +19,7 @@ import {
   typeOf,
 } from "@/shared/lib/inspect/measure"
 import { distances, type Point } from "@/shared/lib/inspect/geometry"
-import { same, TARGET_TOOLS, type A11yReading, type State, type XrayBox } from "@/widgets/workbench/model/state"
+import { same, TARGET_TOOLS, type A11yReading, type State, type XrayBox } from "@/widgets/workbench/model/state.svelte"
 
 export function createMeasuring(s: State) {
   const {

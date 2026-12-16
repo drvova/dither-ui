@@ -1,7 +1,7 @@
 // Node-side only (the builds' configs, tests): the utility vocabulary
 // the code a caller rewrites can carry, compiled by Tailwind's own compiler
 // into the declarations each class stands for, so the rewriter (`index.ts`)
-// can write the same look in vanilla CSS, CSS Modules or StyleX. The theme
+// can write the same look in vanilla CSS or CSS Modules. The theme
 // is inlined (spacing, radii, breakpoints become values) while the kit's
 // tokens stay `var(--foreground)`-style references — the contract an app
 // themes through. An app never imports this module; it reads the result as

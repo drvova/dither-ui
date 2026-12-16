@@ -9,7 +9,7 @@ import { describe, expect, it } from "rstack/test"
 
 const root = new URL("../src/pages/landing/", import.meta.url).pathname
 const css = readFileSync(join(root, "Examples.css"), "utf8")
-const tsx = readFileSync(join(root, "Examples.tsx"), "utf8")
+const svelte = readFileSync(join(root, "Examples.svelte"), "utf8")
 
 /** A mono glyph's advance, in ems (the kit's mono and the display face's fallback). */
 const ADVANCE = 0.6
@@ -23,7 +23,7 @@ const rule = (selector: string) => {
 
 describe("the bento's decrypted text", () => {
   const lines = [
-    ...tsx.slice(tsx.indexOf('case "decrypted-text"')).matchAll(/<DitherDecryptedText text="([^"]+)"/g),
+    ...svelte.slice(svelte.indexOf('id === "decrypted-text"')).matchAll(/<DitherDecryptedText text="([^"]+)"/g),
   ].map((m) => m[1])
   const longest = Math.max(...lines.map((l) => l.length))
   const size = /font-size:\s*clamp\(([\d.]+)rem,\s*([\d.]+)cqi,\s*([\d.]+)rem\)/.exec(rule(".examples-scope .cipher"))

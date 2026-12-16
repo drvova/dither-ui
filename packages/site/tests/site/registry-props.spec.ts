@@ -1,13 +1,15 @@
-// The Studio's component registry, held to the Solid kit: every prop a row
+// The Studio's component registry, held to the Svelte kit: every prop a row
 // binds (its `PropSpec` keys, after its `mapProps`, a field's label left to
 // its DitherField) is a prop its component really takes, by the type
 // checker (`docs-api.ts`); every value a setting hands its prop as it
 // stands (its default, an edit, each option of a select) is one the prop's
 // type takes, so a kind or an option the kit's type has left fails here;
-// and the code the Studio exports for a frame of each row type-checks
-// against the kit as a reader's project would.
+// and the component the Studio exports for a frame of each row passes
+// `svelte-check` against the kit as a reader's project would.
+import { execFileSync } from "node:child_process"
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
-import ts from "typescript"
 import { describe, expect, it } from "vitest"
 import { FACTS } from "#dither-facts"
 import { createArtboard } from "@/entities/artboard"
@@ -18,10 +20,9 @@ import {
   type ComponentEntry,
   defaultComponentProps,
   demoToast,
-  type PropSpec,
 } from "@/entities/widget/model/registry"
-import { frameCode } from "../../src/entities/artboard/code"
-import { readKit, SITE, stated } from "./docs-api"
+import { frameCode } from "@/entities/artboard/code"
+import { readKit, secondValue, SITE } from "./docs-api"
 
 const { props: kit, accepts } = readKit()
 
@@ -44,7 +45,7 @@ describe("the component registry", () => {
     const wrong = COMPONENT_REGISTRY.flatMap((e) => {
       const def = defaultComponentProps(e)
       return e.props.flatMap((spec) => {
-        const values = spec.kind === "select" ? spec.options : [spec.def, edited(e, spec)]
+        const values = spec.kind === "select" ? spec.options : [spec.def, secondValue(e, spec)]
         return values
           .filter((v) => {
             // a value the mapping reshapes is the mapping's to fit, held by the export's type check below
@@ -66,7 +67,7 @@ describe("the component registry", () => {
       return e.props
         .filter((spec) => !(spec.key in bound) && !(e.field && spec.key === "label"))
         .filter((spec) => {
-          const changed = { ...def, [spec.key]: edited(e, spec) }
+          const changed = { ...def, [spec.key]: secondValue(e, spec) }
           const reads = (f: (p: Record<string, unknown>) => unknown) =>
             JSON.stringify(f(changed)) !== JSON.stringify(f(def))
           return !reads((p) => boundProps(e.is, p)) && !(e.demo === "toaster" && reads(demoToast))
@@ -83,86 +84,59 @@ describe("the component registry", () => {
   })
 })
 
-/** A value each kind of setting may take that is not its default: the one
- * its docs example states, else one made from its kind. */
-function edited(entry: ComponentEntry, spec: PropSpec): string | number | boolean | string[] {
-  const value = stated(entry.is, spec.key)
-  if (value !== undefined) return value as string | number | boolean | string[]
-  switch (spec.kind) {
-    case "text":
-      return spec.key === "label" ? "Edited label" : `${spec.def} edited`
-    case "url":
-      return "https://example.com/edited"
-    case "boolean":
-      return !spec.def
-    case "number": {
-      const step = spec.step ?? 1
-      const up = spec.def + step
-      return spec.max != null && up > spec.max ? spec.def - step : up
-    }
-    case "select":
-      return spec.options.find((o) => o !== spec.def) ?? spec.def
-    case "color":
-      return spec.def === "green" ? "orange" : "green"
-    case "list":
-      return [...spec.def.slice(1), spec.def[0] ?? "Edited"]
-  }
-}
-
 /** The file the Studio exports for a frame of the row's component, with
  * every setting at its default or every one edited. */
 function exported(entry: ComponentEntry, edit: boolean): string {
   const a = createArtboard("button")
   a.name = entry.label
   const widget = createComponent(entry)
-  if (edit) for (const spec of entry.props) widget.props[spec.key] = edited(entry, spec)
+  if (edit) for (const spec of entry.props) widget.props[spec.key] = secondValue(entry, spec)
   a.widget = widget
   return frameCode(a, "tailwind").code
 }
 
-/** Every file's errors under the repository's own compiler options, with
- * `@dither-kit` the kit's Solid layer, as a reader aliases it. */
-function typeErrors(files: Map<string, string>): Map<string, string[]> {
-  const config = ts.getParsedCommandLineOfConfigFile(
-    join(SITE, "../../tsconfig.json"),
-    {},
-    {
-      ...ts.sys,
-      onUnRecoverableConfigFileDiagnostic: (d) => {
-        throw new Error(ts.flattenDiagnosticMessageText(d.messageText, "\n"))
-      },
-    },
-  )!
-  const options: ts.CompilerOptions = {
-    ...config.options,
-    noEmit: true,
-    paths: { ...config.options.paths, "@dither-kit": [join(SITE, "../dither-kit/src/solid/index.ts")] },
-  }
-  const host = ts.createCompilerHost(options)
-  const getSourceFile = host.getSourceFile
-  host.getSourceFile = (name, lang, ...rest) =>
-    files.has(name) ? ts.createSourceFile(name, files.get(name)!, lang, true) : getSourceFile(name, lang, ...rest)
-  const fileExists = host.fileExists
-  host.fileExists = (name) => files.has(name) || fileExists(name)
-  const program = ts.createProgram([...files.keys()], options, host)
-  const out = new Map<string, string[]>()
-  for (const name of files.keys()) {
-    const found = ts
-      .getPreEmitDiagnostics(program, program.getSourceFile(name))
-      .map((d) => ts.flattenDiagnosticMessageText(d.messageText, " "))
-    if (found.length) out.set(name, found)
+/** Each file's errors by `svelte-check`, under the repository's own
+ * compiler options, with `@dither-kit` the kit's Svelte layer, as a reader
+ * aliases it: in a folder of their own (`svelte-check` passes over one
+ * under `node_modules`), the workspace's packages beside them. */
+function typeErrors(files: Map<string, string>): string[] {
+  const dir = mkdtempSync(join(tmpdir(), "registry-frames-"))
+  symlinkSync(join(SITE, "../../node_modules"), join(dir, "node_modules"))
+  for (const [name, code] of files) writeFileSync(join(dir, name), code)
+  const kit = join(SITE, "../dither-kit/src/svelte/index.ts")
+  writeFileSync(
+    join(dir, "tsconfig.json"),
+    JSON.stringify({
+      extends: join(SITE, "../../tsconfig.json"),
+      compilerOptions: { paths: { "@dither-kit": [kit] }, noEmit: true },
+      include: ["*.svelte"],
+      files: [],
+    }),
+  )
+  let out = ""
+  try {
+    out = execFileSync(
+      join(SITE, "../../node_modules/.bin/svelte-check"),
+      ["--workspace", dir, "--tsconfig", join(dir, "tsconfig.json"), "--output", "machine", "--threshold", "error"],
+      { encoding: "utf8", cwd: dir },
+    )
+  } catch (e) {
+    out = (e as { stdout: string }).stdout
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
   }
   return out
+    .split("\n")
+    .map((l) => /^\d+ ERROR "([^"]+)" (.*)$/.exec(l))
+    .filter((m) => m !== null && files.has(m[1]))
+    .map((m) => `${m![1]} ${m![2]}`)
 }
 
 describe("the code a frame of each row exports", () => {
   it("type-checks against the kit, as it comes and edited", () => {
-    const dir = join(SITE, "tests/site/frames/")
     const files = new Map<string, string>()
     for (const entry of COMPONENT_REGISTRY)
-      for (const edit of [false, true])
-        files.set(`${dir}${entry.is}${edit ? ".edited" : ""}.tsx`, exported(entry, edit))
-    const errors = [...typeErrors(files)].map(([name, found]) => `${name.slice(dir.length)}: ${found.join(" | ")}`)
-    expect(errors).toEqual([])
-  }, 120_000)
+      for (const edit of [false, true]) files.set(`${entry.is}${edit ? "Edited" : ""}.svelte`, exported(entry, edit))
+    expect(typeErrors(files)).toEqual([])
+  }, 300_000)
 })

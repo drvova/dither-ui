@@ -1,4 +1,5 @@
-import { editor, zoomTo } from "../../entities/editor"
+import { editor } from "@/entities/editor/model/store.svelte"
+import { zoomTo } from "@/entities/editor/model/view"
 import { followPointer } from "@/shared/lib/follow"
 
 /** The canvas's gestures over `editor.viewport` (the keys and the bar zoom

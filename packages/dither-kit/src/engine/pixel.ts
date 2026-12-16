@@ -190,6 +190,22 @@ export function pixelBloomStyle(bloom: PixelBloomInput): PixelBloomStyle | null 
   }
 }
 
+/** A bloom layer's inline style (the glow canvas or image over a print),
+ * by CSS property name. */
+export const bloomLayerStyle = (style: PixelBloomStyle) => ({
+  filter: style.filter,
+  opacity: style.opacity,
+  "mix-blend-mode": style.mixBlendMode,
+  "image-rendering": style.imageRendering,
+})
+
+/** An inline style by CSS property name as one declaration list, for a
+ * layer that writes `style` as text. */
+export const styleText = (style: Record<string, string | number>): string =>
+  Object.entries(style)
+    .map(([name, value]) => `${name}: ${value}`)
+    .join("; ")
+
 /** Whether the OS asks for reduced motion (skip entrances). */
 export function pixelPrefersReducedMotion(): boolean {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false

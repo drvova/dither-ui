@@ -76,15 +76,14 @@ Default section order:
 
 ## Project Facts
 
-- dither-ui: a dithered UI toolkit for SolidJS (dither-ui.com). One npm
+- dither-ui: a dithered UI toolkit for Svelte (dither-ui.com). One npm
   workspace (the root `package.json`, `workspaces: packages/*`, one
   install, one lockfile) of packages, each with its own manifest, `src/`,
   `tests/` where it has specs, an `AGENTS.md` that owns it and one public
   entry: `packages/dither-kit/` (the kit a reader copies: `src/engine/`,
-  `src/solid/`, `src/tailwind/`), `packages/dither-kit-stylex/` (the same
-  components in StyleX, generated), `packages/restyle/` (what writes code
-  for a reader in their styling system: the rewriter, the utility map, the
-  StyleX generator), `packages/site/` (the SolidStart app: landing, docs,
+  `src/svelte/` (the components in Svelte 5), `src/tailwind/`),
+  `packages/restyle/` (what writes code for a reader in their styling
+  system: the rewriter and the utility map), `packages/site/` (the SvelteKit app: landing, docs,
   Studio, player; its Vite plugins and post-build in `build/`, its static
   files in `public/`), `packages/tasks/` (the repository's tasks: the kit
   stylesheet, the share cards, the pages' baked frames, the frame
@@ -92,16 +91,14 @@ Default section order:
   reader runs), `packages/bridge/` and `packages/discord/`.
 - Dependencies point one way: `@dither-ui/kit` depends on no package here;
   `@dither-ui/restyle` and `@dither-ui/tasks` on `@dither-ui/kit`;
-  `@dither-ui/kit-stylex` on `@dither-ui/kit` (and on `@dither-ui/restyle`
-  for the spec that generates it, never in its source); `@dither-ui/site`
-  on those four and on `@dither-ui/bridge` and `@dither-ui/add`;
+  `@dither-ui/site` on those three and on `@dither-ui/bridge` and `@dither-ui/add`;
   `@dither-ui/bridge`, `@dither-ui/add` and `@dither-ui/discord` on
   nothing here. A package imports another by its
   name, only what that package's `exports` declare, and only when its own
   manifest declares the dependency; no relative path leaves a package.
 - Every package is named under the `@dither-ui/` scope, whatever its
-  folder (`packages/dither-kit` is `@dither-ui/kit`, `dither-kit-stylex`
-  `@dither-ui/kit-stylex`, the rest their folder's name): the bare names
+  folder (`packages/dither-kit` is `@dither-ui/kit`, the rest their
+  folder's name): the bare names
   (`dither-kit`, `tasks`, `restyle`, `site`, `bridge`, `add`, `discord`) are
   other people's packages on the npm registry, so none is ever written as
   a dependency or an import. A manifest takes a package of the workspace
@@ -111,33 +108,37 @@ Default section order:
   on one that breaks this: a module that needs something above it is in
   the wrong package.
 - A kit file is named as the kit exports it: `@dither-ui/kit/engine/<file>`,
-  `@dither-ui/kit/solid/<file>` and `@dither-ui/kit/tailwind/<file>` are the files
+  `@dither-ui/kit/svelte/<path>` and `@dither-ui/kit/tailwind/<file>` are the files
   of `packages/dither-kit/src/`, extension included; `@dither-ui/kit` alone is
-  the Solid layer's index and `@dither-ui/kit/engine` the engine's public API
+  the Svelte layer's index and `@dither-ui/kit/engine` the engine's public API
   (`engine/api.ts`), which is what a framework-free module imports values
   from.
-- Stack: SolidJS and SolidStart 2 (on Vite, Nitro's `static` preset, every
-  page prerendered), TypeScript strict, Tailwind v4, d3-scale/d3-shape. No
-  emojis in code.
-- Toolchain: one Node (24, which SolidStart needs), two CLIs, the root's
+- Stack: Svelte 5 and SvelteKit 3 (on Vite, adapter-static, every page
+  prerendered), Threlte and three.js for the world's GPU engine, Odin
+  compiled to WebAssembly for the dither routines, TypeScript 6 strict,
+  Tailwind v4, d3-scale/d3-shape. No emojis in code.
+- Toolchain: one Node (24), two CLIs, the root's
   scripts the one place to run them. The Rstack CLI (`rs`, the `rstack`
   package, one config `rstack.config.ts`) runs what is not the site's
   build: `define.test` is Rstest (`rs test`: every package's
   framework-free specs, `packages/*/tests/*.spec.ts`, and the workspace's
   own in `tests/`), `define.lint` is Rslint (`rs lint`, the whole
-  repository's TS/JS, the site's and the kit's `.tsx` included),
+  repository's TS/JS),
   `define.fmt` the formatter (`rs fmt`). Vitest runs the specs that render
-  a component, in their package (`packages/dither-kit/tests/solid/`,
+  a component, in their package (`packages/dither-kit/tests/svelte/`,
   `packages/site/tests/site/`), and Vite builds the site (`dev`, `build`,
   `preview` in `packages/site/`). Root scripts: `npm run dev`, `build`,
-  `preview` (the site's), `typecheck` (`tsc`), `test` (`rs test`, then
+  `preview` (the site's), `typecheck` (`tsc`, then `svelte-check` over the `.svelte` files), `test` (`rs test`, then
   every package's own `npm test`), `lint`, `format`, `check`. One type
   program: the root `tsconfig.json` includes every package's source,
   specs, build files and benches, the root's config and specs included.
   Config files load under Node's own TypeScript, so a module one imports
   at run time (`@dither-ui/restyle/utility-map`, `crawler-files.ts` and its graph:
   `groups.ts`, `seo.ts`, the `*-nav.ts` packs) writes relative imports
-  WITH `.ts`. `packages/dither-kit/benches/` holds the kit's
+  WITH `.ts`. Odin builds the kit's WebAssembly, only when
+  `packages/dither-kit/odin/dither.odin` changes (`npm run build:wasm -w
+  @dither-ui/kit`; the built module is committed, so no other step needs
+  Odin). `packages/dither-kit/benches/` holds the kit's
   benchmarks, run by hand, never part of a build
   (`packages/dither-kit/AGENTS.md`).
 - The site's build (`npm run build`): `vite build` prerenders every page
@@ -147,13 +148,12 @@ Default section order:
   the plugins in `packages/site/build/` emit beside them: `site-files.ts`
   (the crawler files, the cards' manifest and embeds, the install surface,
   the mascot's capture, the bridge), `kit-sources.ts` (the kit's own
-  source at `kit/src/solid/` with a `files.json` listing: what the docs'
+  source at `kit/src/svelte/` with a `files.json` listing: what the docs'
   source panel shows, runs and zips), `kit-add.ts` (the add command, its
   manifest and the files only it reads, and the kit stylesheet
   `kit/dither-kit.css`), `standalone.ts` (`sw.js` and the
-  single-file player `play/player.js` + `player.css`), `utilities.ts` (the
-  styling rewriter's utility map) and `run-compiler.ts` (what the docs'
-  Run needs to load Solid's compiler in a browser). Then
+  single-file player `play/player.js` + `player.css`) and `utilities.ts`
+  (the styling rewriter's utility map). Then
   `build/postbuild.mjs`, which needs a Chromium (`CHROME_PATH` or a
   standard install) and fails loudly without one: the
   share card renderer and every card (each kept in
@@ -170,7 +170,7 @@ Default section order:
   between packages is a package name. `@dither-kit` is what a reader
   aliases to their copy of the kit and what every snippet the site writes
   for a reader imports from; the one place code here imports it is the
-  docs' examples (`packages/site/src/pages/docs/<pack>/examples/*.tsx`,
+  docs' examples (`packages/site/src/pages/docs/<pack>/examples/*.svelte`,
   the files a reader copies), where the site's alias table and the
   `tsconfig.json` `paths` make it `@dither-ui/kit`
   (`tests/workspace.spec.ts` allows it there and nowhere else).
@@ -179,7 +179,7 @@ Default section order:
   missing page (noindex, the landing's print). GitHub Pages deploys through
   `.github/workflows/pages.yml`: the type check, then the site's build,
   and `packages/site/.output/public` uploaded as it is (with a `.nojekyll`,
-  or Pages drops the build's `_build/` folder), so the live site paints
+  or Pages drops the build's `_app/` and `_build/` folders), so the live site paints
   from bytes and every sitemap URL is a real page. Default deploy base is
   `/` because `packages/site/public/CNAME` sets `dither-ui.com`. Set repo
   variable
@@ -276,7 +276,7 @@ Default section order:
   `packages/site/src/shared/lib/gif.ts`). Each docs section is a prerendered
   page of its
   own, `docs/<id>/index.html` (the route
-  `packages/site/src/routes/docs/[section].tsx`;
+  `packages/site/src/routes/docs/[section]/+page.svelte`;
   its head from the one head table, `packages/site/src/pages/docs/heads.ts`:
   title/description/canonical/og/twitter, the card's tags, BreadcrumbList,
   the meta derived ONLY from `seo.ts`'s `docsMeta`/`docsBreadcrumb`; body:
@@ -348,36 +348,28 @@ Default section order:
   export dialog's SVG keys, the `svg.export` command / `export_svg` tool.
   Details in `packages/site/src/AGENTS.md` (SVG).
 - Styling systems: the kit is one kit in layers: `@dither-ui/kit/engine/`
-  (framework-free, styling-free logic), `@dither-ui/kit/solid/` (the components,
-  authored in SolidJS with Tailwind), `@dither-ui/kit/tailwind/` (the Tailwind
+  (framework-free, styling-free logic), `@dither-ui/kit/svelte/` (the components,
+  authored in Svelte 5 with Tailwind) and `@dither-ui/kit/tailwind/` (the Tailwind
   layer's framework-free modules, `lib.ts` and `control.ts`, and the
-  standalone stylesheet's entry `kit.css`), and beside it the
-  `@dither-ui/kit-stylex` package (`packages/dither-kit-stylex/src/`: the same
-  components in StyleX, GENERATED from the Solid layer by
-  `@dither-ui/restyle/stylex-layer`, `packages/restyle/src/stylex-layer-solid.ts`;
-  after editing a Solid kit file, `npx rs test -u
-  packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts` rewrites its
-  StyleX twin, and the spec fails on any drift). The tokens live in
+  standalone stylesheet's entry `kit.css`). The tokens live in
   `@dither-ui/kit/engine/theme.css` (plain custom properties the site's
-  `packages/site/src/app/styles.css` imports under Tailwind); the site's
+  stylesheet imports under Tailwind); the site's
   build (`kitAdd`; `npm run build:css`, `packages/tasks/src/kit-css.mjs`, alone)
   compiles `@dither-ui/kit/tailwind/kit.css` (tokens, the `.dither-kit`-scoped
   base, every utility the kit uses) into `kit/dither-kit.css` in the build,
-  so apps on UnoCSS, vanilla CSS or CSS-in-JS run the Solid layer without
-  Tailwind; StyleX apps take the StyleX twin beside the kit and alias
-  `@dither-kit` to it (the add command writes it so, below); `@dither-ui/kit/engine/theme.ts` themes from JS. Details
-  in `packages/dither-kit/AGENTS.md` and
-  `packages/dither-kit-stylex/AGENTS.md`. What the site writes for a reader
-  is Solid (the docs' tables, prose and snippets, the Studio's code export
-  and `code.get`) and comes in their styling system too: the `@dither-ui/restyle`
+  so apps on UnoCSS, vanilla CSS or CSS-in-JS run the Svelte layer without
+  Tailwind; `@dither-ui/kit/engine/theme.ts` themes from JS. Details
+  in `packages/dither-kit/AGENTS.md`. What the site writes for a reader
+  (the docs' tables, prose and snippets, the Studio's code export
+  and `code.get`) comes in their styling system too: the `@dither-ui/restyle`
   package (`packages/restyle/src/index.ts`) rewrites a Tailwind-classed
-  snippet into a stylesheet the file imports, CSS Modules or StyleX from the
+  snippet into a stylesheet the file imports or CSS Modules from the
   declarations Tailwind's compiler gives each class
   (`virtual-dither-utilities`, compiled at build by `@dither-ui/restyle/utility-map`
   from the vocabulary the site names in
   `packages/site/build/utility-sources.ts`: the docs and the entities); the
   docs' styling switch, the Studio's export dialog and `code.get { styling
-  }` all go through it, and the docs' Run plays a Solid example in the page
+  }` all go through it, and the docs' Run plays an example in the page
   (see `packages/site/src/widgets/source/AGENTS.md`).
 - Add command: a reader adds kit components to their project with one
   line, `curl -fsSL https://dither-ui.com/add/dither-add.mjs | node
@@ -385,13 +377,11 @@ Default section order:
   package's one zero-dependency script, served as written at
   `add/dither-add.mjs` the way the bridge is; nothing on npm). It reads
   `add/manifest.json`, which the site's build derives
-  (`packages/site/build/kit-add.ts`) from the kit's sources, its StyleX
-  twin (its imports of the kit made relative, so a copy holds both) and
-  the import graph read off every file: each component the kit's index
-  exports with its whole file set per layer, every file's hash, each
-  styling system's own files (`tailwind`: the Tailwind layer's
-  `tailwind/kit.css`; `css` and `modules`: the standalone stylesheet;
-  `stylex`: the twin and the tokens). It writes the set into one folder
+  (`packages/site/build/kit-add.ts`) from the kit's sources and the
+  import graph read off every file: each component the kit's index
+  exports with its whole file set in the Svelte layer, every file's hash,
+  each styling system's own files (`tailwind`: the Tailwind layer's
+  `tailwind/kit.css`; `css` and `modules`: the standalone stylesheet). It writes the set into one folder
   (`src/dither-kit` by default) with an index of just what was added,
   never replaces a file the reader changed without `--force` (it shows
   the diff and writes nothing), and says the one alias to set,
@@ -443,6 +433,16 @@ Default section order:
   or a blend paints black; a keyboard and screen-reader pass over every
   page and its dialogs; every page again at an iPhone's size), by hand or
   in its own workflow, outside the gate (`packages/tasks/AGENTS.md`).
+- Svelte, Threlte and Odin (the user's call): the UI is Svelte 5, the 3D
+  rendering Threlte, the dithering and image-processing routines Odin
+  compiled to WebAssembly. Output is held on the same inputs: each Odin
+  routine (the image dither, the shader readback dither) to the
+  TypeScript it mirrors (`packages/dither-kit/tests/wasm.spec.ts`), each
+  component to its recorded reference output
+  (`packages/dither-kit/tests/svelte/reference/`, read by its spec in
+  `packages/dither-kit/tests/svelte/`), and a rule a component follows
+  is kept in the engine, one copy
+  (`packages/dither-kit/tests/shared-rules.spec.ts`).
 - Motion in container units: `@dither-ui/kit/engine/keyframes.ts` (lengths as unit
   terms, interpolated with their units kept, resolved to px against a box)
   drives `DitherStage` (a size query container with one kit-clock) and
@@ -506,7 +506,7 @@ Default section order:
   hashed assets from the cache, and leaves the film, the cards and the
   player to the network. Details in `packages/site/src/AGENTS.md`; guarded by
   `packages/site/tests/install.spec.ts` and
-  `packages/site/tests/site/worker-player.spec.tsx`.
+  `packages/site/tests/site/worker-player.spec.ts`.
 - Discord integration: `packages/discord/src/service.mjs` (Components V2) — the
   `/interactions` webhook (Ed25519; the dashboard key is a RAW 32-byte
   point — wrap it in the SPKI prefix; verify with `verify(null, …)`, node
@@ -635,7 +635,7 @@ Default section order:
   (ours: the ember), the rest neutrals; motion like a mechanism (decisive
   travel, soft settle, no perpetual loops or scanning lines: the
   landing's art moves on cue, as it comes into view, then under the
-  reader's hand, `packages/site/src/pages/landing/drive.ts`); never cyberpunk
+  reader's hand, `packages/site/src/pages/landing/drive.svelte.ts`); never cyberpunk
   neon, a
   HUD dashboard or a retro filter. Where it differed from earlier calls,
   the user chose the brief, carefully: chrome only on the hero statement
@@ -684,7 +684,7 @@ Default section order:
   No space on a page is left empty. Icons do the
   work of labels where they can, with attention to detail: kit glyphs
   (`DitherIcon`) for ideas, and the REAL marks of the tools themselves
-  (npm, pnpm, Bun, Node, Solid, Tailwind, StyleX, CSS Modules, CSS,
+  (npm, pnpm, Bun, Node, Svelte, Tailwind, CSS Modules, CSS,
   GitHub, each coding agent) from
   `packages/site/src/shared/ui/marks.ts`, one-colour beside their names, never
   restyled. Under its own hero the landing keeps the page layout the
@@ -744,22 +744,20 @@ Default section order:
   what a reader cannot see, never stays held, and every stop shows its
   focus; a dialog takes focus in, a modal keeps it, Escape closes it and
   focus returns to its key. The walk's `--a11y` pass holds it on every
-  page, `packages/site/tests/site/page-reading.spec.tsx` on the built
+  page, `packages/site/tests/site/page-reading.spec.ts` on the built
   pages in the gate.
-- Studio serves Solid developers and visual designers equally. Use the durable
+- Studio serves Svelte developers and visual designers equally. Use the durable
   audience, interaction, and aesthetic contract in `.impeccable.md` for UI work.
 
 ## Child DOX Index
 
 - `packages/dither-kit/AGENTS.md` — the toolkit: dither engine, palette,
-  component contracts, portability rules, the Solid layer, the Tailwind
-  layer
-- `packages/dither-kit-stylex/AGENTS.md` — the kit's StyleX twin: generated
-  source, the spec that writes it, what is written by hand
-- `packages/restyle/AGENTS.md` — the styling rewriter, the utility map it
-  reads and the StyleX generator
-- `packages/site/AGENTS.md` — the site's SolidStart package: routes, the
-  shell, the alias, the build's plugins and post-build, Solid conventions,
+  component contracts, portability rules, the Svelte layer and its
+  recorded parity, the Tailwind layer
+- `packages/restyle/AGENTS.md` — the styling rewriter and the utility map
+  it reads
+- `packages/site/AGENTS.md` — the site's SvelteKit package: routes, the
+  shell, the alias, the build's plugins and post-build, Svelte conventions,
   the component and framework-free specs
   - `packages/site/src/AGENTS.md` — the app's contracts for its source
     (framework-free modules and components at the same FSD paths): FSD

@@ -20,7 +20,7 @@
   <img src="packages/site/public/emotes/face-excited.webp" alt="Excited dither face" width="94" height="126">
 </p>
 
-A dithered UI toolkit for Solid. 270 components draw themselves pixel by pixel
+A dithered UI toolkit for Svelte. 270 components draw themselves pixel by pixel
 from one seeded palette: charts, controls, forms, overlays, backgrounds, text
 effects, 3D models and GLSL shaders, all through the same ordered-dither
 (Bayer) engine. It has a live docs section for every component, and a Studio
@@ -33,15 +33,14 @@ Live at **[dither-ui.com](https://dither-ui.com)**, with the [docs](https://dith
 The kit is copy-in, shadcn-style: it lives in `packages/dither-kit/src/` with
 no imports from the app, so you copy the folder into your project and own every
 line. It is one kit in layers: `engine/` holds the styling-free logic (rasters,
-painters, contexts, the clock, the tokens), `solid/` the SolidJS components
+painters, contexts, the clock, the tokens), `svelte/` the Svelte 5 components
 styled with Tailwind classes and `tailwind/` what that layer shares (the class
-helpers and the kit's stylesheet entry). The same components in StyleX are a
-folder beside it, `packages/dither-kit-stylex/src/`, generated from the
-Tailwind ones so the two never drift. `@dither-kit` points at the layer your
-app styles with. Beside Solid it needs four packages: `d3-scale`, `d3-shape`,
-`clsx` and `tailwind-merge`. Tailwind is optional. `npm run build:css` compiles
+helpers and the kit's stylesheet entry). `@dither-kit` points at `svelte/`.
+Beside Svelte it needs four packages: `d3-scale`, `d3-shape`, `clsx` and
+`tailwind-merge` (and `three` with `@threlte/core` for `DitherWorld`'s GPU
+engine). Tailwind is optional. `npm run build:css` compiles
 the kit's own stylesheet (`packages/site/.output/public/kit/dither-kit.css`:
-tokens, a scoped base and every class the components use) for apps on StyleX,
+tokens, a scoped base and every class the components use) for apps on
 UnoCSS, plain CSS or CSS-in-JS.
 
 ## Quick start
@@ -57,7 +56,7 @@ npm run lint       # rs lint (Rslint)
 npm run format     # rs fmt
 ```
 
-Everything runs from the root, on Node 24 (SolidStart needs it). `npm run build`
+Everything runs from the root, on Node 24. `npm run build`
 prerenders every page, then draws the share cards and reads the agent registry
 in headless Chromium; point `CHROME_PATH` at a Chromium binary if it is not in
 a standard place. The GitHub Pages deploy runs on Node 24.
@@ -68,53 +67,41 @@ a standard place. The GitHub Pages deploy runs on Node 24.
 # 1. copy the kit folder straight from the repo
 npx degit drvova/dither-ui/packages/dither-kit/src src/dither-kit
 
-# 2. install the four packages it needs beside Solid
+# 2. install the four packages it needs beside Svelte
 npm i d3-scale d3-shape clsx tailwind-merge
 
 # 3. alias @dither-kit (bundler resolve.alias and tsconfig paths)
-#    "@dither-kit" -> "./src/dither-kit/solid"
+#    "@dither-kit" -> "./src/dither-kit/svelte"
 ```
-
-On StyleX, copy the StyleX folder beside the kit
-(`npx degit drvova/dither-ui/packages/dither-kit-stylex/src src/dither-kit-stylex`),
-alias `"@dither-kit"` to `./src/dither-kit-stylex` and `"@dither-ui/kit"` to
-`./src/dither-kit` (the StyleX files read the engine from the kit by its
-package name), install `@stylexjs/stylex` (with your bundler's StyleX plugin) in place
-of `clsx` and `tailwind-merge`, and load `engine/theme.css` and
-`engine/base.css`. Every
-component that takes `class` also takes `xstyle`: your StyleX styles, merged
-after its own.
 
 Charts use a children-as-config API: compose parts inside a root.
 
-```tsx
-import {
-  AreaChart, Area, Grid, XAxis, YAxis, Legend, Tooltip,
-  type ChartConfig,
-} from "@dither-kit"
+```svelte
+<script lang="ts">
+  import {
+    AreaChart, Area, Grid, XAxis, YAxis, Legend, Tooltip,
+    type ChartConfig,
+  } from "@dither-kit"
 
-const data = [
-  { month: "Jan", desktop: 186, mobile: 80 },
-  { month: "Feb", desktop: 305, mobile: 200 },
-]
-const config: ChartConfig = {
-  desktop: { label: "Desktop", color: "blue" },
-  mobile: { label: "Mobile", color: "purple" },
-}
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+  ]
+  const config: ChartConfig = {
+    desktop: { label: "Desktop", color: "blue" },
+    mobile: { label: "Mobile", color: "purple" },
+  }
+</script>
 
-export default function Traffic() {
-  return (
-    <AreaChart class="h-80" data={data} config={config} bloom="low">
-      <Grid />
-      <XAxis dataKey="month" />
-      <YAxis />
-      <Area dataKey="desktop" isClickable />
-      <Area dataKey="mobile" variant="hatched" isClickable />
-      <Legend isClickable />
-      <Tooltip labelKey="month" />
-    </AreaChart>
-  )
-}
+<AreaChart class="h-80" {data} {config} bloom="low">
+  <Grid />
+  <XAxis dataKey="month" />
+  <YAxis />
+  <Area dataKey="desktop" isClickable />
+  <Area dataKey="mobile" variant="hatched" isClickable />
+  <Legend isClickable />
+  <Tooltip labelKey="month" />
+</AreaChart>
 ```
 
 Give every root a height: the canvas measures its box. Theme the kit by
@@ -136,7 +123,7 @@ tags or borders:
 - a bento of twelve live components, each leading into its docs section (a
   rail you swipe on a tablet or a phone): a 3D model you re-roll and recolour,
   a rating, a stat card, print screens, an area chart you reseed, the button's
-  fills and hues, a GLSL shader, a ferrofluid, one snippet written as StyleX,
+  fills and hues, a GLSL shader, a ferrofluid, one snippet written as
   CSS Modules, CSS or Tailwind beside the card it renders, a slide action,
   silk and decrypted text;
 - one agent session, played as you scroll: the ask, what the agent does said
@@ -154,8 +141,8 @@ tags or borders:
 ### Docs
 
 Every component has a section at `/docs/<id>`: a live preview, its props table,
-pickers for its variants and the code. The code is Solid, written
-with Tailwind classes, plain CSS, CSS Modules or StyleX. Every preview is also a
+pickers for its variants and the code. The code is Svelte, written
+with Tailwind classes, plain CSS or CSS Modules. Every preview is also a
 working tool.
 
 ![The workbench over a docs preview: rulers, a pinned element's box model and the tool tray](.github/readme/workbench.webp)
@@ -189,7 +176,7 @@ A canvas-first editor for every component in the kit:
 - **Evolve:** seeded variations of whatever you have selected.
 - **Reels:** a sequence of frames with ordered-dither transitions between them.
 - **Export:**
-  - code as a Solid component, in your styling system;
+  - code as a Svelte component, in your styling system;
   - PNG;
   - MP4, through a HyperFrames composition that renders the same video every time.
 - **Projects:** autosave, `.json` files, undo and redo.
@@ -252,8 +239,8 @@ plot canvas, so axes, legends, tooltips, and interactions can remain composed
 around it. The asset must match the chart's plot dimensions and should be
 invalidated when data, colors, dimensions, or dither props change:
 
-```tsx
-<AreaChart data={data} config={config} precompiled={{ src: chartPngUrl }} animate={false}>
+```svelte
+<AreaChart {data} {config} precompiled={{ src: chartPngUrl }} animate={false}>
   <Grid /><XAxis dataKey="month" /><YAxis />
   <Area dataKey="desktop" />
 </AreaChart>
@@ -268,7 +255,7 @@ and auto-uses lower backing-resolution caps (`320×200` vs `960×600`) since the
 visual difference at low opacity is imperceptible. Override per-instance with
 `maxCols`/`maxRows` props:
 
-```tsx
+```svelte
 <DitherGradient from="blue" opacity={0.14} renderMode="static" maxCols={480} maxRows={300} />
 ```
 
@@ -307,21 +294,21 @@ The kit applies several main-thread optimizations that benefit every consumer:
   prerendered page): no canvas, no frame loop, nothing to wake; the
   entrance, the hover and the sparkles are CSS.
 
-Kit-level benchmarks on the Solid components, in a real DOM
-(`npm run bench:browser -w @dither-ui/kit`, Solid's production build, 3 warmups +
-5 batches × 3 runs, the mean, as the median of five such passes). Measured
-2026-11-13 on a cloud container (4 cores of an Intel Xeon at 2.30 GHz, 16 GB),
-headless Chromium 141 rendering in software (SwiftShader, no GPU):
+Kit-level benchmarks on the Svelte components, in a real DOM
+(`npm run bench:browser -w @dither-ui/kit`, Svelte's production build, 3 warmups +
+5 batches × 3 runs, the mean). Measured
+2026-12-16 on a cloud container (4 cores of an Intel Xeon at 2.30 GHz, 16 GB),
+headless Chromium 158 rendering in software (SwiftShader, no GPU):
 
 | Operation | Compute | Full (RAF incl.) | Notes |
 | --- | ---: | ---: | --- |
-| DitherGradient live mount | 0.10 ms | 16.6 ms | 960×120, cell=3 |
-| DitherGradient static mount | 0.10 ms | 16.6 ms | 320×200 cap, cell=4, idle-deferred |
-| DitherGradient live re-render | 0.34 ms | 16.7 ms | direction up to down |
-| DitherSpinner live mount | 0.26 ms | 16.6 ms | 32px, RAF loop |
-| Raw raster gradient | 2.25 ms | 2.2 ms | 480×300, no framework |
+| DitherGradient live mount | 0.29 ms | 16.5 ms | 960×120, cell=3 |
+| DitherGradient static mount | 0.22 ms | 16.5 ms | 320×200 cap, cell=4, idle-deferred |
+| DitherGradient live re-render | 0.41 ms | 16.7 ms | direction up to down |
+| DitherSpinner live mount | 0.27 ms | 16.5 ms | 32px, RAF loop |
+| Raw raster gradient | 1.45 ms | 1.4 ms | 480×300, no framework |
 
-**Compute time** is mount to the next microtask (Solid's render and the
+**Compute time** is mount to the next microtask (Svelte's mount and the
 component's `onMount`: the kit's actual work). **Full time** adds the wait for
 a `requestAnimationFrame` frame (~16.67 ms at 60 fps) before the canvas has
 visible pixels. The button is not among them: its fill is tone classes, printed
@@ -431,14 +418,13 @@ Fill `variant`: `gradient`, `dotted`, `hatched`, `solid`. Palette colours:
 ```
 package.json            the workspace: one install, one lockfile, every script
 packages/
-  dither-kit/           the Solid kit (@dither-kit): copy-in, MIT, no imports from the app
+  dither-kit/           the Svelte kit (@dither-kit): copy-in, MIT, no imports from the app
     src/engine/         styling-free logic: rasters, painters, contexts, clock, tokens
-    src/solid/          the components, styled with Tailwind (what @dither-kit points at)
+    src/svelte/         the components, styled with Tailwind (what @dither-kit points at)
     src/tailwind/       the class helpers, the kit's stylesheet entry
     tests/  benches/    the engine's and the components' specs; hot paths timed in Node and Chromium
-  dither-kit-stylex/    the same components in StyleX, generated from the kit's solid/
-  restyle/              writes Tailwind-classed code in your styling system; the StyleX generator
-  site/                 the site on SolidStart
+  restyle/              writes Tailwind-classed code in your styling system
+  site/                 the site on SvelteKit
     src/                routes and the app, by slice: app, pages, widgets, features, entities, shared
     build/              the Vite plugins and the post-build
     public/             static files
@@ -457,7 +443,7 @@ goes the wrong way. Every package is named under the `@dither-ui/` scope (the
 kit is `@dither-ui/kit`) and taken from its folder (`file:../<folder>`), since
 the bare names (`dither-kit`, `tasks`, `site` and the rest) belong to other
 people's packages on the npm registry; none of these is published there. The site follows Feature-Sliced Design: imports only point
-down (app, pages, widgets, features, entities, shared). It is SolidStart on
+down (app, pages, widgets, features, entities, shared). It is SvelteKit on
 Vite, prerendered to static files (`vite`, `vitest`); the root runs the Rstack
 CLI (`rs`) with one config, `rstack.config.ts`: Rstest, Rslint and the
 formatter. Routes are `/`, `/docs/<section>` and `/studio`; old hash links
@@ -471,14 +457,18 @@ changing something.
 ## Port notes
 
 The charts began as a port of [Dither Kit](https://tripwire.sh/dither-kit),
-inspired by [Evil Charts](https://evilcharts.com), first to Vue and from
-there to Solid:
+inspired by [Evil Charts](https://evilcharts.com), first to Vue and from there to
+Svelte:
 
-- React context became a Solid context holding one controller with reactive getters.
-- `useMemo`/`useCallback` ceremony became `createMemo` and signals.
+- React context became a Svelte context holding one controller with reactive getters.
+- `useMemo`/`useCallback` ceremony became `$derived` and `$state` runes.
 - The framework-agnostic `requestAnimationFrame` canvas painters ported almost verbatim.
 - The tooltip's `motion` spring became a CSS glide.
 - The shadcn-style tokens (`--foreground`, `--card`, …) live in `dither-kit/engine/theme.css`.
+- The image dither and the shader readback dither run as Odin compiled to
+  WebAssembly (`dither-kit/odin/`), each held to the TypeScript it mirrors, and
+  `DitherWorld`'s GPU engine runs on Threlte. Every component is held to
+  recorded output on the same inputs.
 
 ## Creator
 
@@ -494,8 +484,8 @@ Dithering approach and the original **Dither Kit** charts by
 [tripwire.sh/dither-kit](https://www.tripwire.sh/dither-kit).
 
 The site names the tools it works with by their own marks: npm, pnpm, Bun,
-Node.js, Solid, Tailwind CSS, CSS Modules, CSS, GitHub, Qwen and OpenCode
+Node.js, Svelte, Tailwind CSS, CSS Modules, CSS, GitHub, Qwen and OpenCode
 from [Simple Icons](https://simpleicons.org) (CC0); Claude Code, Codex,
 Gemini CLI and Goose from [LobeHub icons](https://github.com/lobehub/lobe-icons)
-(MIT); oh-my-pi, Auggie and StyleX from their own sites. Each mark is its owner's trademark,
+(MIT); oh-my-pi and Auggie from their own sites. Each mark is its owner's trademark,
 shown only to name the tool, and none ships in `dither-kit/`.

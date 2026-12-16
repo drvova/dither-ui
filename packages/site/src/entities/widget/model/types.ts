@@ -1,4 +1,6 @@
-import type { AvatarMirror, ButtonVariant, GradientDirection, PixelBloomInput, PixelColor } from "@dither-ui/kit"
+import type { PixelBloomInput, PixelColor } from "@dither-ui/kit/engine"
+import type { AvatarMirror } from "@dither-ui/kit/engine/avatar.ts"
+import type { ButtonVariant, GradientDirection } from "@dither-ui/kit/engine/precompile.ts"
 
 export type { PixelBloomInput }
 

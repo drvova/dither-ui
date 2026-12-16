@@ -5,12 +5,12 @@ description: Compose dither-ui screens, components and charts as Studio document
 
 # dither-ui Studio
 
-dither-ui is a Solid toolkit rendered on one ordered-dither canvas engine: charts, 55+ components, generative backgrounds, text and motion
+dither-ui is a Svelte toolkit rendered on one ordered-dither canvas engine: charts, 55+ components, generative backgrounds, text and motion
 effects, all seed-deterministic. The **Studio** at https://dither-ui.com/studio is
 an infinite-canvas editor: every frame ("artboard") is a chart, a widget, one
 registry component, or a **screen** composed of rows of registry components.
-Studio exports every frame as a Solid component: a `.tsx` file on the kit's
-Solid layer (`@dither-kit`).
+Studio exports every frame as a Svelte component: a `.svelte` file on the kit's
+Svelte layer (`@dither-kit`).
 
 You build for the Studio by producing **documents**. A document is JSON. Studio
 validates everything it loads: unknown components are dropped, props are
@@ -165,7 +165,7 @@ Commands (`type` and fields):
 | `inspect` | `id?` — the frame as drawn: its controls in Tab order (role, name, states, box in the frame's px) and what the accessibility floor finds (missing names, fields named only by their placeholder, targets under 24px, text under AA contrast, images without alt, positive tabindex); check a screen with it before calling it done. A text field (`DitherInput`, `DitherTextarea`, `DitherSelect`, `DitherEmailInput`, `DitherPasswordInput`, `DitherSearchInput`, `DitherPhoneInput`, `DitherCurrencyInput`) takes a `label` prop: its visible label, tied to it (the field inside a `DitherField`), which is what fixes a placeholder-only name |
 | `image.export` | `id?`, `scale?` (1–4, default 2) — names the PNG's place, `image/<name>.png`; the `export_png` action writes it under your project through the bridge |
 | `svg.export` | `id?` or `ids?` (the selection by default): the frames as drawn, as a layered SVG for Figma, Illustrator, Sketch or Penpot, `{ ids, file, svg }`: one group a layer named after it (a chart's grid, axes, series and legend; a screen's rows and cells), text as `<text>` in the frame's faces, the dither as cells merged into runs, art with no vector form as a PNG `<image>` |
-| `code.get` | `id`, `styling?` — the frame as a Solid component, `{ file, code, sheet }`: a `.tsx` file on the kit's Solid layer; `tailwind` (default) keeps the utility classes, `css` (a stylesheet), `modules` (CSS Modules) or `stylex` write the same look in that system while the kit components keep their own styles; `sheet` is the stylesheet the file then imports, `{ file, text }` (null otherwise) |
+| `code.get` | `id`, `styling?` — the frame as a Svelte component, `{ file, code, sheet }`: a `.svelte` file on the kit's Svelte layer; `tailwind` (default) keeps the utility classes, `css` (a stylesheet) or `modules` (CSS Modules) write the same look in that system while the kit components keep their own styles; `sheet` is the stylesheet the file then imports, `{ file, text }` (null otherwise) |
 | `document.get` | — |
 | `document.set` | `document` (validated like a file import; undoable) |
 | `clock.seek` | `seconds?` — hold every animation on the canvas at that moment, so a screenshot is stable from any driver in any browser; without `seconds` time runs again (`clock.release` does the same) |
@@ -224,7 +224,7 @@ Commands (`type` and fields):
   (`Runtime.evaluate` on `window.ditherStudio.run(...)`), WebDriver, Playwright
   or a DOM event, in Chromium, WebKit and Firefox alike.
 - Finish with `code.get` when the user wants code, and quote the component (and its `sheet`, when there is one) — in
-  their styling system (`styling: "css" | "modules" | "stylex"`) when their
+  their styling system (`styling: "css" | "modules"`) when their
   project has one.
 
 ## 5. Render a frame to video (HyperFrames)
@@ -279,10 +279,10 @@ curl -fsSL https://dither-ui.com/add/dither-add.mjs | node --input-type=module -
 
 It copies each component with every kit file it imports (the engine's
 included) into `src/dither-kit` (`--dir <path>`), in the project's styling
-system (`--styling tailwind|css|modules|stylex`, the values `code.get`
+system (`--styling tailwind|css|modules`, the values `code.get`
 takes), with an index of just what was added, writes `dither-kit.json`
 with those choices for later runs, and prints the one alias to set:
-`@dither-kit` to the copy's `solid/` folder (`stylex/` for StyleX), in the
+`@dither-kit` to the copy's `svelte/` folder, in the
 bundler and the tsconfig. `list` names every component it can add, and
 `diff <component>` shows what differs between the copy and the site. It
 never replaces a file the user changed: the run stops, shows the

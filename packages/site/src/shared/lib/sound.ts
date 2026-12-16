@@ -3,8 +3,8 @@
 // on a tab or a tool, a copy, the theme, a panel folding. One AudioContext,
 // made by the first sound (always inside the gesture that asked for it);
 // `sounds` is the reader's switch (`setSounds` turns it), remembered across visits, and nothing
-// plays while it is off.
-import { createRoot, createSignal } from "solid-js"
+// plays while it is off. Framework free: what shows the switch follows it
+// through `watchSounds` (`sound-switch.ts`, its Svelte reading).
 import { storage } from "@/shared/lib/storage"
 import { STORAGE_KEYS } from "@/shared/config/storage"
 
@@ -92,8 +92,22 @@ export const CUES: Record<Cue, Voice[]> = {
   ],
 }
 
-const [on, setOn] = createRoot(() => createSignal(true))
+let on = true
 let restored = false
+/** Who hears the switch turn. */
+const watchers = new Set<() => void>()
+
+function setOn(next: boolean): void {
+  if (next === on) return
+  on = next
+  for (const heard of watchers) heard()
+}
+
+/** `heard` runs whenever the switch turns; the return stops it. */
+export function watchSounds(heard: () => void): () => void {
+  watchers.add(heard)
+  return () => void watchers.delete(heard)
+}
 
 /** Take the remembered switch from storage, once. A server render and the
  * first paint read it on; whatever shows the switch calls this as it
@@ -105,7 +119,7 @@ export function restoreSounds(): void {
 }
 
 /** The reader's switch for interface sounds (on unless they turned it off). */
-export const sounds = on
+export const sounds = (): boolean => on
 
 /** Turn interface sounds on or off, remembered across visits. */
 export function setSounds(next: boolean): void {

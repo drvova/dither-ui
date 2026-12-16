@@ -1,7 +1,7 @@
 // A fake WebGL2 whose driver compiles in the background and finishes when
 // the spec says, and whose context can be lost and restored: shared by the
-// engine's specs (`shader-compile.spec.ts`, `gl-context.spec.ts`) and the
-// Solid component's (`solid/carried-shader.spec.tsx`).
+// engine's specs (`shader-compile.spec.ts`, `gl-context.spec.ts`) and
+// the shader component's (`svelte/carried-shader.spec.ts`).
 import type { Gl } from "../../src/engine/gl"
 
 const COMPLETION_STATUS_KHR = 0x91b1

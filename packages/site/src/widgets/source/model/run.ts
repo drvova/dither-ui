@@ -1,21 +1,17 @@
 // The runtime half of Run: compiled files evaluated against the page's own
-// Solid (so the result mounts inside the docs app, on the page's one
-// reactive graph). An example that only edits itself links to the page's
-// kit, the very modules the docs run on. Once a kit file is edited, the
-// example links to a kit evaluated from its source instead — the edited
-// files and everything they and the example reach — so a compound component
-// and its contexts (chart, series, field, drawer) share one consistent set
-// of modules. Loaded with the compiler on the first Run.
-import * as Solid from "solid-js"
-import * as SolidStore from "solid-js/store"
-import * as SolidWeb from "solid-js/web"
-import { clsx } from "clsx"
-import { scaleBand, scaleLinear, scalePoint } from "d3-scale"
-import { stack, stackOffsetExpand } from "d3-shape"
-import type { Component } from "solid-js"
-import { twMerge } from "tailwind-merge"
+// Svelte (so the result mounts inside the docs app, on the page's one
+// runtime). An example that only edits itself links to the page's kit, the
+// very modules the docs run on. Once a kit file is edited, the example links
+// to a kit evaluated from its source instead — the edited files and
+// everything they and the example reach — so a compound component and its
+// contexts (chart, series, field, drawer) share one consistent set of
+// modules. Loaded with the compiler on the first Run.
+import * as Svelte from "svelte"
+import * as SvelteAttachments from "svelte/attachments"
+import * as SvelteClient from "svelte/internal/client"
+import * as SvelteReactivity from "svelte/reactivity"
+import type { Component } from "svelte"
 import * as Kit from "@dither-ui/kit"
-import * as StyleX from "@/widgets/source/model/stylex"
 import {
   type Compiled,
   CompileError,
@@ -28,20 +24,29 @@ import {
 } from "./compile"
 import { kitFilesOf, resolveKitFile } from "./files"
 
-// What a file can import: Solid as the page runs it (everything a compiled
-// template calls is in `solid-js/web`), and the packages the kit's own files
-// import (tests/site/source.spec.tsx holds this list to every import in the
-// kit).
-export const PACKAGES: Record<string, Record<string, unknown>> = {
-  "solid-js": Solid,
-  "solid-js/store": SolidStore,
-  "solid-js/web": SolidWeb,
-  // StyleX done at run time: what an app's bundler plugin compiles.
-  "@stylexjs/stylex": StyleX,
-  clsx: { clsx },
-  "d3-scale": { scaleBand, scaleLinear, scalePoint },
-  "d3-shape": { stack, stackOffsetExpand },
-  "tailwind-merge": { twMerge },
+/** A module a file may import, by its specifier. */
+type Exports = Record<string, unknown>
+
+// What a file can import: Svelte as the page runs it (everything a compiled
+// component calls is in `svelte/internal/client`; the version and init
+// modules it imports for their effect are the page's already), and the
+// packages the kit's own files import (tests/site/source.spec.ts holds this
+// list to every import in the kit). The heavy ones load only when a run
+// reaches them.
+export const PACKAGES: Record<string, () => Promise<Exports>> = {
+  svelte: async () => Svelte,
+  "svelte/attachments": async () => SvelteAttachments,
+  "svelte/internal/client": async () => SvelteClient,
+  "svelte/internal/disclose-version": async () => ({}),
+  "svelte/internal/init-operations": async () => ({}),
+  "svelte/internal/flags/async": async () => ({}),
+  "svelte/reactivity": async () => SvelteReactivity,
+  clsx: () => import("clsx"),
+  "d3-scale": () => import("d3-scale"),
+  "d3-shape": () => import("d3-shape"),
+  "tailwind-merge": () => import("tailwind-merge"),
+  three: () => import("three"),
+  "@threlte/core": () => import("@threlte/core"),
 }
 
 const KIT = "@dither-kit"
@@ -66,7 +71,7 @@ export interface RunInput {
 }
 
 export interface RunResult {
-  component: Component
+  component: Component<Record<string, never>>
   css: string
   /** The selector the scoped tokens apply to: put it on the preview. */
   attribute: string
@@ -115,6 +120,20 @@ export async function run(input: RunInput): Promise<RunResult> {
   }
   const example = attempt(input.example.path, input.example.text)
   if (problems.length || !example) throw new CompileError(problems)
+  // every kit file the run may evaluate, compiled up front, so the packages
+  // they ask for are loaded before the linker (which is synchronous) runs
+  if (fresh)
+    for (const [file, text] of texts)
+      if (!file.endsWith(".css") && !compiled.has(file)) {
+        const out = attempt(`/dither-kit/${file}`, text)
+        if (out) compiled.set(file, out)
+      }
+  if (problems.length) throw new CompileError(problems)
+  const packages: Record<string, Exports> = {}
+  const wanted = new Set([example, ...compiled.values()].flatMap((c) => c.imports.map((i) => i.spec)))
+  await Promise.all(
+    [...wanted].filter((spec) => spec in PACKAGES).map(async (spec) => (packages[spec] = await PACKAGES[spec]())),
+  )
 
   // The kit from source: each file compiled and evaluated the first time
   // something imports it. A file is in the cache from the moment it starts,
@@ -140,7 +159,7 @@ export async function run(input: RunInput): Promise<RunResult> {
   let api: Record<string, unknown> | null = null
   let styles: Record<string, unknown> | null = null
   const load = (spec: string, from?: string): Record<string, unknown> => {
-    if (spec in PACKAGES) return PACKAGES[spec]
+    if (spec in packages) return packages[spec]
     if (spec === KIT) {
       if (!fresh) return Kit as unknown as Record<string, unknown>
       if (!api) {
@@ -171,10 +190,10 @@ export async function run(input: RunInput): Promise<RunResult> {
       return (styles = { default: out.map })
     }
     throw new Error(
-      `Run links "solid-js", "@dither-kit", "@stylexjs/stylex", the example's stylesheet and the kit's own files; "${spec}" is none of them`,
+      `Run links "svelte", "@dither-kit", the example's stylesheet and the kit's own files; "${spec}" is none of them`,
     )
   }
-  const component = evaluate(example, (spec) => load(spec), META).default as Component
+  const component = evaluate(example, (spec) => load(spec), META).default as RunResult["component"]
   if (typeof component !== "function")
     throw new CompileError([
       { file: input.example.path, message: "Nothing to render: the file has no default export." },

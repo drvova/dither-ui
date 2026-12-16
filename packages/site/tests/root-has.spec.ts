@@ -30,9 +30,10 @@ describe("the root's style", () => {
   })
 
   it("is marked with the page by the app, in the routes' own names", () => {
-    expect(read("packages/site/src/entry-server.tsx")).toContain(
-      '<html lang="en" class="dark" data-page={page ?? undefined}>',
-    )
+    // the template leaves the root's slot, the shell fills it with the page
+    expect(read("packages/site/src/app.html")).toContain('<html lang="en" class="dark" %dither.root%>')
+    expect(read("packages/site/src/hooks.server.ts")).toContain('.replace("%dither.root%", parts.root)')
+    expect(read("packages/site/src/app/shell.ts")).toContain('root: `data-page="${page}"`')
     // every page a stylesheet keys on is a route the app marks
     const keyed = SOURCES.flatMap((dir) => files(join(root, dir))).flatMap((path) =>
       [...readFileSync(path, "utf8").matchAll(/\[data-page="(\w+)"\]/g)].map((m) => m[1]),

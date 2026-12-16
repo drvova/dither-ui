@@ -2,7 +2,7 @@
 // `og/index.html`, the one canvas `window.og.files(id)` draws on. Its shell
 // is `og-shell.html` beside this file and its script `@/pages/docs/og-page`
 // (framework free); this is the small Vite build that makes the page,
-// outside SolidStart (it has no app around it).
+// outside SvelteKit (it has no app around it).
 import { readFile, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"

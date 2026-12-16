@@ -21,6 +21,9 @@ const at = (path: string) => join(import.meta.dirname, path)
  * (nothing links to it, so the prerender is told). */
 export const PLAYER_ROUTE = "/play"
 
+/** What a route's page module is named: SvelteKit's `+page.svelte`. */
+const PAGE = "/+page.svelte"
+
 /** What of a built chunk the Studio's list reads. */
 export type BuiltChunk = {
   fileName: string
@@ -33,9 +36,10 @@ export type BuiltChunk = {
 }
 
 /** The files the Studio needs to open and work with no network: the
- * client's entry with what it imports outright (its own lazy imports are
- * the other pages), and the Studio's route with everything it reaches,
- * lazily or not. `route` ends the route's module id. */
+ * client's entries with what they import outright (its own lazy imports
+ * are the other pages; an entry that holds a page, SvelteKit's node of
+ * one, is that page's), and the Studio's route with everything it
+ * reaches, lazily or not. `route` ends the route's module id. */
 export function studioFiles(chunks: BuiltChunk[], route: string): string[] {
   const byName = new Map(chunks.map((c) => [c.fileName, c]))
   const kept = new Set<string>()
@@ -49,7 +53,8 @@ export function studioFiles(chunks: BuiltChunk[], route: string): string[] {
   }
   const studio = chunks.filter((c) => c.moduleIds.some((id) => id.split("?")[0].endsWith(route)))
   if (!studio.length) throw new Error(`No built chunk holds the Studio's route (${route}).`)
-  for (const chunk of chunks) if (chunk.isEntry) walk(chunk.fileName, false)
+  const page = (c: BuiltChunk) => c.moduleIds.some((id) => id.split("?")[0].endsWith(PAGE))
+  for (const chunk of chunks) if (chunk.isEntry && !page(chunk)) walk(chunk.fileName, false)
   for (const chunk of studio) walk(chunk.fileName, true)
   return [...kept].sort()
 }
@@ -134,7 +139,7 @@ export function standaloneScripts(): Plugin {
             ]
           : [],
       )
-      const keep = studioFiles(chunks, `/src/routes/${OFFLINE.app.replace(/\/$/, "")}.tsx`)
+      const keep = studioFiles(chunks, `/src/routes/${OFFLINE.app.replace(/\/$/, "")}/+page.svelte`)
       const worker = await alone({
         entry: at("../src/app/sw.ts"),
         name: "sw",
@@ -143,7 +148,7 @@ export function standaloneScripts(): Plugin {
       })
       for (const f of worker) this.emitFile({ type: "asset", fileName: f.fileName, source: f.body })
 
-      const { default: solid } = await import("vite-plugin-solid")
+      const { svelte } = await import("@sveltejs/vite-plugin-svelte")
       const { default: tailwindcss } = await import("@tailwindcss/vite")
       const { utilityMap } = await import("./utilities.ts")
       const { exampleCatalog } = await import("./catalog.ts")
@@ -151,7 +156,7 @@ export function standaloneScripts(): Plugin {
         entry: PLAYER_ENTRY,
         name: "player",
         base,
-        plugins: [playerEntry(), exampleCatalog(), solid(), tailwindcss(), utilityMap()],
+        plugins: [playerEntry(), exampleCatalog(), svelte({ configFile: false }), tailwindcss(), utilityMap()],
       })
       // The script and the stylesheet only: a worker the kit would start
       // from a file beside it cannot ride inline, and the kit paints on

@@ -1,7 +1,7 @@
 // The composer's slash commands: the panel's own, then whatever the harness
 // advertises (sent to it as text), what a picked command still takes, and
 // a /word that is no command at all.
-import type { AgentCommand } from "@/features/agent"
+import type { AgentCommand } from "@/features/agent/tools"
 
 export type Slash = { name: string; args?: string; desc: string; harness?: boolean }
 export const OURS: Slash[] = [
@@ -13,7 +13,7 @@ export const OURS: Slash[] = [
   { name: "auto", args: "on | off", desc: "answer permission prompts with their allow option" },
   { name: "evolve", args: "[count]", desc: "seeded variants of the selection" },
   { name: "select", args: "<name>", desc: "select a frame by name" },
-  { name: "code", desc: "the selection as a Solid component" },
+  { name: "code", desc: "the selection as a Svelte component" },
   { name: "copy", desc: "copy the last reply" },
   { name: "session", desc: "harness, tokens, frames" },
   { name: "undo", desc: "undo the last edit" },

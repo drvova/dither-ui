@@ -1,13 +1,13 @@
 // What a docs preview is made of, as files: the example as a complete file
-// (a fragment completed by `asTsx` into a Solid `.tsx` module, written by the
-// page in the reader's styling system), the stylesheet it imports on CSS or CSS Modules, the
+// (a fragment completed by `asSvelte` into a `.svelte` component, written by
+// the page in the reader's styling system), the stylesheet it imports on CSS or CSS Modules, the
 // kit's own source for every kit export the example imports, the kit's
 // tokens, and a prompt that hands the lot to a coding agent. Pure: the panel
 // fetches the kit sources and renders these. What a snippet is before it
 // is a file (its kind, its completion) is `./snippet`.
 import type { SnippetKind } from "./snippet"
 
-type Lang = "tsx" | "ts" | "css" | "md" | "sh"
+type Lang = "svelte" | "ts" | "css" | "md" | "sh"
 
 export interface SourceFile {
   /** Its path in the download: the example and prompt at the root, the
@@ -26,11 +26,11 @@ export interface SourceFile {
 /** The kit's folder in a reader's project (and in the download). */
 export const KIT_FOLDER = "dither-kit"
 /** The kit's public index, inside the folder the build serves it from: the
- * components live in `solid/`, over the `engine/`. */
-export const KIT_ENTRY = "solid/index.ts"
+ * components live in `svelte/`, over the `engine/`. */
+export const KIT_ENTRY = "svelte/index.ts"
 const PACKAGE = "@dither-kit"
 
-/** A relative kit import (`./pixel`, `../engine/pixel`, `./DitherButton`) made in the kit file `from` (the kit's root
+/** A relative kit import (`./pixel.ts`, `../engine/pixel`, `./DitherButton.svelte`) made in the kit file `from` (the kit's root
  * when omitted) as the kit file it names, if the kit has it. */
 export function resolveKitFile(spec: string, files: readonly string[], from = ""): string | undefined {
   const parts = from.split("/").slice(0, -1)
@@ -39,7 +39,7 @@ export function resolveKitFile(spec: string, files: readonly string[], from = ""
     else if (seg !== ".") parts.push(seg)
   }
   const p = parts.join("/")
-  return [p, `${p}.ts`, `${p}.tsx`, `${p}/index.ts`].find((f) => files.includes(f))
+  return [p, `${p}.ts`, `${p}.svelte.ts`, `${p}.svelte`, `${p}/index.ts`].find((f) => files.includes(f))
 }
 
 /** A kit index (`export { default as X, y } from "./file"`) as export name →
@@ -108,10 +108,10 @@ export function kitFilesOf(
 
 const pascal = (id: string) => id.replace(/(^|[-_\s]+)([a-z0-9])/gi, (_, __, c: string) => c.toUpperCase())
 
-/** The example's file name: `SwitchExample.tsx`, `install.sh`. */
+/** The example's file name: `SwitchExample.svelte`, `install.sh`. */
 export function exampleName(section: string, n: number, kind: SnippetKind) {
   const suffix = n > 1 ? `${n}` : ""
-  if (kind === "file" || kind === "fragment") return `${pascal(section || "docs")}Example${suffix}.tsx`
+  if (kind === "file" || kind === "fragment") return `${pascal(section || "docs")}Example${suffix}.svelte`
   return `${section || "example"}${suffix ? `-${suffix}` : ""}.${kind}`
 }
 
@@ -140,8 +140,6 @@ const STYLE_NOTES: Record<string, string> = {
   css: "plain CSS, in the stylesheet the example imports; the kit's components read the tokens in `theme.css`",
   modules:
     "CSS Modules, in the `.module.css` the example imports as `styles`; the kit's components read the tokens in `theme.css`",
-  stylex:
-    "StyleX (`@stylexjs/stylex`, compiled by its bundler plugin) for the example's own elements: `{...stylex.props(…)}` on an element, the class it gives (`stylex.props(…).className`) as a kit component's `class`; the kit's components keep their own classes and read the tokens in `theme.css`",
 }
 /** Where a system without Tailwind gets the kit's own classes. */
 const NO_TAILWIND = ". Without Tailwind, link the compiled kit stylesheet: https://dither-ui.com/kit/dither-kit.css"
@@ -159,7 +157,7 @@ export function promptFor(ctx: PromptContext, files: SourceFile[]): string {
     "",
     "## Build it",
     "",
-    `- Stack: SolidJS (a \`.tsx\` component, signals) with TypeScript, and dither-kit (MIT) copied into the project — the kit is source you own, not a package.`,
+    `- Stack: Svelte 5 (a \`.svelte\` component, runes) with TypeScript, and dither-kit (MIT) copied into the project — the kit is source you own, not a package.`,
     `- Styling: ${STYLE_NOTES[ctx.styling] ?? STYLE_NOTES.tailwind}${NO_TAILWIND}`,
     kit.length
       ? `- Uses: ${kit.map((f) => `\`${f.name}\` (\`${f.path}\`)`).join(", ")} — the kit's own source, included here so you read the real props, slots and defaults.`

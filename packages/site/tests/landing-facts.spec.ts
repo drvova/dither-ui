@@ -2,10 +2,7 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "rstack/test"
 import { SCREENS, SCREEN_KINDS } from "@dither-ui/kit/engine/pixel.ts"
 import { STYLING_LABELS } from "@dither-ui/restyle"
-import { ROUTE_TITLES } from "../src/shared/config/titles"
-import { llmsTxt, ROUTE_CARDS } from "../src/pages/docs/crawler-files"
-import { DOCS_ROOT, docsMeta } from "../src/pages/docs/seo"
-import { COMPONENT_COUNT, RUNTIME_DEPS, SPECS, WORKS } from "../src/pages/landing/facts"
+import { COMPONENT_COUNT, SPECS } from "../src/pages/landing/facts"
 import { FAMILIES, SECTION_COUNT } from "../src/pages/landing/hub"
 import { GROUPS, SECTIONS } from "../src/pages/docs/groups"
 import { FACTS } from "#dither-facts"
@@ -14,11 +11,10 @@ import { MARK_CELLS } from "../src/shared/ui/brand-mark"
 import { GROUND, PLATES, sceneOf, STOCK } from "../src/pages/landing/plate"
 import { ROAD } from "../src/pages/landing/road"
 
-const index = readFileSync(new URL("../../../packages/dither-kit/src/solid/index.ts", import.meta.url), "utf8")
+const index = readFileSync(new URL("../../../packages/dither-kit/src/svelte/index.ts", import.meta.url), "utf8")
 const components = [...index.matchAll(/default as (\w+)/g)].map((m) => m[1])
 const kit = JSON.parse(readFileSync(new URL("../../../packages/dither-kit/package.json", import.meta.url), "utf8")) as {
   license: string
-  peerDependencies: Record<string, string>
 }
 
 describe("landing facts", () => {
@@ -37,7 +33,7 @@ describe("landing facts", () => {
     const read = (f: string) => readFileSync(new URL(`../../../${f}`, import.meta.url), "utf8")
     const size = (title: string) => FAMILIES.find((f) => f.title === title)!.count
     const stated: [file: string, figure: RegExp, count: number][] = [
-      ["README.md", /for Solid\. (\d+) components draw/, FACTS.components],
+      ["README.md", /for Svelte\. (\d+) components draw/, FACTS.components],
       ["README.md", /^(\d+) public `Dither\*` components/m, FACTS.components],
       ["README.md", /(\d+) generative backgrounds/, size("Backgrounds")],
       ["README.md", /(\d+) text\s+effects/, size("Text")],
@@ -50,63 +46,12 @@ describe("landing facts", () => {
 
   it("keeps a spec sheet the kit bears out", () => {
     const spec = (label: string) => SPECS.find((s) => s.label === label)?.value ?? ""
-    expect(spec("Components")).toContain("Solid")
-    expect(kit.peerDependencies["solid-js"]).toMatch(/^\^1\./)
+    expect(spec("Components")).toContain("Svelte")
     expect(spec("Engine")).toContain(`${SCREENS.bayer.length}×${SCREENS.bayer[0].length}`)
     expect(spec("Screens")).toBe(SCREEN_KINDS.join(", "))
     for (const name of Object.values(STYLING_LABELS)) expect(spec("Styling")).toContain(name)
     expect(spec("License")).toBe(kit.license)
     for (const s of SPECS) expect(`${s.label} ${s.value}`).not.toMatch(/[—·]/)
-  })
-
-  it("calls the product a Solid toolkit wherever a reader, a crawler or an agent is told what it is", () => {
-    // The kit is Solid's alone: copy that names another framework tells a
-    // reader to install the wrong thing. Every place that states what the
-    // product is, by file: none names Vue or Svelte, and the ones that name
-    // the framework name Solid.
-    const read = (f: string) => readFileSync(new URL(`../../../${f}`, import.meta.url), "utf8")
-    const told = [
-      "packages/site/src/shared/config/titles.ts",
-      "packages/site/src/pages/docs/seo.ts",
-      "packages/site/src/pages/docs/share-cards.ts",
-      "packages/site/src/pages/docs/crawler-files.ts",
-      "packages/site/src/pages/docs/install.ts",
-      "packages/site/src/pages/landing/facts.ts",
-      "packages/site/src/pages/landing/story.ts",
-      "packages/site/src/pages/docs/heads.ts",
-      "packages/site/src/pages/docs/overview/QuickStart.tsx",
-      "packages/site/src/pages/landing/Showcase.tsx",
-      "packages/site/src/pages/landing/LandingPage.tsx",
-      "packages/site/src/features/agent/film.ts",
-      "packages/site/src/widgets/agent/model/slash.ts",
-      "packages/site/public/agent/SKILL.md",
-      "packages/dither-kit/package.json",
-      "packages/dither-kit/README.md",
-    ]
-    for (const f of told) expect(read(f).match(/.*\b(?:vue|svelte)\b.*/gi) ?? [], f).toEqual([])
-    // generated copy, and the README (its credits may name Vue)
-    for (const text of [llmsTxt(), read("README.md")]) expect(text.match(/.*svelte.*/gi) ?? []).toEqual([])
-    for (const title of [ROUTE_TITLES.landing, ROUTE_TITLES.docs, ROUTE_TITLES.studio]) expect(title).toContain("Solid")
-    expect(DOCS_ROOT.description).toContain("Solid")
-    expect(docsMeta("button").description).toContain("a Solid UI toolkit")
-    expect(llmsTxt()).toContain("dither-ui is a Solid UI toolkit")
-    expect(ROUTE_CARDS[0].line).toBe("A dithered UI toolkit for Solid")
-    for (const f of [
-      "packages/site/public/agent/SKILL.md",
-      "packages/dither-kit/package.json",
-      "packages/site/src/pages/docs/heads.ts",
-    ])
-      expect(read(f)).toMatch(/\bSolid\b/)
-    expect(JSON.parse(read("packages/dither-kit/package.json")).keywords).toContain("solid")
-    expect(read("packages/site/src/pages/landing/Showcase.tsx")).toContain("A dithered UI toolkit for Solid.")
-    // The README's own claim (its history and credits may name Vue).
-    expect(read("README.md")).toContain("A dithered UI toolkit for Solid.")
-    expect(WORKS.map((w) => w.id)).toContain("solid")
-  })
-
-  it("names every package the kit needs beside Solid", () => {
-    const peers = Object.keys(kit.peerDependencies).filter((p) => p !== "solid-js")
-    expect([...RUNTIME_DEPS].sort()).toEqual(peers.sort())
   })
 
   it("keeps STOCK the raised ground", () => {
@@ -130,7 +75,7 @@ describe("landing facts", () => {
     expect(landing("LandingPage.css")).toContain(`@container (width < ${ROAD.narrow}px)`)
     // The shader tells the same width by its cells only if a cell is CSS
     // px: at the screen's dpr a 3x phone reads three times as wide.
-    expect(landing("LandingFoot.tsx")).toMatch(/cell=\{ROAD\.cell\}\s+dpr=\{1\}/)
+    expect(landing("LandingFoot.svelte")).toMatch(/cell=\{ROAD\.cell\}\s+dpr=\{1\}/)
   })
 
   it("dances by itself for under five seconds, so the road needs no pause", () => {

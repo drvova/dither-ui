@@ -1,4 +1,4 @@
-// The browser a Solid component spec runs in: observers that report when
+// The browser a Svelte component spec runs in: observers that report when
 // the spec says so, frames it steps, and a 2D canvas that records uploads.
 import { vi } from "vitest"
 

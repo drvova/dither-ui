@@ -3,7 +3,7 @@
 // command enters, and the frame summary every answer carries.
 import { type Artboard } from "@/entities/artboard"
 import { createChart, createSeriesRow, LABEL_KEY } from "@/entities/chart"
-import { editor } from "../../entities/editor"
+import { editor } from "@/entities/editor/model/store.svelte"
 import {
   componentEntry,
   createCell,

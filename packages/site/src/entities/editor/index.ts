@@ -1,67 +1,7 @@
-export {
-  addArtboard,
-  addComponentArtboard,
-  addReelArtboard,
-  addScreenArtboard,
-  deleteGroup,
-  deleteSeries,
-  copySelected,
-  deselect,
-  documentOf,
-  documentSnapshot,
-  duplicateSelected,
-  editor,
-  groupSelected,
-  loadDocument,
-  moveArtboard,
-  moveSelected,
-  pasteClipboard,
-  centreOn,
-  placeArtboard,
-  placeFrames,
-  placeGeneration,
-  removeArtboard,
-  removeSelected,
-  replay,
-  resizeArtboard,
-  selectArtboard,
-  selectedArtboard,
-  selectedChart,
-  selectedLayers,
-  selectGroup,
-  selectLayer,
-  selectMany,
-  setArtboardHidden,
-  setArtboardLocked,
-  setFrameBox,
-  setGroupHidden,
-  setGroupLocked,
-  setGuides,
-  setSelectedType,
-  ungroup,
-} from "./model/store"
+// The editor's framework-free surface: the document's one shape and the
+// free canvas a frame lands on. The store, its history, its watcher and the
+// view's steering are bound to Svelte's runes, each imported by its path
+// (`model/store.svelte`, `model/history.svelte`, `model/watch.svelte`,
+// `model/view`).
 export { DOCUMENT_KEYS, type Group, parseDocument, type StudioDocument } from "./model/document"
-export { boundsOf } from "@/entities/editor/model/free"
-export { watch } from "./model/watch"
-export {
-  checkpoint,
-  history,
-  redo,
-  resetHistory,
-  restoreCheckpoint,
-  restoreFrame,
-  startHistory,
-  stopHistory,
-  undo,
-} from "./model/history"
-export {
-  actualSize,
-  fitAll,
-  fitSelection,
-  frame,
-  startInspecting,
-  stopInspecting,
-  zoomIn,
-  zoomOut,
-  zoomTo,
-} from "./model/view"
+export { boundsOf } from "./model/free"

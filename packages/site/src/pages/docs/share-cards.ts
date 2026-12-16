@@ -35,8 +35,8 @@ export const ROUTE_CARDS = [
     id: "home",
     url: `${SITE_URL}/`,
     title: "dither-ui",
-    line: "A dithered UI toolkit for Solid",
-    description: `${FACTS.components} Solid components drawn pixel by pixel from one seeded palette, with live docs and a Studio your coding agent can drive. MIT licensed.`,
+    line: "A dithered UI toolkit for Svelte",
+    description: `${FACTS.components} Svelte components drawn pixel by pixel from one seeded palette, with live docs and a Studio your coding agent can drive. MIT licensed.`,
     links: [
       { label: "Read the docs", url: `${SITE_URL}/docs` },
       { label: "Open the studio", url: `${SITE_URL}/studio` },
@@ -49,7 +49,7 @@ export const ROUTE_CARDS = [
     title: "Documentation",
     line: "Every component live, with its source and its API",
     description:
-      "Explore live Solid examples, API references, component galleries, chart variants, and copy-ready code for dither-ui.",
+      "Explore live Svelte examples, API references, component galleries, chart variants, and copy-ready code for dither-ui.",
     links: [
       { label: "Read the quick start", url: `${SITE_URL}/docs/getting-started` },
       { label: "Source on GitHub", url: REPO_URL },
@@ -61,7 +61,7 @@ export const ROUTE_CARDS = [
     title: "Studio",
     line: "Compose screens from the kit, or have your agent do it",
     description:
-      "Design dithered charts and screens in the browser, export Solid code, images or video, or hand the canvas to your own coding agent.",
+      "Design dithered charts and screens in the browser, export Svelte code, images or video, or hand the canvas to your own coding agent.",
     links: [
       { label: "Open the studio", url: `${SITE_URL}/studio` },
       { label: "Read the agent skill", url: `${SITE_URL}/agent/SKILL.md` },
@@ -107,13 +107,18 @@ export type HeadTag =
 
 const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")
 
-/** A head tag as the HTML a static page carries. */
+/** A head tag as the HTML a static page carries: a script's `<` written
+ * as `\u003c`, so its text never opens a tag inside it. */
 export function tagHtml(t: HeadTag): string {
   if (t.tag === "title") return `<title>${esc(t.text)}</title>`
   const attrs = Object.entries(t.attrs)
     .map(([name, value]) => `${name}="${esc(value)}"`)
     .join(" ")
-  return t.tag === "script" ? `<script ${attrs}>${t.text}</script>` : `<${t.tag} ${attrs} />`
+  if (t.tag === "script") {
+    const open = attrs ? `script ${attrs}` : "script"
+    return `<${open}>${t.text.replace(/</g, "\\u003c")}</script>`
+  }
+  return `<${t.tag} ${attrs} />`
 }
 
 const meta = (key: "name" | "property", id: string, content: string): HeadTag => ({

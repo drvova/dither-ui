@@ -7,19 +7,19 @@ kit (the `@dither-ui/kit` package). Feature-Sliced Design (FSD) layering.
 
 The app's source is this one tree, read through `@/`. A slice holds its
 framework-free modules (models, pure logic, tables, stylesheets, fonts)
-and its Solid components and Solid-bound modules (stores, hooks, the
+and its Svelte components and Svelte-bound modules (stores, hooks, the
 agent client) side by side: a slice's component is beside the model it
 stands on (`widgets/workbench/model/` beside
-`widgets/workbench/Workbench.tsx`). A path written from a layer
-(`features/agent/protocol.ts`, `pages/docs/DemoCard.tsx`) is under this
-folder. A framework-free module imports no Solid and touches no DOM at
+`widgets/workbench/Workbench.svelte`). A path written from a layer
+(`features/agent/protocol.ts`, `pages/docs/DemoCard.svelte`) is under this
+folder. A framework-free module imports no Svelte and touches no DOM at
 load, so the workspace's `rs test` can import it (its specs are
 `../tests/*.spec.ts`); it takes the kit's values from `@dither-ui/kit/engine`,
 never from `@dither-ui/kit`, whose index is the components. Where a
-framework-free module and its Solid binding would share a name, each has
+framework-free module and its Svelte binding would share a name, each has
 its own (`widgets/source/model/snippet.ts` and `widgets/source/model/files.ts`):
-no file re-exports another to stand in its place. The SolidStart package
-around this tree (entries, routes, the build, how Solid is written) is
+no file re-exports another to stand in its place. The SvelteKit package
+around this tree (entries, routes, the build, how Svelte is written) is
 `../AGENTS.md`'s.
 
 ## Ownership
@@ -34,8 +34,9 @@ around this tree (entries, routes, the build, how Solid is written) is
   page's stylesheets before
   the app mounts (`sheets-ready.ts`), the install surface (`install-files.ts`)
   and the Studio's service worker (`sw.ts`, its rules in `offline.ts`).
-  The entries, the shell and the routes stand at the tree's top
-  (`entry-client.tsx`, `entry-server.tsx`, `app.tsx`, `routes/`).
+  The template, the hooks and the routes stand at the tree's top
+  (`app.html`, `app.css`, `hooks.server.ts`, `hooks.client.ts`,
+  `routes/`).
 - `pages/` — landing, docs, studio, play (see `pages/AGENTS.md`).
 - `widgets/` — the site's one `site-header` (the landing's and the docs'
   capsule, a page's tools in its slot, the menu's bottom sheet of tone
@@ -44,23 +45,26 @@ around this tree (entries, routes, the build, how Solid is written) is
   preview's files, edited and run in the page; see
   `widgets/source/AGENTS.md`) and the studio
   panels: toolbar (the title bar and the canvas bar), layer-tree,
-  inspector (`Inspector.tsx` is only the frame around a panel: the
+  inspector (`Inspector.svelte` is only the frame around a panel: the
   selection's name and kind, the lock; `panels/` holds one panel a file,
   picked through `LAYER_PANELS` by the layer's kind and, for the frame
   itself, `WIDGET_PANELS` by its widget's kind, both exhaustive records so
-  a kind without a panel is a type error, held by `tests/site/panels.spec.tsx`;
+  a kind without a panel is a type error, held by `tests/site/panels.spec.ts`;
   `ui/` the rows, keys and editors the panels share), canvas,
   frame-renderer (a frame as drawn wherever it stands, the canvas, the
   player, a reel's clip: `FrameRenderer`, a reel or `StillFrame`, its chart
   (`ChartRenderer`) or its widget (`WidgetRenderer`, a screen's cells
   `ScreenRenderer`); `ReelRenderer`, a reel's clips on the kit clock, a
   film's camera, callouts and chapter band), data-editor, agent
-  (the composer / harness control plane: `AgentPanel.tsx` wires the
-  session and lays it out; `bridge.ts` finds, opens and closes the bridge,
-  `approvals.ts` asks and settles the permission prompts (both
-  Solid-bound, beside the panel); `ui/` draws the thread's entries, the
-  composer (`Composer.tsx`, its menus `ComposerMenus.tsx`) and the trays
-  over the input (`TurnTrays.tsx`, the changes bar `ChangesBar.tsx`);
+  (the composer / harness control plane: `AgentPanel.svelte` wires the
+  session and lays it out; `bridge.svelte.ts` finds, opens and closes the
+  bridge, `approvals.svelte.ts` asks and settles the permission prompts
+  (both runes modules, beside the panel); `props.ts` holds the parts'
+  contracts (the panel's and the composer's APIs, the draft, an edit, the
+  trays and their changes bar); `ui/` draws the thread's entries, the
+  composer (`Composer.svelte`, its menus `ComposerMenus.svelte`) and the
+  trays over the input (`TurnTrays.svelte`, the changes bar
+  `ChangesBar.svelte`);
   `model/` is framework-free: the session's states and the fold of the
   harness's events (`session.ts`), the changes bar (`changes.ts`), the
   composer's menus (and the share of its props they take, `HarnessMenus`),
@@ -79,10 +83,10 @@ around this tree (entries, routes, the build, how Solid is written) is
   canvas pans, two fingers pinch about their midpoint; a second finger ends
   the first finger's drag with a `pointercancel`, a third starts nothing,
   and the pinch rebases on whichever pair remains; the canvas touch cases
-  of `tests/site/render.spec.tsx`;
+  of `tests/site/render.spec.ts`;
   it reads `editor.viewport` at each use, never a kept copy, since loading
   a document, switching a project or centring a fresh frame replaces it;
-  the pan-zoom cases of `tests/site/state.spec.tsx`; the zoom keys, the canvas
+  the pan-zoom cases of `tests/site/state.spec.ts`; the zoom keys, the canvas
   bar and the agent's
   `view` steer it through the editor's view functions, below),
   artboard-transform, agent (the Studio agent protocol, seeded evolution,
@@ -117,21 +121,16 @@ around this tree (entries, routes, the build, how Solid is written) is
   shifts nothing).
 - `shared/` — ui primitives (Segmented, NumberField, ColorField, CodeBlock,
   ContextMenu, ...; `ToolMark` over `marks.ts` — the real one-colour marks of
-  npm, pnpm, Bun, Node, Solid, Tailwind, StyleX, CSS Modules, CSS, GitHub and
+  npm, pnpm, Bun, Node, Svelte, Tailwind, CSS Modules, CSS, GitHub and
   the coding agents the bridge starts (keyed by its harness ids), from Simple
   Icons (CC0), LobeHub (MIT) and the tools' own site icons, paths verbatim,
   drawn from the site's sprite (below), so no page or script carries them;
   their owners' trademarks, shown only beside the tool's name, never restyled,
-  dithered or put in the kit; imported by path, never through the `shared/ui`
-  barrel, which would pull every shared component into the landing's first
-  load; `Segmented` takes `labels` where an option's value is not how a reader
-  writes it; `charts.tsx`, the kit's charts as lazy parts (`lazyPart`, each
-  loaded before a server renders it), so their scales (d3) and engines stay out
-  of a page's first load, read by the landing's cards and the docs' chart
-  sections in place of the kit's index; it imports the charts' stylesheet,
-  `@dither-ui/kit/solid/chart.css`, itself, so the page links it and a
-  prerendered chart is styled with no script: a lazy chunk's CSS arrives
-  only with its script), config (CHART_TYPES; `titles.ts`, the routes' titles, a leaf the
+  dithered or put in the kit; `shared/ui` has no barrel: every part is
+  imported by its file, its props type from `shared/ui/props.ts`;
+  `Segmented` takes `labels` where an option's value is not how a reader
+  writes it; the kit's charts are imported from `@dither-ui/kit` like any
+  part), config (CHART_TYPES; `titles.ts`, the routes' titles, a leaf the
   landing can load without the docs IA; `storage.ts`, `STORAGE_KEYS` and
   `STORAGE_PREFIXES`, every localStorage key the site keeps, the ONE place
   one is spelled (never renamed: a reader's browser holds them); `player.ts`,
@@ -148,10 +147,17 @@ around this tree (entries, routes, the build, how Solid is written) is
   `writeJson`), never throwing where storage is blocked or full — `sfc.ts` —
   the ONE way the code generators put a document value into a component file
   (`js` for a literal, `key`, `objectLiteral`, `prop` for an attribute, `text`
-  for JSX text, `comment`, `px`), so exported code carries values as data,
-  never as code — `sound.ts` — Kobra's interface sounds as WebAudio voices
-  behind one remembered switch (`sounds`, localStorage `dither-sounds`; a
-  context WebKit left suspended or interrupted resumes on the next cue) —
+  for markup text, `comment`, `px`; `componentFile` the `.svelte` file, its
+  imports from `svelte` and `@dither-kit` first), so exported code carries
+  values as data, never as code; a control's model is a `$state` typed as
+  its component's prop (`ComponentProps<typeof X>["modelValue"]`), which a
+  default alone would say too narrowly, and every exported frame passes
+  `svelte-check` against the kit (`tests/site/registry-props.spec.ts`) — `sound.ts` — Kobra's interface sounds as WebAudio voices
+  behind one remembered switch (`sounds`, `setSounds`, `watchSounds`,
+  localStorage `dither-sounds`; a context WebKit left suspended or
+  interrupted resumes on the next cue; framework free, so a model calls
+  `play` from it, and a part reads the switch through `sound-switch.ts`'s
+  `soundsOn`) —
   `follow.ts` — `followPointer`, the one way a drag follows its pointer
   (Touch and iOS, below) —
   `long-press.ts` — `installLongPress`, the Studio's polyfill for the
@@ -172,8 +178,8 @@ around this tree (entries, routes, the build, how Solid is written) is
   `words.ts` — `breakable`, a camelCase name with a break point at each hump,
   for display only (the inspector's names) — `restyle.ts` — the reader's
   choice of styling system, kept across visits, over the `@dither-ui/restyle` package (a
-  snippet in that system, the node-side utility map and the kit's StyleX
-  generator: see `packages/restyle/AGENTS.md`); `kit-sources.ts` — the one
+  snippet in that system and the node-side utility map: see
+  `packages/restyle/AGENTS.md`); `kit-sources.ts` — the one
   rule for which kit files the build serves; `add-command.ts` — the add
   command as the site hands it out (where the build serves the script,
   its manifest and files, the line that runs it, `addCommand`, and the
@@ -194,8 +200,43 @@ around this tree (entries, routes, the build, how Solid is written) is
   avatar's address through `safeUrl`), stored values through `storage.ts`
   and a parser at the reader, bridge messages through a parser in `acp.ts`
   (`permissionOptions`). Pinned by `tests/security.spec.ts` and
-  `tests/site/codegen.spec.tsx` (hostile labels, keys, props and
-  slot text through both code generators and Solid's own compiler).
+  `tests/site/codegen.spec.ts` (hostile labels, keys, props and
+  slot text through both code generators and Svelte's own compiler).
+- A docs example is a Svelte file, `pages/docs/<pack>/examples/<id>.svelte`
+  (`build/catalog.ts` reads it with Svelte's parser and the TypeScript
+  compiler; the meta's contract and every field are `shared/lib/example.ts`):
+  - Its meta, when it has one, is the whole of a `<script module lang="ts">`
+    holding exactly three things: `import { defineExample } from
+    "@/shared/lib/example"`, the component's import from `@dither-kit`,
+    and `export const meta = defineExample({ component, title, studio?,
+    states? })` of literals only (no call, spread or variable inside it).
+    Anything else in that block fails the build. The block, and the blank
+    lines after it, are stripped from what a reader copies (the card's
+    code, Run, the zip, the Studio's export); the kit names it imported
+    move into the instance script's `@dither-kit` import (written when
+    there is none), so the copy imports all it uses.
+  - Then `<script lang="ts">` (imports of the OTHER kit names from
+    `@dither-kit`, never the component again: Svelte refuses a name
+    imported in both scripts; and the state the demo holds as `let name =
+    $state(literal)`), then the markup.
+  - A prop the Studio reads is handed as a literal (`rows={4}`,
+    `variant="dotted"`, a bare `loop`), bound to a state (`modelValue={s}`
+    or `bind:open={s}`), or set by a listener that only sets a state
+    (`onUpdateModelValue={(v) => (s = v)}`); children are plain text. The
+    controlled kit components take `modelValue` and `onUpdateModelValue`
+    (the event `update:modelValue` of the registry), a dialog `open` and
+    `onClose`.
+  - The example IS a new frame of its Studio row (`faithful`: its code is
+    what an unedited frame exports) when the component stands alone at the
+    top of the markup, the instance script holds only imports and
+    `$state`s, every prop it hands is one a setting carries at that value,
+    and its children are the row's slot text.
+  - A setting's value on a new frame is the meta's `demo`, else what the
+    example hands the prop, else the kit's default (read from the Svelte
+    component's `$props()` destructuring, its spec's `defaults` for a
+    background); a prop the kit gives no default needs a `demo`.
+  - A select's options keep the order the union is written in; a control
+    that lists `options` is a select whatever the prop's type.
 - `entities/widget/model/registry.ts` is the single source for Studio's searchable
   component library, inspector controls, untrusted-prop sanitization, functional
   demo composition, and code export. A row of a component whose docs
@@ -245,15 +286,16 @@ around this tree (entries, routes, the build, how Solid is written) is
   entry's default and under `MODEL_MAX`, else the default;
   `tests/field-values.spec.ts`. Every public `Dither*` export is covered
   there or by a bespoke widget kind. A setting's second value in the
-  specs (`tests/site/paint-law.spec.tsx`, the export's type check in
+  specs (`tests/site/paint-law.spec.ts`, the export's type check in
   `registry-props.spec.ts`) is its docs example's `states` where it states
-  one (`stated`, `tests/site/docs-api.ts`), else made from its spec.
+  one, else made from its spec (`secondValue` over `stated`,
+  `tests/site/docs-api.ts`).
 
 ## Local Contracts
 
 - Layer imports flow downward only: pages → widgets → features → entities →
   shared, never up (nor into the files above the layers: the entries, the
-  shell, `app.tsx`, `app.css`, `routes/`), never sideways into another
+  shell, `app.html`, `app.css`, `routes/`), never sideways into another
   slice of the same layer, and no module reaches itself again through what
   it imports, types included (a type cycle is two files that should share
   a third: the composer's menus take their share of its props from
@@ -267,27 +309,35 @@ around this tree (entries, routes, the build, how Solid is written) is
   `tests/fsd.spec.ts` holds all of it, with no exemption. The kit
   (`@dither-ui/kit`) may be imported from any layer; nothing imports back
   into it.
-- A slice is entered only through its public entry, its `index.ts`, from
-  anywhere outside it (another layer, the routes, the shell); inside a
-  slice files import each other freely. The surface is what is used:
-  `tests/exports.spec.ts` fails on an export nothing imports (a spec
-  counts), so a name a slice keeps to itself is not exported, its
-  components' props types included. Where a module behind an
-  index would pull weight into a page that loads the index without using
-  it (the bundler places a module by the imports that reach it, used or
+- A part imports another part by its file; a slice's `index.ts` exports
+  only its framework-free modules and is how anything outside the slice
+  (another layer, the routes, the shell) reaches them. Bound to Svelte,
+  so entered by its file from anywhere: a part (`X.svelte`), a runes
+  module (`X.svelte.ts`) and a module that takes a value from Svelte or
+  from one of them (the agent's `tools`, the pan-zoom and drag handlers
+  over the editor's store, the reel pool's context); a type alone binds
+  nothing, so a part's props types reach other slices through the index
+  (`widgets/agent`, `widgets/toolbar`). No index passes on a bound
+  module. Inside a slice files import each other freely. The surface is
+  what is used: `tests/exports.spec.ts` fails on an export nothing
+  imports (a spec counts), so a name a slice keeps to itself is not
+  exported, its props types included. Where a module behind an index
+  would pull weight into a page that loads the index without using it
+  (the bundler places a module by the imports that reach it, used or
   not), the slice names a second entry, listed in the spec's `ENTRIES`:
-  `features/agent/acp.ts` (the ACP client, the lazily loaded agent panel's
-  alone), `entities/artboard/code.ts` and the chart's and the widget's
-  `model/codegen.ts` (the frame as code: the player and the canvas never
-  reach the styling rewriter). A page is entered file by file where the
-  routes, the shell and the build take it (`pages/docs`: `DocsPage`,
-  `PageHead`, `heads`, `pages`, `pack-loaders`, `crawler-files`;
-  `pages/landing`: `LandingPage`, `MissingPage`; `pages/play`: `main`; the
-  Studio's index), never through a barrel (`../AGENTS.md`). `app/` and
-  `shared/` hold no slices: their files are imported by path, a segment's
-  index (`shared/lib`, `shared/config`, `shared/ui`) only a short way to
-  its light modules, never the one door (the tools' marks, a stylesheet
-  or a heavy engine stay out of it, as `shared/ui/marks.ts` does).
+  `features/agent/acp.ts` (the ACP client, the lazily loaded agent
+  panel's alone), `entities/artboard/code.ts` and the chart's and the
+  widget's `model/codegen.ts` (the frame as code: the player and the
+  canvas never reach the styling rewriter). A page is entered file by
+  file where the routes, the shell and the build take it (`pages/docs`:
+  `heads`, `share-cards`, `pages`, `pack-loaders`, `crawler-files`;
+  `pages/play`: `main`; `pages/landing`: `parts`, which the landing's
+  route loads; its parts by their files), never through a barrel
+  (`../AGENTS.md`). `app/` and `shared/` hold no slices: their files are
+  imported by path, a segment's index (`shared/lib`, `shared/config`,
+  `shared/ui`) only a short way to its light modules, never the one door
+  (the tools' marks, a stylesheet or a heavy engine stay out of it, as
+  `shared/ui/marks.ts` does). `tests/fsd.spec.ts` holds all of it.
 - Canonical routes are `/`, `/docs[/section]`, and `/studio`, plus the
   `noindex` player at `/play/`; legacy
   `#/docs[/section]` and `#/studio[/new/<type>]` links remain supported.
@@ -297,9 +347,9 @@ around this tree (entries, routes, the build, how Solid is written) is
   build keeps as `404.html` for the host to serve. Each page's
   crawler-visible metadata is rendered into its file from one head table
   (`pages/docs/heads.ts`, its titles `shared/config/titles.ts`
-  `ROUTE_TITLES`; `tests/site/heads.spec.tsx`), a docs section's
-  from `seo.ts` (see `pages/AGENTS.md`). The routes are SolidStart's file
-  routes (`AGENTS.md`); a legacy hash address is sent to its
+  `ROUTE_TITLES`; `tests/site/heads.spec.ts`), a docs section's
+  from `seo.ts` (see `pages/AGENTS.md`). The routes are SvelteKit's file
+  routes (`routes/`, `../AGENTS.md`); a legacy hash address is sent to its
   page before the app mounts (`shared/lib/legacy.ts`). Internal app links
   and public asset URLs use `routePath()` /
   `assetPath()` from `shared/lib/routes.ts` so the same build works at `/` and
@@ -347,7 +397,7 @@ around this tree (entries, routes, the build, how Solid is written) is
   centred row moved as one onto free canvas, the batch treated as a single
   insert. Duplicate and paste place their copies (`cloneArtboard` keeps
   the source's spot) beside the originals, moved as one onto free canvas,
-  selected. The placement cases of `tests/site/state.spec.tsx`.
+  selected. The placement cases of `tests/site/state.spec.ts`.
 - The Studio is agent-addressable through `features/agent`:
   - `protocol.ts` puts ONE command vocabulary (`runCommand`, from
     `commands.ts`) behind three doors:
@@ -404,7 +454,7 @@ around this tree (entries, routes, the build, how Solid is written) is
     brief registry, names, labels and groups, which a harness reads in one
     answer where the full prop specs run past 100 kB, and `is` for one
     component in full; `STUDIO_SERVER`, the MCP server's name the bridge
-    carries a copy of, pinned by `tests/site/state.spec.tsx`; `callStudioTool`
+    carries a copy of, pinned by `tests/site/state.spec.ts`; `callStudioTool`
     runs
     one through `runCommand`, `finishStudioTool` turns `export_video`
     and `export_png` (the frame drawn by `artboardPng`, base64) into
@@ -443,7 +493,7 @@ around this tree (entries, routes, the build, how Solid is written) is
     `removeBuilt`), and runs one only after `approve`, through `sandbox`,
     its own Studio calls reaching the actions only; every action that ran
     is reported as a step (`onStep`). Guarded by the `dither` cases of
-    `tests/site/state.spec.tsx`.
+    `tests/site/state.spec.ts`.
   - `sandbox.ts`: where a built tool runs. `runSandboxed(code, args,
     call)` puts `sandboxDocument()` in an iframe with `sandbox="allow-scripts"`
     and no allow-same-origin (no page, cookies or storage), a CSP of
@@ -473,7 +523,7 @@ around this tree (entries, routes, the build, how Solid is written) is
     index (`dither-agent-chats-<projectId>`; moved to the top when
     something new is said); `titleOf` (its first message's first line) and
     `agoOf` (now, 5m, 2h, 3d, 2w, then the day). Guarded by
-    the chats cases of `tests/site/state.spec.tsx`.
+    the chats cases of `tests/site/state.spec.ts`.
   - `acp.ts`: the composer as an Agent Client Protocol client over a
     loopback websocket to `packages/bridge/src/dither-bridge.mjs` (see
     `packages/bridge/AGENTS.md`
@@ -517,57 +567,34 @@ around this tree (entries, routes, the build, how Solid is written) is
     turn's text (one assistant entry per prose segment between tool
     calls and thoughts), abort sends `session/cancel`, `bridge/exit` fails every pending
     request. Pinned by the protocol, evolve and tools cases of
-    `tests/site/state.spec.tsx`; the bridge chain by
+    `tests/site/state.spec.ts`; the bridge chain by
     `tests/bridge.spec.ts`.
-- Styling systems: `packages/restyle/src/index.ts` is the ONE translator.
-  It reads and writes Solid only: `restyleSolid(code, system, name)` rewrites
-  the `class` and `style` attributes of a Solid file into named styles and
-  hands back the stylesheet the `.tsx` imports on `css` or `modules`
-  (`stylex` writes `stylex.create` with `{...stylex.props()}` on the
-  element), and `restyle(code, system)` is the two as one text, the sheet
-  under the code; `tailwind` returns the code untouched. A docs snippet is
-  written in Solid, so it reaches the rewriter as it is. Its data is
-  `virtual-dither-utilities`: `@dither-ui/restyle/utility-map` (node-side only: the Vite
-  plugin `build/utilities.ts`, and `rstack.config.ts` for the framework-free
-  specs) scans `UTILITY_SOURCES` (`build/utility-sources.ts`: `pages/docs` and
-  `entities`) with Tailwind's scanner and compiles every candidate with
-  Tailwind's compiler (theme inlined; the kit's `@theme inline` tokens and
-  dark variant read from `@dither-ui/kit/tailwind/kit.css`), keeping per class its
-  cascade index, its variant chains and declarations, plus the `@property`
-  initials. `compileUtilities(tokens, strict, map)` merges a class list in
-  Tailwind's order (so `px-2 p-4` cascades as Tailwind does), resolves every
-  `--tw-*` input to the end (a ring with an offset nests a dozen), folds
-  Tailwind's `@supports (color: color-mix(...))` guard into its rule (every
-  supported browser passes it), simplifies `calc()`s and drops no-op shadows;
-  `map` defaults to the docs' vocabulary, and the kit layer generator's spec
-  passes the kit's (`buildUtilityMap(root, ["@dither-ui/kit/solid",
-  "@dither-ui/kit/tailwind"])`). StyleX comes out as its compiler takes it: a
-  pseudo-element is a top-level key holding its own properties
-  (`"::placeholder": { color }`), vendor properties are spelled
-  `WebkitLineClamp`. Unknown classes stay classes (the kit stylesheet covers
-  them); for StyleX so does any class whose rule needs a selector it cannot
-  express, a custom property or `!important`, and a dynamic binding only
-  becomes `attrs()` arguments when its shape allows (literal / ternary / `&&`
-  / array / object; a ternary or `&&` takes any condition, an empty branch is
-  `null`, an array converts whole or not at all). In every target only the
-  literals in class position are named (a ternary's arms, the right of `&&`,
-  array items, object keys), so a condition's string (`view === 'grid'`) stays
-  a value. Names come from the element (`stack`, `row`, `grid`, `layer`,
-  `frame`, `box`, `text`, a component's name without `Dither`, a literal's
-  first utility), one per distinct rule set, inline `style` folded into the
-  element's rule. The preference (`shared/lib/restyle.ts`'s signal,
-  localStorage `dither-styling`) is shared by the docs and the Studio.
+- Styling systems: `packages/restyle/src/index.ts` is the ONE translator
+  (its contract in `packages/restyle/AGENTS.md`).
+  `restyleSvelte(code, system, name)` rewrites the `class` and `style`
+  attributes of a Svelte file into named styles and hands back the
+  stylesheet the `.svelte` file imports on `css` or `modules`; `tailwind`
+  returns the code untouched. A docs snippet and an exported frame are
+  written in Svelte with Tailwind classes, so they reach the rewriter as
+  they are. Its data is `virtual-dither-utilities`, compiled by
+  `@dither-ui/restyle/utility-map` from `UTILITY_SOURCES`
+  (`build/utility-sources.ts`: `pages/docs` and `entities`) through the
+  Vite plugin `build/utilities.ts` (and `rstack.config.ts` for the
+  framework-free specs). The preference (`shared/lib/restyle.ts`'s value
+  and watchers, read reactively through `shared/lib/styling-choice.ts`;
+  localStorage `dither-styling`, a stored value no longer offered falling
+  back to `tailwind`) is shared by the docs and the Studio.
   `code.get { id, styling? }` and the `get_code` tool return the component
   restyled (`tailwind` default, junk fails); the export dialog's `styling`
   control does the same for the copy and the download. New vocabulary is
   picked up by the next build or dev server start. The docs' Run plays the
-  restyled example in any system, StyleX through
-  `widgets/source/model/stylex.ts`. Pinned by
-  `packages/restyle/tests/restyle.spec.ts`, `tests/stylex-coverage.spec.ts`
-  (every docs snippet written as StyleX leaves no Tailwind class; only a
-  snippet's own CSS hooks stay classes), `tests/site/solid-code.spec.tsx`
-  (a file and a fragment in each system), and the export and `code.get` cases in
-  `tests/site/codegen.spec.tsx` and `state.spec.tsx`.
+  restyled example in any system. Pinned by
+  `packages/restyle/tests/restyle.spec.ts`, `tests/styling-coverage.spec.ts`,
+  `tests/site/svelte-code.spec.ts` (a Svelte file and a fragment in each
+  system, as written, and what Svelte's compiler reads),
+  `tests/site/docs-snippets.spec.ts` (every snippet compiles in each
+  system) and the export and `code.get` cases in
+  `tests/site/codegen.spec.ts` and `state.spec.ts`.
 - SVG: a frame (or the selection, each frame at its place) as a layered
   SVG a design tool keeps editing (Figma, Illustrator, Sketch, Penpot),
   read off the frame as drawn (`surfaceOf`) at the canvas's zoom by
@@ -633,7 +660,7 @@ around this tree (entries, routes, the build, how Solid is written) is
   id? | ids? }` (the selection by default; malformed ids refused, a frame
   not drawn fails) answers `{ ids, file: svg/<name>.svg, svg }`, the
   `export_svg` tool. Pinned by `tests/svg.spec.ts` (the writer and a known
-  frame), `tests/site/svg-export.spec.tsx` (a frame of each chart type
+  frame), `tests/site/svg-export.spec.ts` (a frame of each chart type
   and widget kind, a screen's layers, the selection, the command) and the
   `svg.export` row of `tests/site/agent-commands.spec.ts`.
 - Clock for drivers: `clock.seek { seconds? }` / `clock.release` hold or
@@ -663,7 +690,7 @@ around this tree (entries, routes, the build, how Solid is written) is
   (default 6; a reel's default is its length), fps 24|30|60, theme
   dark|light. Pinned by
   `tests/composition.spec.ts`, the `video.export` case in
-  `tests/site/state.spec.tsx`, and the file case in `tests/bridge.spec.ts`.
+  `tests/site/state.spec.ts`, and the file case in `tests/bridge.spec.ts`.
 - Reel: a frame that plays other frames in order. `ReelModel`
   (`entities/widget`: `{ kind: "reel", clips: [{ id, seconds, transition: {
   kind: cut|dissolve|wipe-right|wipe-left|wipe-down|wipe-up, seconds, cell,
@@ -701,7 +728,7 @@ around this tree (entries, routes, the build, how Solid is written) is
   kind/seconds/cell per clip, reorders, removes, adds from a picker. Pinned
   by `tests/reel.spec.ts` (timeline, model), `tests/site/carried-reel.spec.ts`
   (the store and the protocol) and the reel renderer cases of
-  `tests/site/render.spec.tsx` (on a seeked clock).
+  `tests/site/render.spec.ts` (on a seeked clock).
 - Film: a reel with a camera, callouts, chapters and a score. Each clip
   carries `camera: [{ t, x, y, zoom, tilt }]` (t 0-1 of the clip; the frame
   point looked at, 0-1; zoom 1 = the frame fitted, 0.25-8; tilt ±30
@@ -753,13 +780,13 @@ around this tree (entries, routes, the build, how Solid is written) is
   (chapters, camera moves, three callouts, score seed 7), its frames in a
   row under it. Pinned by `tests/reel.spec.ts` (the "film" cases),
   `tests/site/carried-reel.spec.ts`, the renderer cases of
-  `tests/site/render.spec.tsx` and `packages/dither-kit/tests/score.spec.ts`.
+  `tests/site/render.spec.ts` and `packages/dither-kit/tests/score.spec.ts`.
 - Keyboard map lives in `features/keyboard/useShortcuts.ts` (the canvas's
   keys in `useShortcuts`, the page's own in `usePanelShortcuts`, read
   through one table, `pageKeyOf`: ⌘K search, ⌘I the chat, ⌘B the
   sidebar from anywhere, ⌘⇧↑ / ⌘⇧↓ the chat before or after outside a
   field; the canvas's arrows nudge only without ⌘); every new shortcut
-  also gets a row in `ShortcutsHelp.tsx`. What a field is, where no
+  also gets a row in `features/keyboard/ShortcutsHelp.svelte`. What a field is, where no
   shortcut, Space-to-pan, `?`, a menu's arrows or the workbench's keys
   answer, is one rule, `isTyping` in `shared/lib/keys.ts`: an input, a
   textarea, a select, anything contenteditable; a button (a menu's items
@@ -771,12 +798,18 @@ around this tree (entries, routes, the build, how Solid is written) is
   selection; locked members remain stationary.
 - Toolbar hierarchy: project, insertion and panels in the title bar; the
   view, the selection's edit, data and export actions and Inspect in the
-  canvas bar (`widgets/toolbar/CanvasBar.tsx`, over the canvas's foot,
+  canvas bar (`widgets/toolbar/CanvasBar.svelte`, over the canvas's foot,
   always there, its keys disabled rather than removed). Project file
   import/export stays in the project menu.
 - Studio lifecycle watchers are singletons while the route is mounted:
   `startAutosave`/`startHistory` replace prior handles and StudioPage stops them
   on unmount. Route revisits must not accumulate deep watchers.
+  StudioPage hydrates in a pre-effect, ahead of its children's mounts, so
+  a fresh document's frame is placed before the canvas measures itself
+  (the frame framed once it has), and opens the kept panel in `onMount`,
+  after the canvas measured without it. A watcher that skips its first
+  read is `watching` in
+  `entities/editor/model/watch.svelte.ts`, component-scoped.
 - A11y floor: icon-only buttons carry `aria-label` (+ `aria-pressed` for
   toggles); dialogs use `role="dialog" aria-modal`, close on Escape, focus on
   open and TRAP Tab — app dialogs wrap their panel in the kit's
@@ -831,8 +864,8 @@ around this tree (entries, routes, the build, how Solid is written) is
   frame's name (its move grip) standing over that reach. That key is
   unseen: the canvas draws the selection's outline, the handles (8px at
   any zoom), the snap guides and the marquee in ONE SVG layer over the
-  frames, in screen px, taking no press (`widgets/canvas/Overlay.tsx`,
-  strokes `non-scaling`; the canvas cases of `tests/site/render.spec.tsx`). A menu
+  frames, in screen px, taking no press (`widgets/canvas/Overlay.svelte`,
+  strokes `non-scaling`; the canvas cases of `tests/site/render.spec.ts`). A menu
   opened at a point moves in from the window's edge (`inView`, the kit's
   engine). Keys shown on hover show on a screen without hover
   (`[@media(hover:none)]`). A press is the key's own `:active` (WebKit on
@@ -944,38 +977,37 @@ around this tree (entries, routes, the build, how Solid is written) is
   `AGENTS.md`, `pages/landing/chapters.css`): its keys, picked segments,
   cards and panels are fills on one raised ground, never rings or tags;
   its only hairlines are the frame's.
-- Entry (`src/entry-client.tsx`) mounts the app with SolidStart's
-  `mount`, which takes the prerendered page over in place where the
-  address is the one it was rendered at (`renderedAt`: a static host's
-  trailing slash is that address) and renders it anew over its bytes
-  elsewhere: the prerendered page is what a crawler reads and what paints
-  first, and kit components gate on measured state (chart `ctx.ready`,
-  mount flags), settling after the take-over. The display face is preloaded with each page's
-  HTML, and each page's head carries the site's speculation rules
+- The app hydrates the prerendered page whole (standard SvelteKit, no
+  islands: the user's call), save the landing's parts whose code comes
+  later (`pages/landing/Later.svelte`), each hydrated in place as it
+  nears; before it does, `hooks.client.ts`'s `init`
+  installs the hand, sends a legacy hash address to its route and waits
+  for the page's stylesheets (`app/sheets-ready.ts`). The prerendered
+  page is what a crawler reads and what paints first, and kit components
+  gate on measured state (chart `ctx.ready`, mount flags), settling after
+  hydration. The display face is preloaded with each page's HTML, and
+  each page's head carries the site's speculation rules
   (`speculationRules` in `app/page-reveal.ts`: the landing and the docs
   rendered ahead when a pointer rests on a link to them, the Studio only
   fetched, the cards' renderer, the player and the kit's sources never;
   Chromium only, and off under DevTools), both set by the shell
-  (`src/entry-server.tsx`). `tests/first-paint.spec.ts`.
-- Docs sections are DIRECT children of `.docs-flow` (`pages/docs/DocsPack.tsx`,
-  the flow's island): each is prerendered as its own page
-  (`routes/docs/[section].tsx`), which holds only its section's pack
+  (`app/shell.ts`, stamped by `hooks.server.ts`). `tests/first-paint.spec.ts`.
+- Docs sections are DIRECT children of `.docs-flow` (`pages/docs/DocsPack.svelte`,
+  the flow): each is prerendered as its own page
+  (`routes/docs/[section]/+page.svelte`), which holds only its section's pack
   (`docs/packs.ts`, `packOf`), the pack's other sections held back in the
   bytes by the flow's rule (`pages/AGENTS.md`, Wayfinding): a new pack is
   a row in `DOCS` (`docs/groups.ts`) and its loader, every section a
   pack's `DocSection`.
   New section wrappers must stay direct children of `.docs-flow`.
-- Static pages and islands (`shared/lib/island.tsx`; the contract is
-  `../AGENTS.md`'s): `Static` is the ONE boundary between a page's bytes
-  and its script, `islands({...})` the ONE table of a page's islands, and
-  an island is a module of the page's slice (`pages/landing/InsideArt.tsx`,
-  `pages/docs/DocsHeader.tsx`) or of `shared/ui` (`AdSlot`), never a
-  slice's index, since its chunk's stylesheets are read by its module's
-  id. Rendered in a browser (a spec, a page rendered anew) an island is a
-  lazy part. Islands share the page's module state (the styling, the
-  sounds, the theme) as one app does. What moves on a static page's bytes
-  (the rise, the scroll scenes, the press) needs no island: it is the
-  classes the server renders (Motion, below).
+- One app per page, its module state (the styling, the sounds, the
+  theme) shared by every part. What moves on a page's bytes (the rise,
+  the scroll scenes, the press) is the classes the server renders
+  (Motion, below); a browser-only heavy part (a shader, the model
+  parsers) loads with `{#await import(...)}` once `onMount` opens its
+  `{#if}`, so neither its chunk nor its work reaches the server render;
+  the landing's heavy parts come through `pages/landing/Later.svelte`
+  (`pages/AGENTS.md`).
 - Motion (the user's call: "I don't want any animations to be JS; I want
   them to be no JS and be class names"): every motion of the site's own
   is a class's CSS, a transition, `@keyframes` or a scroll-driven
@@ -985,7 +1017,7 @@ around this tree (entries, routes, the build, how Solid is written) is
   before 26, Firefox) and a page with no script all see the end state, and
   nothing waits hidden for the app. A script may toggle the class or the
   attribute a motion keys on (the menu's `data-phase`, the car's
-  `data-driving`) and pause or play the kit's canvas art (`drive.ts`,
+  `data-driving`) and pause or play the kit's canvas art (`drive.svelte.ts`,
   `coverPage`); it never moves anything itself. What a stylesheet cannot
   drive alone (a sheet dragged under a finger, a spring from its velocity,
   a ground travelling from link to link) is dropped. The kit's dithered
@@ -1015,10 +1047,10 @@ around this tree (entries, routes, the build, how Solid is written) is
   `.rise-open` (the first screen's) 900ms as the page opens, the words 60ms
   apart, then the blocks 90ms apart. On a page that turns with the reader's theme (`TURNS_WITH_THEME`
   in `pages/docs/heads.ts`: the docs and the Studio) `THEME_HEAD_SCRIPT`
-  (`shared/lib/useTheme.ts`, reading `STORAGE_KEYS.theme`) sets the
+  (`shared/lib/theme.ts`, reading `STORAGE_KEYS.theme`) sets the
   stored theme on `<html>` before the first paint, so a reader in light
   never meets the dark bytes until the app mounts. The theme toggle
-  (`useTheme`'s `turn`) starts the one view transition of the `theme`
+  (`useTheme`'s `turn`, `shared/lib/useTheme.svelte.ts`) starts the one view transition of the `theme`
   type (`THEME_TURN`; where the browser has typed view transitions and
   motion is welcome, else it turns at once), and the stylesheet prints the
   new theme in over the old one through the 16 ranks, 4px cells, 480ms.
@@ -1040,12 +1072,15 @@ around this tree (entries, routes, the build, how Solid is written) is
   worker's rules are pure: `strategyFor` reads URLs against the SITE's
   root, since the app's assets live outside its scope and every fetch a
   controlled page makes reaches the worker (pages network first;
-  `_build/assets/` cache first, being named by content; the site's other files
+  `_app/immutable/` and the sprite's `_build/assets/`, both named once in
+  `shared/config/hashed.ts`, cache first, being named by content; the site's other files
   stale while revalidating; non-GET, range reads, other origins,
   `trailer/`, `og/`, `embed/`, `oembed/`, `play/` and the worker itself
   left to the network), `pageAssets` (what the app's page loads, kept at
   install with the build's own list of the Studio's chunks, `buildKeep`,
-  which `build/standalone.ts` defines as it builds the worker),
+  which `build/standalone.ts` defines as it builds the worker: the client's
+  entries but any that holds another route's `+page.svelte`, and all the
+  Studio's route reaches),
   versioned cache names (a new `OFFLINE.version` drops the
   old), `inApp`, `strayScope` (a registration whose scope is not the
   app's: the first PWA build registered at the site's root, and a browser
@@ -1057,14 +1092,14 @@ around this tree (entries, routes, the build, how Solid is written) is
   worker's events (types of its own: the DOM and WebWorker libs cannot
   meet in one program) and is built alone as a classic script
   (`build/standalone.ts`), at the site's root. Guarded by
-  `tests/install.spec.ts` and `tests/site/worker-player.spec.tsx`.
+  `tests/install.spec.ts` and `tests/site/worker-player.spec.ts`.
 - `shared/ui/mascot.ts` is the mascot's one table (the brand's diamond
   come alive, ORIGINAL: an 11x15 cell grid, the body printed through the
   Bayer thresholds, an eye hole beside an ember optic that never shuts,
   the mark's ember heart and antenna tips;
   poses idle, blink, hop, wave and fly, where the antennae fold into a
   rotor whose `turn` steps it round; `mascotParts` hands its parts, a
-  row up off the ground, to the sprite); `Mascot.tsx` draws it as a
+  row up off the ground, to the sprite); `Mascot.svelte` draws it as a
   decorative SVG in `currentColor` of the sprite's parts (antennae or
   each rotor turn, body, feet, a lid on the eye), posed by `data-pose`
   and `data-alive` and moved by `Mascot.css` alone, no timer: standing a
@@ -1085,7 +1120,7 @@ around this tree (entries, routes, the build, how Solid is written) is
   inlined sheet weighed on every page more than the inline glyphs it
   replaced. `ToolMark`, `BrandMark` (its own mark; another grid's
   `cells` draws its runs inline), `Mascot` and, through the kit's
-  `IconSprite` context `app.tsx` provides, every `DitherIcon` on a site
+  `IconSprite` context `routes/+layout.svelte` provides, every `DitherIcon` on a site
   page `<use>` it. What is drawn to an image or exported draws its own
   paths (`IconSprite` set back to `null`): a docs demo and its workbench
   (`DemoCard`), every Studio frame (`FrameRenderer`). Guarded by
@@ -1096,7 +1131,7 @@ around this tree (entries, routes, the build, how Solid is written) is
   brand's diamond on the door, ember tail light, bone headlight, wheels
   whose spokes turn a step a frame), `drivenCells` seats the mascot in
   its cockpit (only what stands over the door line shows);
-  `MascotCar.tsx` draws them, its wheels turning while `driving` by
+  `MascotCar.svelte` draws them, its wheels turning while `driving` by
   `MascotCar.css` alone, as the rotor steps: `cells.ts`'s `stepCells`
   splits the wheel turns into what they share (drawn once) and each
   turn's own cells (a `.car-turn` group, `--turn` its place), shown for
@@ -1107,7 +1142,7 @@ around this tree (entries, routes, the build, how Solid is written) is
   seeded; the build serves it at `CAPTURE_PATH` (the `siteFiles` plugin,
   never a copy in `public/`) and the docs' World
   section prints it. Read by `tests/splats.spec.ts`.
-- `shared/ui/AdSlot.tsx` never evaluates the EthicalAds client on the
+- `shared/ui/AdSlot.svelte` never evaluates the EthicalAds client on the
   critical path: the slot loads only when it approaches the viewport AND the
   document is loaded plus a beat (8s-after-load safety net), and the aside it
   lives in is `display: none` under lg — phones never fetch it. The gate is
@@ -1158,5 +1193,5 @@ around this tree (entries, routes, the build, how Solid is written) is
   the sanitized per-preview workspace, captures, the agent hand-off
 - `widgets/source/AGENTS.md` — the docs previews' source files: the
   example, the kit's own files, tokens and prompt as tabs; edit, Run in
-  the page (Solid's compiler, types removed, linked to the page's Solid
+  the page (Svelte's compiler, types removed, linked to the page's Svelte
   and the kit), download as a zip

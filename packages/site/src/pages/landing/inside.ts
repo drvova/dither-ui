@@ -5,8 +5,8 @@
 // running between the tab and the agent in the ember; its own
 // character (the kit's seeded avatar of its title, in its ink) standing on
 // the strip's foot, its name in the pixel face, two lines and its link. The
-// card is the page's bytes; its strip and its character are an island
-// (`InsideArt`), named by the card's `name`. Framework-free.
+// card is the page's bytes; its strip and its character are drawn by
+// `InsideArt`, named by the card's `name`. Framework-free.
 import type { PixelColor, ScreenKind } from "@dither-ui/kit/engine"
 import { assetPath, routePath } from "@/shared/lib/routes"
 
@@ -37,7 +37,7 @@ export const INSIDE: readonly InsideCard[] = [
     ink: "orange",
     screen: "line",
     art: "tone",
-    text: "An infinite canvas to play with screens of kit parts. Export a frame as Solid, a PNG or an MP4, then go again.",
+    text: "An infinite canvas to play with screens of kit parts. Export a frame as Svelte, a PNG or an MP4, then go again.",
     link: { label: "Open the studio", href: routePath("/studio") },
   },
   {

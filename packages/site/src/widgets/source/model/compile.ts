@@ -1,9 +1,10 @@
-// The compiler half of Run: a Solid `.tsx` file or a TypeScript module turned
-// into something the page can evaluate, with Solid's own compiler (Babel's
-// browser build and `babel-preset-solid`, fetched the first time a reader
-// runs: `compiler()`), its types removed and its imports and exports linked
-// into a plain function body that receives its imports from the page. Pure
-// but for that fetch: strings in, strings out; `run.ts` evaluates.
+// The compiler half of Run: a Svelte component (`.svelte`) or a TypeScript
+// module (`.ts`, `.svelte.ts`) turned into something the page can evaluate,
+// with Svelte's own compiler (`svelte/compiler`, fetched the first time a
+// reader runs: `compiler()`): its types removed, its runes compiled, and its
+// imports and exports linked into a plain function body that receives its
+// imports from the page. Pure but for that fetch: strings in, strings out;
+// `run.ts` evaluates.
 
 /** One problem, located in the file that has it. */
 export interface Problem {
@@ -31,67 +32,114 @@ export interface Compiled {
 /** A file's source in, the same file ready to evaluate out. */
 export type Compile = (file: string, source: string) => Compiled
 
+/** The component a TypeScript module is wrapped in, so Svelte's compiler
+ * strips its types and compiles its runes as a module script; it is cut
+ * from the output. */
+const WRAPPER = "__dither_module"
+
+// An ES module's top-level statements as Svelte's printer writes them, each
+// from a line's start: `import … from "…";`, `import "…";`, `export …`.
+const IMPORT = /^import\s+(?:([^;"'`]*?)\s+from\s+)?(["'])([^"'\n]+)\2;?[ \t]*$/gm
+const EXPORT_FROM = /^export\s+(\*|\{[\s\S]*?\})\s+from\s+(["'])([^"'\n]+)\2;?[ \t]*$/gm
+const EXPORT_LIST = /^export\s+\{([\s\S]*?)\};?[ \t]*$/gm
+const EXPORT_DECL =
+  /^export\s+(default\s+)?(async\s+function\*?|function\*?|class|const|let|var)\s+([A-Za-z_$][\w$]*)/gm
+const EXPORT_DEFAULT = /^export\s+default\s+/gm
+
+/** `a, b as c` as `[name, alias]` pairs. */
+const specifiers = (list: string): [string, string][] =>
+  list
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((s) => {
+      const [name, as] = s.split(/\s+as\s+/).map((x) => x.trim())
+      return [name, as ?? name]
+    })
+
+const live = (exported: string, read: string) =>
+  `Object.defineProperty(exports, ${JSON.stringify(exported)}, { enumerable: true, configurable: true, get: () => ${read} });`
+
+/** A compiled ES module as a function body: every import a `require`, every
+ * export a live getter on `exports` (defined first, so a module read
+ * through a cycle reads what it has made so far), `import.meta` read from
+ * `__meta`. */
+export function linkModule(file: string, code: string): Compiled {
+  const imports: Compiled["imports"] = []
+  const head: string[] = []
+  let n = 0
+  let body = code.replace(IMPORT, (_, clause: string | undefined, __, spec: string) => {
+    const names: string[] = []
+    const mod = `__import${n++}`
+    const lines = [`const ${mod} = require(${JSON.stringify(spec)});`]
+    for (const part of (clause ?? "").match(/\*\s+as\s+[\w$]+|\{[\s\S]*?\}|[\w$]+/g) ?? []) {
+      if (part.startsWith("*")) lines.push(`const ${part.split(/\s+/).pop()} = ${mod};`)
+      else if (part.startsWith("{"))
+        for (const [name, local] of specifiers(part.slice(1, -1))) {
+          names.push(name)
+          lines.push(`const ${local} = ${mod}[${JSON.stringify(name)}];`)
+        }
+      else {
+        names.push("default")
+        lines.push(`const ${part} = ${mod}.default;`)
+      }
+    }
+    imports.push({ spec, names })
+    return lines.join(" ")
+  })
+  body = body.replace(EXPORT_FROM, (_, what: string, __, spec: string) => {
+    const mod = `__import${n++}`
+    const load = `const ${mod} = require(${JSON.stringify(spec)});`
+    if (what === "*") {
+      imports.push({ spec, names: [] })
+      return `${load} for (const k of Object.keys(${mod})) if (k !== "default" && !(k in exports)) ${live("k", `${mod}[k]`).replace('"k"', "k")}`
+    }
+    const names = specifiers(what.slice(1, -1))
+    imports.push({ spec, names: names.map(([name]) => name) })
+    return [load, ...names.map(([name, as]) => live(as, `${mod}[${JSON.stringify(name)}]`))].join(" ")
+  })
+  body = body.replace(EXPORT_LIST, (_, list: string) => {
+    for (const [local, as] of specifiers(list)) head.push(live(as, local))
+    return ""
+  })
+  body = body.replace(EXPORT_DECL, (_, isDefault: string | undefined, kind: string, name: string) => {
+    head.push(live(isDefault ? "default" : name, name))
+    return `${kind} ${name}`
+  })
+  body = body.replace(EXPORT_DEFAULT, () => "exports.default = ")
+  body = body.replace(/\bimport\.meta\b/g, "__meta")
+  return { file, body: `${head.join("\n")}\n${body}`, imports }
+}
+
 let loading: Promise<Compile> | null = null
 
-/** Solid's compiler, fetched once. */
+/** Svelte's compiler, fetched once. */
 export function compiler(): Promise<Compile> {
-  loading ??= Promise.all([import("@babel/standalone"), import("babel-preset-solid")]).then(([babel, preset]) => {
-    const solid = preset.default
-    return (file, source) => {
-      const imports: Compiled["imports"] = []
-      let code: string | null | undefined
-      try {
-        code = babel.transform(source, {
-          filename: file,
-          babelrc: false,
-          configFile: false,
-          sourceType: "module",
-          // Solid's JSX for a browser, mounted by the page (never hydrated)
-          presets: [
-            [solid, { generate: "dom", hydratable: false }],
-            ["typescript", { isTSX: /\.tsx$/.test(file), allExtensions: true, allowDeclareFields: true }],
-          ],
-          plugins: [
-            {
-              visitor: {
-                // `import.meta` has no place in a function body: it is read from `__meta`
-                MetaProperty(path) {
-                  if (path.node.meta?.name === "import") path.replaceWith(babel.packages.types.identifier("__meta"))
-                },
-                // the names a file imports, type-only ones aside (the preset drops those)
-                ImportDeclaration(path) {
-                  if (path.node.importKind === "type") return
-                  const names = (path.node.specifiers ?? [])
-                    .filter((s) => s.importKind !== "type")
-                    .map((s) =>
-                      s.type === "ImportDefaultSpecifier"
-                        ? "default"
-                        : s.type === "ImportSpecifier"
-                          ? (s.imported?.name ?? s.imported?.value ?? "")
-                          : "",
-                    )
-                    .filter(Boolean)
-                  imports.push({ spec: path.node.source!.value, names })
-                },
-              },
-            },
-            // every module a file is given is an ES module's exports: no CommonJS guessing
-            ["transform-modules-commonjs", { importInterop: "none" }],
-          ],
-        }).code
-      } catch (e) {
-        const err = e as { message: string; loc?: { line: number; column: number } }
-        // Babel leads with the file and trails with the place and a frame of the code
-        const message = err.message
-          .split("\n")[0]
-          .replace(/^.*?: /, "")
-          .replace(/\s*\(\d+:\d+\)$/, "")
-        throw new CompileError([
-          { file, line: err.loc?.line, column: err.loc ? err.loc.column + 1 : undefined, message },
-        ])
-      }
-      return { file, body: code ?? "", imports }
+  loading ??= import("svelte/compiler").then(({ compile }) => (file: string, source: string): Compiled => {
+    const module = !file.endsWith(".svelte")
+    let code: string
+    try {
+      code = compile(module ? `<script module lang="ts">\n${source}\n</script>` : source, {
+        filename: module ? `${WRAPPER}.svelte` : file,
+        generate: "client",
+        // a component's own <style> comes with it, scoped
+        css: "injected",
+        runes: true,
+      }).js.code
+    } catch (e) {
+      const err = e as { message: string; start?: { line: number; column: number } }
+      throw new CompileError([
+        {
+          file,
+          // a module was compiled one line down, inside its wrapper
+          line: err.start ? err.start.line - (module ? 1 : 0) : undefined,
+          column: err.start ? err.start.column + 1 : undefined,
+          message: err.message.split("\n")[0].replace(/\s*https:\/\/svelte\.dev\/\S+$/, ""),
+        },
+      ])
     }
+    if (module) code = code.slice(0, code.indexOf(`export default function ${WRAPPER}(`))
+    return linkModule(file, code)
   })
   loading.catch(() => (loading = null))
   return loading

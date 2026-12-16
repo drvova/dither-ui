@@ -5,7 +5,7 @@
 // start/restart/teardown steps. A component supplies only its per-frame
 // `render`; a framework's runtime supplies the elements and calls `mount`,
 // `start`, `pausedChanged` and `dispose` from its own lifecycle
-// (`solid/runtime/surface.ts`). Making a loop touches nothing, so it is safe while rendering on a
+// (`svelte/runtime/surface.svelte.ts`). Making a loop touches nothing, so it is safe while rendering on a
 // server; everything that listens starts at `mount`.
 
 import { directedTime, isDirected, onSeek } from "./clock"

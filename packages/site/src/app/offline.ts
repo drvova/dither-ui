@@ -3,6 +3,7 @@
 // request, and the registration the app makes once it has loaded. The
 // rules are pure so the tests can read them; the worker only wires them to
 // its events.
+import { APP_HASHED, SITE_HASHED } from "../shared/config/hashed.ts"
 
 /** The app the site installs as: the Studio, at this path under the site
  * (the landing and the docs stay pages of the web). The worker's scope, the
@@ -41,9 +42,8 @@ type Ask = { method: string; mode: string; range: boolean }
  * worker itself. */
 const PASS = /^(trailer|og|embed|oembed|play)\/|^sw\.js$/
 
-/** Where a build puts the files it names by their content, under the site:
- * the build's `_build/assets/`. */
-const HASHED = /^_build\/assets\//
+/** Where a build puts the files it names by their content, under the site. */
+const HASHED = (path: string) => path.startsWith(APP_HASHED) || path.startsWith(SITE_HASHED)
 
 /** The build's own list of the app's files, as paths under the site: a
  * build that knows what the app loads after its page (the chunks it imports
@@ -61,7 +61,7 @@ export function strategyFor(url: URL, site: URL, ask: Ask): Strategy {
   const path = url.pathname.slice(site.pathname.length)
   if (PASS.test(path)) return "network"
   if (ask.mode === "navigate") return "page"
-  if (HASHED.test(path)) return "static"
+  if (HASHED(path)) return "static"
   return "asset"
 }
 
@@ -75,7 +75,7 @@ export function pageAssets(html: string, page: URL, site: URL): string[] {
     // a sprite's symbols are one file (`#id` names a part of it)
     url.hash = ""
     if (url.origin === site.origin && url.pathname.startsWith(site.pathname)) {
-      if (HASHED.test(url.pathname.slice(site.pathname.length))) found.add(url.href)
+      if (HASHED(url.pathname.slice(site.pathname.length))) found.add(url.href)
     }
   }
   return [...found]

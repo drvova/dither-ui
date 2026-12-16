@@ -1,10 +1,11 @@
-// The rewriter: Solid code in the reader's styling system (no framework is
-// loaded here; the reader's own choice of system lives in the site). Snippets
-// and Studio exports reach it as Solid with Tailwind classes; `restyle`
-// rewrites one so the same look is written in vanilla CSS (a stylesheet the
-// file imports), CSS Modules or StyleX, from the declarations Tailwind's compiler gives each class
-// (`virtual-dither-utilities`, built by `utility-map.ts`). Classes the map
-// does not know stay classes — the kit's own stylesheet covers them.
+// The rewriter: Tailwind-classed code in the reader's styling system (no
+// framework is loaded here; the reader's own choice of system lives in the
+// site). `restyle` rewrites a snippet so the same look is written in vanilla
+// CSS (a stylesheet the file imports) or CSS Modules, from the declarations
+// Tailwind's compiler gives each class (`virtual-dither-utilities`, built by
+// `utility-map.ts`). Classes the map does not know stay classes — the kit's
+// own stylesheet covers them. It reads Svelte files and fragments
+// (`restyleSvelte`).
 import UTILITIES from "virtual-dither-utilities"
 
 export type UtilityRule = { chain: string[]; decl: [string, string][] }
@@ -14,13 +15,12 @@ export type UtilityMap = {
   props: Record<string, string>
 }
 
-export const STYLINGS = ["tailwind", "css", "modules", "stylex"] as const
+export const STYLINGS = ["tailwind", "css", "modules"] as const
 export type Styling = (typeof STYLINGS)[number]
 export const STYLING_LABELS: Record<Styling, string> = {
   tailwind: "Tailwind",
   css: "CSS",
   modules: "Modules",
-  stylex: "StyleX",
 }
 export const isStyling = (v: unknown): v is Styling => STYLINGS.includes(v as Styling)
 
@@ -33,8 +33,6 @@ type Compiled = {
   rest: string[]
 }
 
-/** `&:hover`, `&::before`, `&:not(:last-child)`: a selector StyleX can say. */
-const SIMPLE_SELECTOR = /^&(::?[\w-]+(\([^()]*\))?)+$/
 const TW_VAR = "var(--tw-"
 /** Tailwind's guard around a `color-mix()` value: every browser the kit
  * supports passes it, so the value joins its rule and the fallback before
@@ -98,27 +96,15 @@ function simplify(prop: string, value: string): string {
   return value
 }
 
-/** The declarations a class string stands for, in Tailwind's cascade order.
- * `strict` (StyleX) sends classes whose rules need a selector StyleX cannot
- * express, a custom property or `!important` to `rest` instead. `map` is the
- * vocabulary (the docs' by default; the kit layer generator passes the kit's). */
-export function compileUtilities(tokens: string[], strict = false, map: UtilityMap = UTILITIES): Compiled {
+/** The declarations a class string stands for, in Tailwind's cascade order. */
+export function compileUtilities(tokens: string[], map: UtilityMap = UTILITIES): Compiled {
   const seen = new Set<string>()
   const known: string[] = []
   const rest: string[] = []
   for (const t of tokens) {
     if (!t || seen.has(t)) continue
     seen.add(t)
-    const rules = map.rules[t]
-    const expressible =
-      !!rules &&
-      (!strict ||
-        rules.every(
-          (r) =>
-            r.chain.every((item) => item.startsWith("@") || SIMPLE_SELECTOR.test(item)) &&
-            r.decl.every(([k, v]) => (!k.startsWith("--") || k.startsWith("--tw-")) && !v.includes("!important")),
-        ))
-    ;(expressible ? known : rest).push(t)
+    ;(map.rules[t] ? known : rest).push(t)
   }
   known.sort((a, b) => map.order[a] - map.order[b])
   const chains = new Map<string, { chain: string[]; decl: Map<string, string> }>()
@@ -151,7 +137,7 @@ export function compileUtilities(tokens: string[], strict = false, map: UtilityM
 
 type Named = { name: string; compiled: Compiled }
 
-export const camel = (s: string) => s.replace(/[^A-Za-z0-9]+(.)?/g, (_, c?: string) => (c ? c.toUpperCase() : ""))
+const camel = (s: string) => s.replace(/[^A-Za-z0-9]+(.)?/g, (_, c?: string) => (c ? c.toUpperCase() : ""))
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
 const HINTS: [RegExp, string][] = [
@@ -162,7 +148,7 @@ const HINTS: [RegExp, string][] = [
   [/^relative$/, "frame"],
 ]
 
-export function baseName(tag: string, tokens: string[]): string {
+function baseName(tag: string, tokens: string[]): string {
   if (/^[A-Z]/.test(tag)) return lowerFirst(tag.replace(/^Dither/, "")) || "item"
   if (tag === "div" || tag === "span") {
     for (const [re, name] of HINTS) if (tokens.some((t) => re.test(t))) return name
@@ -171,7 +157,16 @@ export function baseName(tag: string, tokens: string[]): string {
   return camel(tag)
 }
 
-export class Names {
+class Names {
+  /** What a CSS Module is read as: `styles`, unless the file's code
+   * already names something so (then `styles2`, and up). */
+  readonly module: string
+  constructor(code: string) {
+    const said = code.replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "")
+    let name = "styles"
+    for (let n = 2; new RegExp(`(?<![\\w$.])${name}(?![\\w$])`).test(said); n++) name = `styles${n}`
+    this.module = name
+  }
   private styles: Named[] = []
   private byKey = new Map<string, string>()
   private used = new Set<string>()
@@ -194,7 +189,10 @@ export class Names {
 
 const STRING_RE = /'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g
 
-type Attr = { start: number; end: number; value: string; braces: boolean }
+/** An attribute among a tag's: where it stands, its value's text, whether
+ * that is not one plain string (`braces`) and whether it is written as an
+ * expression, `name={…}` (`expr`). */
+type Attr = { start: number; end: number; value: string; braces: boolean; expr: boolean }
 
 const parseInline = (style: string): [string, string][] =>
   style
@@ -261,58 +259,24 @@ function partsOf(list: string): [number, string][] {
 
 /** The expression of a dynamic class binding with its class strings named:
  * each one with known utilities becomes a style, referenced the way the
- * target spells it. `lossy` says a literal also held classes the target
- * could not take. */
-function nameLiterals(expr: string, names: Names, target: Target): { expr: string; found: boolean; lossy: boolean } {
+ * target spells it. */
+function nameLiterals(expr: string, names: Names, target: Target): { expr: string; found: boolean } {
   let found = false
-  let lossy = false
   const classes = classPositions(expr)
   const out = expr.replace(STRING_RE, (all, single: string | undefined, double: string | undefined, at: number) => {
     if (!classes.has(at)) return all
     const text = single ?? double ?? ""
     const tokens = text.split(/\s+/).filter(Boolean)
-    const compiled = compileUtilities(tokens, target === "stylex")
+    const compiled = compileUtilities(tokens)
     if (!compiled.chains.length) return all
     found = true
     const first = tokens.find((t) => !compiled.rest.includes(t)) ?? "style"
     const name = names.claim(camel(first), compiled)
     const kept = compiled.rest.join(" ")
-    if (kept) lossy = true
-    if (target === "stylex") return `styles.${name}`
-    if (target === "modules") return kept ? `styles.${name} + ' ${kept}'` : `styles.${name}`
+    if (target === "modules") return kept ? `${names.module}.${name} + ' ${kept}'` : `${names.module}.${name}`
     return `'${name}${kept ? " " + kept : ""}'`
   })
-  return { expr: out, found, lossy }
-}
-
-/** StyleX takes styles, not class strings: the common binding shapes become
- * `stylex.props` arguments; anything else keeps its class binding. A ternary
- * or `&&` takes any condition (comparisons with strings, calls, `||`): only
- * its branches must be named styles, and an empty string is no style. */
-function stylexArgs(expr: string): string[] | null {
-  const e = expr.trim()
-  if (/^\[[\s\S]*\]$/.test(e)) {
-    const items = splitTop(e.slice(1, -1)).map(stylexArgs)
-    return items.every(Boolean) ? items.flatMap((a) => a!) : null
-  }
-  if (/^\{[\s\S]*\}$/.test(e))
-    return splitTop(e.slice(1, -1)).map((pair) => {
-      const k = pair.indexOf(":")
-      return `${pair.slice(k + 1).trim()} && ${pair.slice(0, k).trim()}`
-    })
-  if (/^styles\.\w+$/.test(e)) return [e]
-  const arm = (x: string) => (/^styles\.\w+$/.test(x) ? x : /^(''|"")$/.test(x) ? "null" : null)
-  const at = topLevel(e)
-  if (at.question > 0 && at.colon > at.question) {
-    const yes = arm(e.slice(at.question + 1, at.colon).trim())
-    const no = arm(e.slice(at.colon + 1).trim())
-    return yes && no ? [`${e.slice(0, at.question).trim()} ? ${yes} : ${no}`] : null
-  }
-  if (at.and > 0) {
-    const yes = arm(e.slice(at.and + 2).trim())
-    return yes && yes !== "null" ? [`${e.slice(0, at.and).trim()} && ${yes}`] : null
-  }
-  return null
+  return { expr: out, found }
 }
 
 /** Where an expression's top-level ternary `?` and `:` and its last
@@ -341,31 +305,6 @@ function topLevel(e: string): { question: number; colon: number; and: number } {
   return at
 }
 
-function splitTop(list: string): string[] {
-  const parts: string[] = []
-  let depth = 0
-  let quote: string | null = null
-  let buf = ""
-  for (const c of list) {
-    if (quote) {
-      buf += c
-      if (c === quote) quote = null
-      continue
-    }
-    if (c === "'" || c === '"') quote = c
-    else if ("([{".includes(c)) depth++
-    else if (")]}".includes(c)) depth--
-    if (c === "," && depth === 0) {
-      parts.push(buf.trim())
-      buf = ""
-      continue
-    }
-    buf += c
-  }
-  if (buf.trim()) parts.push(buf.trim())
-  return parts
-}
-
 /* ------------------------------ emitters ---------------------------------- */
 
 function cssText(styles: Named[]): string {
@@ -383,97 +322,95 @@ function cssText(styles: Named[]): string {
   return blocks.join("\n")
 }
 
-type Cond = string | null | Map<string, Cond>
+/* ------------------------------ the rewrite ------------------------------- */
 
-/** `background-color` → `backgroundColor`; a vendor prefix is capitalized
- * the way StyleX spells it (`-webkit-line-clamp` → `WebkitLineClamp`). */
-const cssProp = (prop: string) => prop.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())
+// A file's classes go to a stylesheet it imports (plain, or a CSS Module
+// read as `styles.x`). A Svelte file is markup with scripts in it: its
+// classes are `class="…"` (whose text may hold `{expression}`s) or
+// `class={expression}` (a string, or Svelte's arrays and objects of
+// classes). Its scripts, styles, comments and expression tags are skipped;
+// the import goes in its instance script.
 
-function stylexObject(compiled: Compiled): Map<string, Cond> {
-  const root = new Map<string, Cond>()
-  for (const { chain, decl } of compiled.chains) {
-    // StyleX nests conditions per property: pseudo-classes first, then
-    // at-rules. A pseudo-element is a key of its own at the top, holding the
-    // properties it styles (`&:hover::before` → `"::before"`, then `:hover`).
-    const selector = chain
-      .filter((c) => !c.startsWith("@"))
-      .join("")
-      .replace(/&/g, "")
-    const element = selector.match(/::[\w-]+$/)?.[0]
-    const classes = (element ? selector.slice(0, -element.length) : selector).match(/:[\w-]+(\([^()]*\))?/g) ?? []
-    const keys = [...classes, ...chain.filter((c) => c.startsWith("@"))]
-    let tree = root
-    if (element) {
-      const had = root.get(element)
-      if (!(had instanceof Map)) root.set(element, (tree = new Map()))
-      else tree = had
-    }
-    for (const [prop, value] of decl) {
-      const name = cssProp(prop)
-      if (!keys.length) {
-        const had = tree.get(name)
-        if (had instanceof Map) had.set("default", value)
-        else tree.set(name, value)
-        continue
-      }
-      const top = tree.get(name)
-      let node: Map<string, Cond>
-      if (top instanceof Map) node = top
-      else {
-        node = new Map<string, Cond>([["default", typeof top === "string" ? top : null]])
-        tree.set(name, node)
-      }
-      for (let i = 0; i < keys.length; i++) {
-        const k = keys[i]
-        const had = node.get(k)
-        if (i === keys.length - 1) {
-          had instanceof Map ? had.set("default", value) : node.set(k, value)
-          break
-        }
-        if (had instanceof Map) node = had
-        else {
-          const next = new Map<string, Cond>([["default", typeof had === "string" ? had : null]])
-          node.set(k, next)
-          node = next
-        }
-      }
-    }
-  }
-  return root
-}
-
-const key = (k: string) => (/^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k))
-const WIDTH = 100
-
-function printCond(value: Cond, indent: string): string {
-  if (value === null) return "null"
-  if (typeof value === "string") return JSON.stringify(value)
-  const entries = [...value].map(([k, v]) => `${key(k)}: ${printCond(v, indent + "  ")}`)
-  const flat = `{ ${entries.join(", ")} }`
-  if (!flat.includes("\n") && indent.length + flat.length <= WIDTH) return flat
-  return `{\n${entries.map((e) => `${indent}  ${e},`).join("\n")}\n${indent}}`
-}
-
-export function stylexText(styles: Named[]): string {
-  const entries = styles.map(({ name, compiled }) => `  ${key(name)}: ${printCond(stylexObject(compiled), "  ")},`)
-  return `const styles = stylex.create({\n${entries.join("\n")}\n})`
-}
-
-/* ------------------------------ placement --------------------------------- */
-
-const STYLEX_IMPORT = `import * as stylex from "@stylexjs/stylex"`
-
-/* ------------------------------ Solid ------------------------------------- */
-
-// A Solid file is JSX in a module: its classes are `class="…"`,
-// `class={expression}` or one template literal of fixed classes and an
-// expression, a style a `<style>` block cannot hold. So the rules go to a
-// stylesheet the file imports (plain, or a CSS Module read as `styles.x`),
-// or to StyleX: `{...stylex.props(…)}` on an element, the class it gives on
-// a component (which merges `class` with its own).
-
-/** A stylesheet a restyled Solid file imports, beside it. */
+/** A stylesheet a restyled file imports, beside it. */
 export type Sheet = { file: string; text: string }
+
+/** A piece of a `class` written back: class names, or `{ expr }`. */
+type Piece = string | { expr: string }
+
+function rewriteTag(tag: string, attrs: string, names: Names, target: Target): string {
+  const classAttr = attrOf(attrs, "class")
+  const style = attrOf(attrs, "style")
+  const inline = style && !style.braces ? style : null
+  if (!classAttr && !inline) return attrs
+  const read = classAttr ? readClass(classAttr) : { fixed: "", holes: [] }
+
+  const tokens = read.fixed.split(/\s+/).filter(Boolean)
+  const compiled = compileUtilities(tokens)
+  if (inline) {
+    const base = compiled.chains.find((c) => !c.chain.length)
+    base
+      ? base.decl.push(...parseInline(inline.value))
+      : compiled.chains.unshift({ chain: [], decl: parseInline(inline.value) })
+  }
+  const own = compiled.chains.length ? names.claim(baseName(tag, tokens), compiled) : null
+  let changed = !!own
+  const holes = read.holes.map((h) => {
+    const bound = nameLiterals(h, names, target)
+    if (bound.found) changed = true
+    return { expr: bound.expr }
+  })
+  if (!changed) return attrs
+  const mine: Piece[] = own ? [target === "modules" ? { expr: `${names.module}.${own}` } : own] : []
+  const kept = compiled.rest.length ? [compiled.rest.join(" ")] : []
+  const part = writeClass([...mine, ...kept, ...holes])
+
+  const removed = [classAttr, inline].filter((a): a is Attr => !!a)
+  let out = attrs
+  for (const a of [...removed].sort((a, b) => b.start - a.start))
+    out = out.slice(0, a.start).replace(/\s+$/, "") + out.slice(a.end)
+  const prefix = attrs.slice(0, Math.min(...removed.map((a) => a.start))).replace(/\s+$/, "")
+  const remainder = out.slice(prefix.length)
+  return `${prefix} ${part}${remainder.trim() ? remainder : ""}`
+}
+
+/** A Svelte file (or fragment) written in `system`, and the stylesheet it
+ * then imports in its instance script: `<name>.css`, or `<name>.module.css`
+ * read as `styles` (or the first of `styles2`, `styles3`… the file leaves
+ * free). */
+export function restyleSvelte(code: string, system: Styling, name = "styles"): { code: string; sheet: Sheet | null } {
+  if (system === "tailwind") return { code, sheet: null }
+  const names = new Names(code)
+  // Each tag's attributes rewritten where they stand. Names are claimed in
+  // the order the file reads; the text is then rewritten from its end, so
+  // the offsets of the tags before each one still hold.
+  const tags = tagsOf(code)
+  const rewriteAt = (text: string, { at, name: tag }: { at: number; name: string }): string => {
+    const end = tagEnd(text, at)
+    if (end < 0) return text
+    const selfClose = text[end - 1] === "/"
+    const start = at + 1 + tag.length
+    const attrs = text.slice(start, selfClose ? end - 1 : end)
+    if (!/\b(class|style)=/.test(attrs)) return text
+    const next = rewriteTag(tag, attrs, names, system)
+    return next === attrs ? text : `${text.slice(0, start)}${next}${selfClose ? " /" : ""}${text.slice(end)}`
+  }
+  for (const t of tags) rewriteAt(code, t)
+  if (!names.all.length) return { code, sheet: null }
+  let out = code
+  for (const t of [...tags].reverse()) out = rewriteAt(out, t)
+  const file = system === "modules" ? `${name}.module.css` : `${name}.css`
+  const line = system === "modules" ? `import ${names.module} from "./${file}"` : `import "./${file}"`
+  return { code: addImport(out, line), sheet: { file, text: cssText(names.all) } }
+}
+
+/** A file (or fragment) in `system` as one text: its stylesheet, when it
+ * has one, follows the code under the sheet's file name. */
+export function restyle(code: string, system: Styling): string {
+  const out = restyleSvelte(code, system)
+  return out.sheet ? `${out.code.replace(/\s+$/, "")}\n\n/* ${out.sheet.file} */\n${out.sheet.text}` : out.code
+}
+
+/* ------------------------------ reading Svelte ---------------------------- */
 
 /** End (exclusive) of the string or template literal opened at `from`. */
 function literalEnd(code: string, from: number): number {
@@ -498,157 +435,117 @@ function braceEnd(code: string, from: number): number {
   return code.length
 }
 
-/** Where the JSX tag opened at `from` (its `<`) ends: the index of its `>`,
- * or -1 when what follows is not a tag (a comparison, a type argument). */
-function jsxTagEnd(code: string, from: number): number {
+/** End (exclusive) of an attribute's quoted value opened at `from`: an
+ * expression inside it may hold the quote. */
+function valueEnd(code: string, from: number): number {
+  const quote = code[from]
+  for (let i = from + 1; i < code.length; i++) {
+    if (code[i] === "{") i = braceEnd(code, i) - 1
+    else if (code[i] === quote) return i + 1
+  }
+  return code.length
+}
+
+/** Where each tag opens (its `<`) and its name, in reading order. */
+function tagsOf(code: string): { at: number; name: string }[] {
+  const out: { at: number; name: string }[] = []
+  for (let i = 0; i < code.length; i++) {
+    const c = code[i]
+    if (c === "{") i = braceEnd(code, i) - 1
+    else if (c !== "<") continue
+    else if (code.startsWith("<!--", i)) i = code.indexOf("-->", i) < 0 ? code.length : code.indexOf("-->", i) + 2
+    else {
+      const m = /^<([A-Za-z][\w.:-]*)(?=[\s/>])/.exec(code.slice(i, i + 80))
+      if (!m) continue
+      const end = tagEnd(code, i)
+      if (end < 0) continue
+      if (m[1] === "script" || m[1] === "style") {
+        const close = code.indexOf(`</${m[1]}>`, end)
+        i = close < 0 ? code.length : close + m[1].length + 2
+      } else {
+        out.push({ at: i, name: m[1] })
+        i = end
+      }
+    }
+  }
+  return out
+}
+
+/** The index of the `>` that ends the tag opened at `from`, or -1 when what
+ * follows is not a tag. */
+function tagEnd(code: string, from: number): number {
   for (let i = from + 1; i < code.length; i++) {
     const c = code[i]
-    if (c === '"' || c === "'") i = literalEnd(code, i) - 1
+    if (c === '"' || c === "'") i = valueEnd(code, i) - 1
     else if (c === "{") i = braceEnd(code, i) - 1
-    else if (c === "/" && code[i + 1] === "*") i = code.indexOf("*/", i) < 0 ? code.length : code.indexOf("*/", i) + 1
     else if (c === ">") return i
-    else if (c === "<" || c === ";") return -1
+    else if (c === "<") return -1
   }
   return -1
 }
 
-/** `name="…"` or `name={…}` among a JSX tag's attributes. */
-function jsxAttr(attrs: string, name: string): Attr | null {
+/** `name="…"` or `name={…}` among a tag's attributes. */
+function attrOf(attrs: string, name: string): Attr | null {
   for (let i = 0; i < attrs.length; i++) {
     const c = attrs[i]
-    if (c === '"' || c === "'") i = literalEnd(attrs, i) - 1
+    if (c === '"' || c === "'") i = valueEnd(attrs, i) - 1
     else if (c === "{") i = braceEnd(attrs, i) - 1
     else if (attrs.startsWith(`${name}=`, i) && (i === 0 || /\s/.test(attrs[i - 1]))) {
       const at = i + name.length + 1
       const braces = attrs[at] === "{"
-      const end = braces ? braceEnd(attrs, at) : literalEnd(attrs, at)
-      return { start: i, end, value: attrs.slice(at + 1, end - 1), braces }
+      const end = braces ? braceEnd(attrs, at) : valueEnd(attrs, at)
+      const value = attrs.slice(at + 1, end - 1)
+      return { start: i, end, value, braces: braces || value.includes("{"), expr: braces }
     }
   }
   return null
 }
 
-/** One `class` from its pieces: class names as text, an expression as `${…}`. */
-function jsxClass(pieces: string[]): string {
-  if (pieces.every((p) => !p.startsWith("${"))) return `class="${pieces.join(" ")}"`
-  if (pieces.length === 1) return `class={${pieces[0].slice(2, -1)}}`
-  return `class={\`${pieces.join(" ")}\`}`
-}
-
-function rewriteSolidTag(tag: string, attrs: string, names: Names, target: Target): string {
-  const stylex = target === "stylex"
-  const classAttr = jsxAttr(attrs, "class")
-  const style = jsxAttr(attrs, "style")
-  const inline = style && !style.braces ? style : null
-  if (!classAttr && !inline) return attrs
+/** A `class` attribute's fixed class names and the expressions among them. */
+function readClass(a: Attr): { fixed: string; holes: string[] } {
+  const value = a.value.trim()
+  // a template literal reads as the quoted value it stands for: its text
+  // the classes, each `${…}` a hole
+  const template = a.expr && value.startsWith("`") && literalEnd(value, 0) === value.length
+  if (a.expr && !template) return { fixed: "", holes: [a.value] }
+  const text = template ? value.slice(1, -1) : a.value
+  const open = template ? "${" : "{"
+  const holes: string[] = []
   let fixed = ""
-  let dynamic: string | null = null
-  if (classAttr?.braces) {
-    const value = classAttr.value.trim()
-    if (value.startsWith("`")) {
-      // `fixed ${expression}`: the one shape of a template literal read here
-      const hole = value.indexOf("${")
-      if (hole < 0 || braceEnd(value, hole + 1) !== value.length - 1) return attrs
-      fixed = value.slice(1, hole)
-      dynamic = value.slice(hole + 2, -2)
-    } else dynamic = value
-  } else if (classAttr) fixed = classAttr.value
-
-  const tokens = fixed.split(/\s+/).filter(Boolean)
-  const compiled = compileUtilities(tokens, stylex)
-  if (inline) {
-    const base = compiled.chains.find((c) => !c.chain.length)
-    base
-      ? base.decl.push(...parseInline(inline.value))
-      : compiled.chains.unshift({ chain: [], decl: parseInline(inline.value) })
-  }
-  const own = compiled.chains.length ? names.claim(baseName(tag, tokens), compiled) : null
-  const kept = compiled.rest
-  let changed = !!own
-  let part: string
-  if (stylex) {
-    const args = own ? [`styles.${own}`] : []
-    let left: string | null = dynamic
-    if (dynamic) {
-      const shape = stylexArgs(dynamic.replace(STRING_RE, "styles._"))
-      const bound = shape ? nameLiterals(dynamic, names, target) : null
-      const named = bound?.found && !bound.lossy ? stylexArgs(bound.expr) : null
-      if (named) {
-        args.push(...named)
-        left = null
-        changed = true
-      }
+  for (let i = 0; i < text.length; i++) {
+    if (!text.startsWith(open, i)) {
+      fixed += text[i]
+      continue
     }
-    if (!args.length) return attrs
-    // An element takes the props whole; a component, or an element that
-    // keeps classes of its own, takes the class they give.
-    const props = `stylex.props(${args.join(", ")})`
-    part =
-      /^[A-Z]/.test(tag) || kept.length || left
-        ? jsxClass([`\${${props}.className}`, ...kept, ...(left ? [`\${${left}}`] : [])])
-        : `{...${props}}`
-  } else {
-    const bound = dynamic ? nameLiterals(dynamic, names, target) : null
-    if (bound?.found) changed = true
-    const mine = own ? [target === "modules" ? `\${styles.${own}}` : own] : []
-    part = jsxClass([...mine, ...kept, ...(bound ? [`\${${bound.expr}}`] : [])])
+    const end = braceEnd(text, i + open.length - 1)
+    holes.push(text.slice(i + open.length, end - 1).trim())
+    fixed += " "
+    i = end - 1
   }
-  if (!changed) return attrs
-
-  const removed = [classAttr, inline].filter((a): a is Attr => !!a)
-  let out = attrs
-  for (const a of [...removed].sort((a, b) => b.start - a.start))
-    out = out.slice(0, a.start).replace(/\s+$/, "") + out.slice(a.end)
-  const prefix = attrs.slice(0, Math.min(...removed.map((a) => a.start))).replace(/\s+$/, "")
-  const remainder = out.slice(prefix.length)
-  return `${prefix} ${part}${remainder.trim() ? remainder : ""}`
+  return { fixed, holes }
 }
 
-/** `lines` after a module's imports (or before code that has none), and
- * `after` under them. */
-function withImports(code: string, lines: string[], after = ""): string {
-  const imports = /^(?:import\b[\s\S]*?["'][^"'\n]+["'];?[ \t]*\n)+/.exec(code)
-  const head = `${imports?.[0] ?? ""}${lines.join("\n")}\n`
-  const rest = code.slice(imports?.[0].length ?? 0).replace(/^\n+/, "")
-  return `${head}\n${after ? `${after}\n\n` : ""}${rest}`
+function writeClass(pieces: Piece[]): string {
+  if (pieces.length === 1 && typeof pieces[0] !== "string") return `class={${pieces[0].expr}}`
+  return `class="${pieces.map((p) => (typeof p === "string" ? p : `{${p.expr}}`)).join(" ")}"`
 }
 
-/** A Solid file (or fragment) written in `system`, and the stylesheet it
- * then imports: `<name>.css`, or `<name>.module.css` read as `styles`.
- * StyleX keeps its styles in the file. */
-export function restyleSolid(code: string, system: Styling, name = "styles"): { code: string; sheet: Sheet | null } {
-  if (system === "tailwind") return { code, sheet: null }
-  const names = new Names()
-  // Each tag's attributes rewritten where they stand. Names are claimed in
-  // the order the file reads; the text is then rewritten from its end, so a
-  // tag inside another's attribute (a slot's prop) is done before the tag
-  // around it is read.
-  const tags = [...code.matchAll(/<([A-Za-z][\w.]*)(?=[\s/>])/g)]
-  const rewriteAt = (text: string, m: RegExpMatchArray): string => {
-    const end = jsxTagEnd(text, m.index!)
-    if (end < 0) return text
-    const selfClose = text[end - 1] === "/"
-    const start = m.index! + m[0].length
-    const attrs = text.slice(start, selfClose ? end - 1 : end)
-    if (!/\b(class|style)=/.test(attrs)) return text
-    const next = rewriteSolidTag(m[1], attrs, names, system)
-    return next === attrs ? text : `${text.slice(0, start)}${next}${selfClose ? " /" : ""}${text.slice(end)}`
-  }
-  for (const m of tags) rewriteAt(code, m)
-  if (!names.all.length) return { code, sheet: null }
-  let out = code
-  for (const m of [...tags].reverse()) out = rewriteAt(out, m)
-  if (system === "stylex") return { code: withImports(out, [STYLEX_IMPORT], stylexText(names.all)), sheet: null }
-  const file = system === "modules" ? `${name}.module.css` : `${name}.css`
-  const line = system === "modules" ? `import styles from "./${file}"` : `import "./${file}"`
-  return { code: withImports(out, [line]), sheet: { file, text: cssText(names.all) } }
-}
+/** The `<script>` that is not the module's, its content's start and end. */
+const INSTANCE = /<script(?![^>]*\bmodule\b)[^>]*>([\s\S]*?)<\/script>/
 
-/** A Solid file (or fragment) in `system` as one text: its stylesheet, when
- * it has one, follows the code under the sheet's file name. */
-export function restyle(code: string, system: Styling): string {
-  const solid = restyleSolid(code, system)
-  return solid.sheet
-    ? `${solid.code.replace(/\s+$/, "")}\n\n/* ${solid.sheet.file} */\n${solid.sheet.text}`
-    : solid.code
+/** The file with `line` (an import) joining its instance script's imports,
+ * apart from the script's code by a blank line; a file with no instance
+ * script gets one. */
+function addImport(code: string, line: string): string {
+  const script = INSTANCE.exec(code)
+  if (!script) return `<script>\n  ${line}\n</script>\n\n${code.replace(/^\n+/, "")}`
+  const from = script.index + script[0].indexOf(">") + 1
+  const lead = /^\n*/.exec(script[1])![0]
+  const body = script[1].slice(lead.length)
+  const indent = /^[ \t]*/.exec(body)![0] || "  "
+  const imports = new RegExp(`^(?:${indent}import\\b[\\s\\S]*?["'][^"'\\n]+["'];?[ \\t]*\\n)+`).exec(body)
+  const head = `${imports?.[0] ?? ""}${indent}${line}\n`
+  const rest = body.slice(imports?.[0].length ?? 0)
+  const joined = imports && rest.trim() ? `${head}\n${rest.replace(/^\n+/, "")}` : `${head}${rest}`
+  return `${code.slice(0, from)}${lead}${joined}${code.slice(from + script[1].length)}`
 }

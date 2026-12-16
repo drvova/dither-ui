@@ -23,8 +23,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # One install at the workspace root, on the one Node (24, which SolidStart
-  # needs), and the site's build in the runner's Chrome.
+  # One install at the workspace root, on the one Node (24), and the
+  # site's build in the runner's Chrome.
   build:
     # a pull request walks only with the `walk` label, and adding another label does not walk it again
     if: >-

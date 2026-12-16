@@ -1,6 +1,6 @@
-// An example's code as its card shows it: an example module
-// (`<pack>/examples/<id>.tsx`) with the props the page's pickers set written
-// in, so the code shown is the demo shown. Framework free.
+// An example's code as its card shows it: an example component
+// (`<pack>/examples/<id>.svelte`) with the props the page's pickers set
+// written in, so the code shown is the demo shown. Framework free.
 
 type Data = string | number | boolean | readonly Data[] | { readonly [key: string]: Data }
 
@@ -37,33 +37,34 @@ function expressionEnd(text: string, from: number): number {
   return text.length
 }
 
-/** The bracket that closes the one at `open`. */
-function closing(text: string, open: number): number {
-  const end = expressionEnd(text, open + 1)
-  if (text[end] !== CLOSE[OPEN.indexOf(text[open])]) throw new Error(`exampleCode: unbalanced ${text[open]}`)
-  return end
-}
-
 /** The props a page's pickers hand an example: a value each, or `undefined`
  * for one the example leaves at its own default. */
 type ExampleProps = Readonly<Record<string, Data | undefined>>
 
+/** The statement an example takes the page's props with:
+ * `let props: { ... } = $props()` on lines of its own. */
+const PROPS = /^[ \t]*let props\b[^=]*(?:=>[^=]*)*= \$props\(\)[ \t]*\n/m
+
 /**
- * An example module as the reader takes it for the props its card's pickers
- * set. The example reads each prop the page drives as `props.<name>`,
- * written where its value goes: `props.colors ?? ["#5227FF"]` (the default
- * after `??`), or `dither={props.dither}` (an attribute the example leaves
- * out unless given). Here the props parameter goes, and each read becomes the
- * value given, else its default, else (an attribute with none) the
- * attribute goes; a string an attribute holds is written as the attribute's
- * own string (`flowDirection="up"`). So the code shown is the demo shown,
+ * An example component as the reader takes it for the props its card's
+ * pickers set. The example takes the props the page drives as `let props:
+ * { ... } = $props()` and reads each as `props.<name>`, written where its
+ * value goes: `props.colors ?? ["#5227FF"]` (the default after `??`), or
+ * `dither={props.dither}` (an attribute the example leaves out unless
+ * given). Here the props statement goes, and each read becomes the value
+ * given, else its default, else (an attribute with none) the attribute
+ * goes; a string an attribute holds is written as the attribute's own
+ * string (`flowDirection="up"`). So the code shown is the demo shown,
  * pickers and all, and it runs as written.
  */
 export function exampleCode(source: string, values: ExampleProps = {}): string {
-  const head = /export default function \w*\(/.exec(source)
-  if (!head) throw new Error("exampleCode: not an example module")
-  const open = head.index + head[0].length - 1
-  let text = source.slice(0, open + 1) + source.slice(closing(source, open))
+  const head = PROPS.exec(source)
+  if (!head) throw new Error("exampleCode: the example takes no props")
+  // the blank line that stood over the props, now over the script's end, goes with them
+  let text = (source.slice(0, head.index) + source.slice(head.index + head[0].length)).replace(
+    /\n[ \t]*\n([ \t]*<\/script>)/,
+    "\n$1",
+  )
   const read = /props\.([A-Za-z_$][\w$]*)/g
   for (let m = read.exec(text); m; m = read.exec(text)) {
     const name = m[1]

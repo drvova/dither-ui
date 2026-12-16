@@ -34,7 +34,7 @@ function decode(bytes: Uint8Array) {
   const indexed = bytes[25] === 3
   let at = 8
   const idat: Uint8Array[] = []
-  let plte = new Uint8Array()
+  let plte: Uint8Array = new Uint8Array()
   while (at < bytes.length) {
     const length = view.getUint32(at)
     const type = new TextDecoder().decode(bytes.subarray(at + 4, at + 8))
@@ -68,7 +68,7 @@ describe("the install surface", () => {
     )!
     expect(INSTALL_INK.ember).toBe(`#${[r, g, b].map((v) => Number(v).toString(16).padStart(2, "0")).join("")}`)
     // The Studio's route names its chrome's colour from the same constant.
-    expect(read("packages/site/src/routes/studio.tsx")).toContain("createSignal<string>(STUDIO_GROUND)")
+    expect(read("packages/site/src/routes/studio/+page.svelte")).toContain("let ground = $state(STUDIO_GROUND)")
   })
 
   it("installs the Studio, standalone, from its own folder under whatever base the site is served", () => {
@@ -85,7 +85,7 @@ describe("the install surface", () => {
       expect(files[path]).toBeInstanceOf(Uint8Array)
     }
     // The app is one of the build's own routes.
-    expect(existsSync(`${root}/packages/site/src/routes/${OFFLINE.app.replace(/\/$/, "")}.tsx`)).toBe(true)
+    expect(existsSync(`${root}/packages/site/src/routes/${OFFLINE.app.replace(/\/$/, "")}/+page.svelte`)).toBe(true)
   })
 
   it("draws every icon from the brand mark: its cells whole and centred, the core in the ember", () => {
@@ -162,7 +162,7 @@ describe("the service worker's rules", () => {
 
   it("answers pages network first, hashed assets from the cache, the rest stale while it refreshes", () => {
     expect(strategyFor(at("studio/"), site, ask("navigate"))).toBe("page")
-    expect(strategyFor(at("_build/assets/index-1a2b.js"), site, ask())).toBe("static")
+    expect(strategyFor(at("_app/immutable/index-1a2b.js"), site, ask())).toBe("static")
     expect(strategyFor(at("favicon.svg"), site, ask())).toBe("asset")
     expect(strategyFor(at("kit/src/solid/files.json"), site, ask())).toBe("asset")
   })
@@ -171,23 +171,23 @@ describe("the service worker's rules", () => {
     for (const path of ["trailer/dither-ui.mp4", "og/home.gif", "embed/home.json", "play/", "sw.js"])
       expect(strategyFor(at(path), site, ask())).toBe("network")
     expect(strategyFor(new URL("https://fonts.example/a.woff2"), site, ask())).toBe("network")
-    expect(strategyFor(at("_build/assets/a.js"), site, ask("cors", "POST"))).toBe("network")
-    expect(strategyFor(at("_build/assets/a.mp4"), site, ask("no-cors", "GET", true))).toBe("network")
+    expect(strategyFor(at("_app/immutable/a.js"), site, ask("cors", "POST"))).toBe("network")
+    expect(strategyFor(at("_app/immutable/a.mp4"), site, ask("no-cors", "GET", true))).toBe("network")
   })
 
   it("keeps to the site when it is served under a base path", () => {
     const base = new URL("https://drvova.github.io/dither-ui/")
     expect(strategyFor(new URL("https://drvova.github.io/other/x.js"), base, ask())).toBe("network")
-    expect(strategyFor(new URL("_build/assets/a.js", base), base, ask())).toBe("static")
+    expect(strategyFor(new URL("_app/immutable/a.js", base), base, ask())).toBe("static")
   })
 
   it("keeps the build assets the app's page loads, and only those", () => {
-    const html = `<script defer src="/_build/assets/index-1.js"></script><link href="/_build/assets/index-2.css" rel="stylesheet">
+    const html = `<script defer src="/_app/immutable/index-1.js"></script><link href="/_app/immutable/index-2.css" rel="stylesheet">
       <link rel="icon" href="/favicon.svg"><a href="/docs/">docs</a><img src="https://cdn.example/x.png">
       <svg><use href="/_build/assets/sprite-1.svg#a"/></svg><svg><use href="/_build/assets/sprite-1.svg#b"/></svg>`
     expect(pageAssets(html, at(OFFLINE.app), site)).toEqual([
-      at("_build/assets/index-1.js").href,
-      at("_build/assets/index-2.css").href,
+      at("_app/immutable/index-1.js").href,
+      at("_app/immutable/index-2.css").href,
       // the sprite once, whichever of its symbols the page uses
       at("_build/assets/sprite-1.svg").href,
     ])

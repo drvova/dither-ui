@@ -18,7 +18,7 @@ const PACKAGES = join(import.meta.dirname, "../../..")
 const SRC = join(PACKAGES, "site/src")
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? walk(join(dir, e.name)) : /\.(tsx?|mjs|js)$/.test(e.name) ? [join(dir, e.name)] : [],
+    e.isDirectory() ? walk(join(dir, e.name)) : /\.(ts|mjs|js|svelte)$/.test(e.name) ? [join(dir, e.name)] : [],
   )
 const text = (file: string) => readFileSync(file, "utf8")
 /** Every file of the site's source but the one that names the strings. */

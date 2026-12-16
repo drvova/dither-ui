@@ -9,7 +9,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "rstack/test"
 import { BAYER4 } from "@dither-ui/kit/engine/pixel.ts"
-import { THEME_TURN } from "@/shared/lib/useTheme"
+import { THEME_TURN } from "@/shared/lib/theme"
 import { MASCOT_ROTOR_STEPS } from "@/shared/ui/mascot"
 import { WHEEL_STEPS } from "@/shared/ui/car"
 import { SHEET_OUT } from "@/widgets/site-header/menu"
@@ -174,7 +174,7 @@ describe("the scroll scenes", () => {
     expect(css).toContain("timeline-scope: --rail;")
     expect(css).toContain("scroll-timeline: --rail inline;")
     expect(css).toContain("animation-timeline: --rail;")
-    expect(read("pages/landing/Examples.tsx")).toMatch(/<a href=\{`#\$\{cardId\(t\.id\)\}`\}/)
+    expect(read("pages/landing/Examples.svelte")).toMatch(/<a href=\{`#\$\{cardId\(t\.id\)\}`\}/)
   })
 })
 

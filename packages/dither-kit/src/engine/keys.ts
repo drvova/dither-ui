@@ -17,14 +17,57 @@ export const focusablesIn = (root: ParentNode | undefined): HTMLElement[] => [
   ...(root?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []),
 ]
 
+/** Rendered, so focus can land on it: neither it nor an ancestor inside the
+ * scope is `display: none`, and it is not `visibility: hidden`. A control
+ * hidden by CSS can never be a Tab endpoint, or Tab from the last visible
+ * one would leave the scope. */
+function rendered(el: HTMLElement, scope: HTMLElement): boolean {
+  if (getComputedStyle(el).visibility === "hidden") return false
+  for (let n: HTMLElement | null = el; n && n !== scope; n = n.parentElement)
+    if (getComputedStyle(n).display === "none") return false
+  return true
+}
+
+/** The elements Tab can land on inside a focus scope, in document order:
+ * focusable, outside any `[hidden]` and `aria-hidden`, and rendered. */
+export const reachableIn = (scope: HTMLElement): HTMLElement[] =>
+  focusablesIn(scope).filter(
+    (el) => !el.closest("[hidden]") && el.getAttribute("aria-hidden") !== "true" && rendered(el, scope),
+  )
+
+/** A focus scope's Tab: from its last element (or from outside it) Tab
+ * wraps to the first, and Shift+Tab from its first (or from outside) to
+ * the last. Other keys, or a scope with nothing to reach, pass. */
+export function scopeTab(e: KeyboardEvent, scope: HTMLElement): void {
+  if (!isTab(e)) return
+  const items = reachableIn(scope)
+  if (items.length === 0) return
+  const first = items[0]
+  const last = items[items.length - 1]
+  const active = document.activeElement as HTMLElement | null
+  const inside = active instanceof HTMLElement && scope.contains(active)
+  if (e.shiftKey) {
+    if (!inside || active === first) {
+      e.preventDefault()
+      last.focus()
+    }
+  } else if (!inside || active === last) {
+    e.preventDefault()
+    first.focus()
+  }
+}
+
+/** The index `dir` steps from `at` among `n`, wrapping; from none (-1), the
+ * first going on and the last going back. */
+export const stepIndex = (at: number, dir: number, n: number): number =>
+  at === -1 ? (dir > 0 ? 0 : n - 1) : (at + dir + n) % n
+
 /** Move focus `dir` steps along `items` (those still in the page), wrapping;
  * from outside them, to the first going on and the last going back. */
 export function moveFocus(items: readonly (HTMLElement | null | undefined)[], dir: number): void {
   const els = items.filter((el): el is HTMLElement => !!el && el.isConnected)
   if (!els.length) return
-  const i = els.indexOf(document.activeElement as HTMLElement)
-  const next = i === -1 ? (dir > 0 ? 0 : els.length - 1) : (i + dir + els.length) % els.length
-  els[next]?.focus()
+  els[stepIndex(els.indexOf(document.activeElement as HTMLElement), dir, els.length)]?.focus()
 }
 
 /** An open menu's keys: Escape closes it (and stops there), ArrowDown and
@@ -86,6 +129,28 @@ export function rovingKeys(e: KeyboardEvent, options: readonly { disabled?: bool
   if (!dir) return -1
   e.preventDefault()
   return nextEnabled(options, from, dir)
+}
+
+/** A tablist's keys: the position among its `count` enabled tabs an
+ * arrow along it (wrapping), Home or End asks for from `pos`, or null for
+ * any other key. */
+export function tabKeys(key: string, pos: number, count: number, vertical: boolean): number | null {
+  if (key === (vertical ? "ArrowDown" : "ArrowRight")) return (pos + 1) % count
+  if (key === (vertical ? "ArrowUp" : "ArrowLeft")) return (pos - 1 + count) % count
+  if (key === "Home") return 0
+  if (key === "End") return count - 1
+  return null
+}
+
+/** A toolbar's keys: the index among its `n` buttons that ArrowRight or
+ * ArrowLeft (wrapping), Home or End asks for from `i`, or null for any
+ * other key. */
+export function toolbarKeys(key: string, i: number, n: number): number | null {
+  if (key === "ArrowRight") return (i + 1 + n) % n
+  if (key === "ArrowLeft") return (i - 1 + n) % n
+  if (key === "Home") return 0
+  if (key === "End") return n - 1
+  return null
 }
 
 /** A slider's keys: the value an arrow (a step), PageUp or PageDown (ten)

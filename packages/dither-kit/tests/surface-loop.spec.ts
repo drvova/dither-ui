@@ -1,6 +1,6 @@
 // @rstest-environment jsdom
 // The surface loop is one framework-free core (`engine/surface-loop.ts`)
-// that a kit's runtime drives (`solid/runtime/surface.ts`). Making a loop
+// that a kit's runtime drives (`svelte/runtime/surface.svelte.ts`). Making a loop
 // must touch nothing (a server render makes one for every surface on the
 // page); everything that listens starts at `mount` and ends at `dispose`.
 import { afterEach, describe, expect, it, rs } from "rstack/test"

@@ -1,0 +1,142 @@
+// Every generative background against its recorded output:
+// the same props, mounted in a browser of their own, frame for frame, must
+// upload the same bytes, live, held, paused, reprinted on a new prop under
+// a held frame, printed through a screen; and a precompiled image stands in
+// for the canvas in both.
+import { cleanup } from "@testing-library/svelte"
+import type { Component } from "svelte"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { world } from "../support/world.ts"
+import type { ScreenKind } from "../../src/engine/pixel.ts"
+import { both, digest, markup, reference, svelteLayer, type Layer, type Props } from "../support/parity"
+
+const SVELTE = import.meta.glob<{
+  default: Component<Record<string, unknown>>
+}>("../../src/svelte/backgrounds/*.svelte")
+const NAMES = Object.keys(SVELTE)
+  .map((path) => path.match(/(\w+)\.svelte$/)![1])
+  // the spec binding itself, and the trail, which prints only under a hand (its own case below)
+  .filter((name) => name !== "Background" && name !== "HeatTrail")
+
+/** A frame at `at` ms, after setting `set` and moving the pointer to `move` (css px over a 100x50 canvas). */
+type Step = { at: number; set?: Props; move?: [number, number] }
+
+/** The frames a scenario steps, and what the layer uploaded at each. */
+async function run(layer: Layer, props: Props, steps: Step[], screen?: ScreenKind): Promise<string[]> {
+  const w = world()
+  // The loop starts a stop-motion run on performance.now() and steps it on
+  // the frames' stamps, one time base in a browser: held still here, so a
+  // run's frames fall on the same boundaries as recorded.
+  vi.spyOn(performance, "now").mockReturnValue(0)
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 50))
+  try {
+    const mounted = await layer.mount({ props, screen })
+    w.show()
+    const out: string[] = []
+    for (const step of steps) {
+      if (step.set) await mounted.set(step.set)
+      if (step.move)
+        dispatchEvent(
+          new MouseEvent("pointermove", {
+            clientX: step.move[0],
+            clientY: step.move[1],
+          }),
+        )
+      await w.frame(step.at)
+      await Promise.resolve()
+      const canvas = document.querySelector("canvas")
+      out.push(canvas ? `${canvas.width}x${canvas.height}:${digest(w.shown(canvas).data)}` : "no canvas")
+    }
+    return out
+  } finally {
+    layer.done()
+    w.restore()
+    vi.restoreAllMocks()
+  }
+}
+
+afterEach(cleanup)
+
+const SCENARIOS: {
+  name: string
+  props: Props
+  steps: Step[]
+  screen?: ScreenKind
+}[] = [
+  {
+    name: "live, frame for frame",
+    props: {},
+    steps: [{ at: 100 }, { at: 200 }, { at: 350 }, { at: 900 }],
+  },
+  { name: "seeded", props: { seed: 11 }, steps: [{ at: 100 }, { at: 400 }] },
+  {
+    name: "a held frame, reprinted on a new prop",
+    props: { renderMode: "static", seed: 3 },
+    steps: [{ at: 100 }, { at: 200, set: { opacity: 0.4, speed: 2 } }, { at: 300, set: { seed: 4 } }],
+  },
+  {
+    name: "paused, then let go",
+    props: { paused: true },
+    steps: [{ at: 100 }, { at: 200 }, { at: 300, set: { paused: false } }, { at: 400 }],
+  },
+  {
+    name: "through a dot screen",
+    props: { renderMode: "static" },
+    steps: [{ at: 100 }],
+    screen: "dot",
+  },
+  {
+    name: "under a moving pointer",
+    props: {},
+    steps: [{ at: 100 }, { at: 200, move: [30, 10] }, { at: 300, move: [80, 40] }, { at: 400 }, { at: 500 }],
+  },
+  {
+    name: "not following the pointer",
+    props: { mouseInteraction: false, mouseReact: false },
+    steps: [{ at: 100, move: [30, 10] }, { at: 200, set: { mouseInteraction: true, mouseReact: true } }, { at: 300 }],
+  },
+  {
+    name: "stop-motion",
+    props: { frameRate: 4 },
+    steps: [{ at: 100 }, { at: 180 }, { at: 400 }],
+  },
+]
+
+describe.each(NAMES)("%s", (name) => {
+  it.each(SCENARIOS)("$name", async ({ props, steps, screen }) => {
+    const Svelte = (await SVELTE[`../../src/svelte/backgrounds/${name}.svelte`]()).default
+    const want = reference<string[]>()
+    const got = await run(svelteLayer(Svelte), props, steps, screen)
+    expect(want.some((frame) => frame.includes("/"))).toBe(true)
+    expect(got).toEqual(want)
+  })
+
+  it("shows a precompiled image in place of the canvas, as recorded", async () => {
+    const Svelte = (await SVELTE[`../../src/svelte/backgrounds/${name}.svelte`]()).default
+    const props = { precompiled: "data:image/png;base64,AAAA", mixBlendMode: "screen" }
+    const [want, got] = await both(svelteLayer(Svelte), async (layer) =>
+      markup((await layer.mount({ props })).container),
+    )
+    expect(got).toBe(want)
+    expect(got).toContain('src="data:image/png;base64,AAAA"')
+    expect(got).not.toContain("<canvas")
+  })
+})
+
+describe("HeatTrail", () => {
+  it("prints under a hand and cools to nothing, frame for frame", async () => {
+    const Svelte = (await SVELTE["../../src/svelte/backgrounds/HeatTrail.svelte"]()).default
+    const steps: Step[] = [
+      { at: 100, move: [20, 20] },
+      { at: 150, move: [40, 25] },
+      { at: 200, move: [70, 30] },
+      { at: 400 },
+      { at: 900 },
+      { at: 2500 },
+    ]
+    const want = reference<string[]>()
+    const got = await run(svelteLayer(Svelte), { cool: 0.5, seed: 2 }, steps)
+    expect(want.some((frame) => frame.includes("/"))).toBe(true)
+    expect(got).toEqual(want)
+  })
+})

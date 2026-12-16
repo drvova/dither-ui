@@ -35,7 +35,7 @@ beforeAll(async () => {
   manifest = JSON.parse(served[ADD_MANIFEST])
 }, 60000)
 
-const STYLINGS = ["tailwind", "css", "modules", "stylex"] as const
+const STYLINGS = ["tailwind", "css", "modules"] as const
 
 /** A component's whole set in a styling system, as the script takes it. */
 const setOf = (name: string, styling: (typeof STYLINGS)[number]) => {
@@ -44,8 +44,8 @@ const setOf = (name: string, styling: (typeof STYLINGS)[number]) => {
 }
 
 describe("the manifest", () => {
-  it("names every component the kit's index exports, in both layers", () => {
-    const index = readFileSync("packages/dither-kit/src/solid/index.ts", "utf8")
+  it("names every component the kit's index exports, in its Svelte layer", () => {
+    const index = readFileSync("packages/dither-kit/src/svelte/index.ts", "utf8")
     const source = ts.createSourceFile("index.ts", index, ts.ScriptTarget.Latest)
     const exported = source.statements.flatMap((s) =>
       ts.isExportDeclaration(s) && !s.isTypeOnly && s.exportClause && ts.isNamedExports(s.exportClause)
@@ -56,8 +56,7 @@ describe("the manifest", () => {
     expect(components.length).toBeGreaterThan(250)
     expect(Object.keys(manifest.components).sort()).toEqual([...new Set(components)].sort())
     for (const name of components) {
-      expect(manifest.components[name].solid, name).toBeDefined()
-      expect(manifest.components[name].stylex, name).toBeDefined()
+      expect(manifest.components[name].svelte, name).toBeDefined()
     }
   })
 
@@ -81,47 +80,41 @@ describe("the manifest", () => {
   })
 
   it("reads the import graph off the files themselves", () => {
-    const world = manifest.components.DitherWorld.solid!
+    const world = manifest.components.DitherWorld.svelte!
     // a worker by `new URL`, the model parsers by their imports, the chart roots' runtime
     expect(world).toContain("engine/world-worker.ts")
     expect(world).toContain("engine/models/gltf.ts")
-    expect(manifest.components.AreaChart.solid).toContain("solid/runtime/chart-plot.tsx")
-    expect(manifest.files["solid/DitherButton.tsx"].imports).toContain("tailwind/control.ts")
+    expect(manifest.components.AreaChart.svelte).toContain("svelte/charts/runtime/CartesianPlot.svelte")
+    expect(manifest.files["svelte/controls/Button.svelte"].imports).toContain("tailwind/control.ts")
+    // a component's stylesheet, imported in its script
+    expect(manifest.components.DitherMenu.svelte).toContain("engine/DitherMenu.css")
     expect(manifest.files["engine/scales.ts"].packages).toContain("d3-scale")
     expect(manifest.files["tailwind/kit.css"].imports).toEqual(["engine/base.css", "engine/theme.css"])
   })
 
   it("keeps each styling system's own files", () => {
-    const { tailwind, css, modules, stylex } = manifest.stylings
-    expect(tailwind).toMatchObject({ layer: "solid", sheets: ["tailwind/kit.css"] })
+    const { tailwind, css, modules } = manifest.stylings
+    expect(Object.keys(manifest.stylings)).toEqual([...STYLINGS])
+    expect(tailwind).toMatchObject({ layer: "svelte", sheets: ["tailwind/kit.css"] })
     expect(tailwind.base).toEqual(expect.arrayContaining(["engine/api.ts", "engine/theme.css", "engine/base.css"]))
     for (const s of [css, modules]) {
-      expect(s).toMatchObject({ layer: "solid", sheets: ["dither-kit.css"] })
+      expect(s).toMatchObject({ layer: "svelte", sheets: ["dither-kit.css"] })
       expect(s.base).not.toContain("tailwind/kit.css")
     }
     // the standalone stylesheet is compiled with the build, served where the docs link it
     expect(manifest.files["dither-kit.css"].src).toBe("kit/dither-kit.css")
     expect(served["kit/dither-kit.css"]).toContain(":where(.dither-kit")
-    expect(stylex.layer).toBe("stylex")
-    const button = setOf("DitherButton", "stylex")
-    expect(button.has("stylex/DitherButton.tsx")).toBe(true)
-    expect(button.has("solid/DitherButton.tsx")).toBe(false)
   })
 
-  it("makes the twin's imports of the kit relative, so a copy holds both under one alias", () => {
-    const twin = Object.entries(manifest.files).filter(([p]) => p.startsWith("stylex/"))
-    expect(twin.length).toBeGreaterThan(250)
-    for (const [path, f] of twin) expect(served[f.src], path).not.toMatch(/["']@dither-ui\//)
-    expect(served[manifest.files["stylex/DitherButton.tsx"].src]).toContain('from "../engine/pixel"')
-    // the components' stylesheets and the Solid layer's runtime are the kit's own
-    expect(served[manifest.files["stylex/DitherMenu.tsx"].src]).toContain('"../solid/DitherMenu.css"')
-    expect(manifest.components.DitherMenu.stylex).toContain("solid/DitherMenu.css")
+  it("holds no file that imports a package of the workspace, which a copy cannot hold", () => {
+    for (const [path, f] of Object.entries(manifest.files))
+      expect(served[f.src] ?? "", path).not.toMatch(/["']@dither-ui\//)
   })
 
   it("names the file of each index statement, the engine's API first", () => {
-    for (const layer of ["solid", "stylex"] as const) {
+    for (const layer of ["svelte"] as const) {
       const { statements } = manifest.index[layer]
-      expect(statements[0]).toEqual({ file: "engine/api.ts", text: 'export * from "../engine/api"' })
+      expect(statements[0]).toEqual({ file: "engine/api.ts", text: 'export * from "../engine/api.ts"' })
       for (const s of statements) expect(manifest.files[s.file], s.text).toBeDefined()
     }
   })
@@ -148,12 +141,14 @@ describe("the script against the build", () => {
       const written = new Set(Object.keys(lock.files))
       const missing: string[] = []
       for (const file of written) {
-        if (!/\.tsx?$/.test(file)) continue
-        const text = readFileSync(join(root, file), "utf8")
+        if (!/\.(ts|svelte)$/.test(file)) continue
+        let text = readFileSync(join(root, file), "utf8")
+        if (file.endsWith(".svelte"))
+          text = [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n")
         for (const { fileName } of ts.preProcessFile(text, true, true).importedFiles) {
           if (!fileName.startsWith(".")) continue
           const at = join(dirname(file), fileName)
-          if (![at, `${at}.ts`, `${at}.tsx`, `${at}/index.ts`].some((f) => written.has(f)))
+          if (![at, `${at}.ts`, `${at}.svelte.ts`, `${at}.svelte`, `${at}/index.ts`].some((f) => written.has(f)))
             missing.push(`${file}: ${fileName}`)
         }
       }
@@ -169,8 +164,8 @@ describe("the line that runs it", () => {
     expect(addCommand(["DitherButton"])).toBe(
       `curl -fsSL ${ADD_SITE}${ADD_FILE} | node --input-type=module - add DitherButton`,
     )
-    expect(addCommand(["AreaChart", "Area"], { styling: "stylex", site: "http://localhost:3000/" })).toBe(
-      "curl -fsSL http://localhost:3000/add/dither-add.mjs | node --input-type=module - add AreaChart Area --styling stylex --from http://localhost:3000/",
+    expect(addCommand(["AreaChart", "Area"], { styling: "modules", site: "http://localhost:3000/" })).toBe(
+      "curl -fsSL http://localhost:3000/add/dither-add.mjs | node --input-type=module - add AreaChart Area --styling modules --from http://localhost:3000/",
     )
   })
 
@@ -189,11 +184,15 @@ describe("the line that runs it", () => {
     )
   })
 
-  it("names the kit components a snippet imports and renders, not Solid's or its own", () => {
-    const code = `import { DitherButton, type ButtonVariant, useDitherMatrix } from "@dither-kit"
-import { For } from "solid-js"
-function Row() { return <DitherBadge /> }
-<For each={rows}>{() => <Row><AreaChart data={rows}><Area dataKey="a" /></AreaChart></Row>}</For>`
+  it("names the kit components a snippet imports and renders, not its own", () => {
+    const code = `<script lang="ts">
+  import { DitherButton, type ButtonVariant, useDitherMatrix } from "@dither-kit"
+  import Card from "./Card.svelte"
+  const Row = ({ children }) => children
+</script>
+
+<DitherBadge />
+{#each rows as row (row)}<Row><Card><AreaChart data={rows}><Area dataKey="a" /></AreaChart></Card></Row>{/each}`
     expect(kitNamesIn(code)).toEqual(["DitherButton", "DitherBadge", "AreaChart", "Area"])
     expect(["XAxis", "DitherButton"].every(isComponentName)).toBe(true)
     expect(["BAYER8", "STAGE", "useDitherMatrix", "toast"].some(isComponentName)).toBe(false)

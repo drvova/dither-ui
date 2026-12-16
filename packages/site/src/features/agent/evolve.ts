@@ -11,8 +11,9 @@ import { type Artboard, normalizeArtboard } from "@/entities/artboard"
 import type { ChartModel } from "@/entities/chart"
 import { componentEntry, type PropSpec, type WidgetModel } from "@/entities/widget"
 import { BLOOMS, STACKS, VARIANTS } from "@/shared/config"
+import { editor, placeGeneration, selectedArtboard } from "@/entities/editor/model/store.svelte"
 
-export type EvolveOptions = {
+type EvolveOptions = {
   /** Variants to produce. Default 4. */
   count?: number
   /** Generation seed. Default: the parent's chart seed, else 1. */
@@ -163,4 +164,14 @@ export function evolveArtboard(parent: Artboard, opts: EvolveOptions = {}): Artb
     out.push(normalizeArtboard(v))
   }
   return out
+}
+
+/** The toolbar's evolve: a generation of the primary selection, placed as a
+ * row beside it and selected. */
+export function evolveSelected(opts: EvolveOptions = {}) {
+  const parent = selectedArtboard.value
+  if (!parent) return []
+  const gen = placeGeneration(evolveArtboard(parent, { seed: Date.now() % 1_000_000, ...opts }))
+  editor.replayToken++
+  return gen
 }

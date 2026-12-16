@@ -1,4 +1,4 @@
-// The app mounts on its page's own styles. SolidStart writes the client's
+// The app mounts on its page's own styles. SvelteKit writes the client's
 // entry as an async module script, which runs as soon as it arrives, not
 // after the head's stylesheets, as a deferred script would: on a slow or
 // busy load the app mounted and measured (a canvas's width, a rail's

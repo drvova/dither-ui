@@ -1,5 +1,5 @@
 // The chart family's shared types: what a root publishes to its parts and
-// its print (`chart-svg.ts`). Framework-free; a binding (`solid/runtime/`)
+// its print (`chart-svg.ts`). Framework-free; a binding (`svelte/charts/runtime/`)
 // builds the values and provides them.
 
 import type { ScaleLinear } from "d3-scale"

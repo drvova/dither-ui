@@ -39,7 +39,7 @@ export {
   screenLayerId,
   screenLayers,
 } from "./model/screen"
-export { modelOf, slotChildren } from "./model/model"
+export { modelOf } from "./model/model"
 export {
   CAMERA_MOVES,
   cameraAt,

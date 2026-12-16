@@ -297,8 +297,8 @@ Banned materials: iridescent pearl, frosted glass, arbitrary glow, neon.
 
 - Icons do the work of labels where they can: kit glyphs (`DitherIcon`)
   for ideas.
-- Tools appear by their real marks (npm, pnpm, Bun, Node, Solid,
-  Tailwind, StyleX, CSS Modules, CSS, GitHub, each coding agent), one
+- Tools appear by their real marks (npm, pnpm, Bun, Node, Svelte,
+  Tailwind, CSS Modules, CSS, GitHub, each coding agent), one
   colour, beside their names, never restyled.
 - Every icon button has a name.
 - One sprite: the glyphs, the marks, the brand mark and the mascot's
@@ -388,12 +388,15 @@ Smoothness is part of the look, so these are design rules too:
   over a clear ground, never the theme's inks, which are CSS (tokens,
   tone classes, SVG in `currentColor`) and turn with the class on the
   root alone.
-- A page's first load is its own page: the kit's heavy engines that art
-  further down shows (the world, the charts) are chunks that come with the
-  page, never before its first paint, held to a budget.
-- No script where HTML and CSS can do it: the landing and the docs are
-  their prerendered bytes, and only what a hand or the clock drives is an
-  island, loaded as it nears the view (`packages/site/src/shared/lib/island.tsx`).
+- A page's first load is its own page, held to a budget: the kit's heavy
+  engines that art further down shows (the world, the model parsers, the
+  charts) never come with it. On the landing they are parts that come
+  later (`packages/site/src/pages/landing/Later.svelte`): printed by the
+  server in place, so the bytes show them, their code fetched as each
+  nears the view and hydrated where it stands.
+- No script where HTML and CSS can do it: every page is its prerendered
+  bytes, hydrated by SvelteKit; motion is CSS, and only what a hand or the
+  clock drives runs script.
 - The first paint is the prerendered page: the app mounts over it once its
   page has loaded, never empties it first; the display face comes with the
   HTML; the page a pointer rests on a link to is made ready before the
@@ -410,7 +413,7 @@ Smoothness is part of the look, so these are design rules too:
 |---|---|
 | Kit tokens (both themes) | `@dither-ui/kit/engine/theme.css` |
 | Site materials, chrome, motion | `packages/site/src/app/styles.css` |
-| The landing's print | `packages/site/src/pages/landing/chapters.css`, `packages/site/src/pages/landing/LandingPage.tsx` |
+| The landing's print | `packages/site/src/pages/landing/chapters.css`, `packages/site/src/pages/landing/LandingPage.css` |
 | The docs' materials | `packages/site/src/pages/docs/` |
 | Motion curves | `@dither-ui/kit/engine/dither-paint.ts` (`GLIDE_BEZIER`), `@dither-ui/kit/engine/spring.ts`, the hand's spring `packages/site/src/shared/lib/spring.ts`, the four roles `@dither-ui/kit/engine/timing.ts` (`MOTION_ROLES`) and `@dither-ui/kit/engine/theme.css` |
 | The press, the page and theme transitions | `packages/site/src/app/styles.css` |

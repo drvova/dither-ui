@@ -2,16 +2,15 @@
 // manifest of every file a reader's copy of the kit can hold and each
 // component's whole file set, in each styling system, beside the files
 // themselves. All of it derived: the kit's sources as the source panel
-// serves them (`kitFiles`), the StyleX twin with its imports of the kit
-// made relative (a copy holds both in one folder, so the reader sets one
-// alias), the kit's two stylesheets, and the import graph read off every
-// file; the components are what the kit's index exports. An import that
-// resolves to no file of the copy fails the build. Served in dev, emitted
-// with the browser's assets in a build.
+// serves them (`kitFiles`: its Svelte layer, the engine, the Tailwind
+// layer's modules), the kit's two stylesheets, and the import graph read
+// off every file (a `.svelte` file's scripts); the components are what the
+// kit's index exports. An import that resolves to no file of the copy
+// fails the build. Served in dev, emitted with the browser's assets in a
+// build.
 import { createHash } from "node:crypto"
-import { readdir, readFile } from "node:fs/promises"
+import { readFile } from "node:fs/promises"
 import { createRequire } from "node:module"
-import { dirname, join } from "node:path"
 import ts from "typescript"
 import type { Plugin } from "vite"
 import { buildKitCss } from "@dither-ui/tasks/kit-css"
@@ -24,12 +23,9 @@ const require = createRequire(import.meta.url)
 const SCRIPT = require.resolve("@dither-ui/add/dither-add.mjs")
 /** The Tailwind layer's stylesheet entry, which the source panel does not serve. */
 const KIT_CSS = require.resolve("@dither-ui/kit/tailwind/kit.css")
-/** The StyleX twin's source folder. */
-const TWIN = dirname(require.resolve("@dither-ui/kit-stylex"))
-
-/** The two layers a copy's components come in, each with its index. */
-type AddLayer = "solid" | "stylex"
-type AddStyling = "tailwind" | "css" | "modules" | "stylex"
+/** The layer a copy's components come in, with its index. */
+type AddLayer = "svelte"
+type AddStyling = "tailwind" | "css" | "modules"
 
 export interface AddManifest {
   /** A hash over every file's: what changes when any file does. */
@@ -40,7 +36,7 @@ export interface AddManifest {
   /** Every file a copy can hold, by its path in the copy: where the site
    * serves it, its sha256, the copy's files it imports and the packages. */
   files: Record<string, { src: string; hash: string; imports: string[]; packages: string[] }>
-  /** Each layer's index in a copy (`solid/index.ts`, `stylex/index.ts`):
+  /** Each layer's index in a copy (`svelte/index.ts`):
    * the kit index's statements, each with the file it exports from. */
   index: Record<AddLayer, { path: string; statements: { file: string; text: string }[] }>
   /** Each component by its export name: its file set in each layer that
@@ -51,13 +47,6 @@ export interface AddManifest {
 
 const sha = (text: string) => createHash("sha256").update(text).digest("hex")
 
-/** `@dither-ui/kit/<layer>/<file>.ts` in a twin file `depth` folders under
- * `stylex/`, as the copy's relative path. */
-function relativeKit(text: string, depth: number): string {
-  const up = "../".repeat(depth + 1)
-  return text.replace(/(["'])@dither-ui\/kit\/((?:engine|solid|tailwind)\/[^"']+?)(?:\.tsx?)?\1/g, `$1${up}$2$1`)
-}
-
 /** A relative import made in `from` as the copy's file it names. */
 function resolveIn(spec: string, from: string, files: ReadonlySet<string>): string | undefined {
   const parts = from.split("/").slice(0, -1)
@@ -66,21 +55,23 @@ function resolveIn(spec: string, from: string, files: ReadonlySet<string>): stri
     else if (seg !== ".") parts.push(seg)
   }
   const p = parts.join("/")
-  return [p, `${p}.ts`, `${p}.tsx`, `${p}/index.ts`].find((f) => files.has(f))
+  return [p, `${p}.ts`, `${p}.svelte.ts`, `${p}.svelte`, `${p}/index.ts`].find((f) => files.has(f))
 }
 
-/** What a file imports, as written: every import and export of a module,
- * a dynamic import, a worker's `new URL(…, import.meta.url)`, a
- * stylesheet's `@import`. */
+/** What a file imports, as written: every import and export of a module
+ * (a component's, in its scripts), a dynamic import, a worker's
+ * `new URL(…, import.meta.url)`, a stylesheet's `@import`. */
 function specifiers(path: string, text: string): string[] {
   if (path.endsWith(".css")) return [...text.matchAll(/@import\s+["']([^"']+)["']/g)].map((m) => m[1])
+  if (path.endsWith(".svelte"))
+    text = [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n")
   return [
     ...ts.preProcessFile(text, true, true).importedFiles.map((f) => f.fileName),
     ...[...text.matchAll(/new URL\(\s*["']([^"']+)["']\s*,\s*import\.meta\.url/g)].map((m) => m[1]),
   ]
 }
 
-/** A bare specifier's package: `solid-js/web` is `solid-js`. */
+/** A bare specifier's package: `svelte/attachments` is `svelte`. */
 const packageOf = (spec: string) =>
   spec
     .split("/")
@@ -112,13 +103,9 @@ async function copyFiles(): Promise<Map<string, { src: string; text: string }>> 
     out.set(f.file, { src: `${KIT_SRC}${f.file}`, text: await readFile(f.path, "utf8") })
   out.set("tailwind/kit.css", { src: `${ADD_FILES}tailwind/kit.css`, text: await readFile(KIT_CSS, "utf8") })
   out.set("dither-kit.css", { src: "kit/dither-kit.css", text: await buildKitCss() })
-  const twin = (await readdir(TWIN, { recursive: true })).map((f) => f.split("\\").join("/"))
-  for (const f of twin.filter((f) => /\.tsx?$/.test(f))) {
-    const text = relativeKit(await readFile(join(TWIN, f), "utf8"), f.split("/").length - 1)
+  for (const [path, { text }] of out)
     if (/["']@dither-ui\//.test(text))
-      throw new Error(`stylex/${f} imports a package of the workspace the copy cannot hold`)
-    out.set(`stylex/${f}`, { src: `${ADD_FILES}stylex/${f}`, text })
-  }
+      throw new Error(`${path} imports a package of the workspace the copy cannot hold`)
   return out
 }
 
@@ -127,7 +114,7 @@ async function copyFiles(): Promise<Map<string, { src: string; text: string }>> 
 export async function addFileList(): Promise<Record<string, string>> {
   const copy = await copyFiles()
   const paths = new Set(copy.keys())
-  const INDEX: Record<AddLayer, string> = { solid: "solid/index.ts", stylex: "stylex/index.ts" }
+  const INDEX: Record<AddLayer, string> = { svelte: "svelte/index.ts" }
   const indexes = new Set(Object.values(INDEX))
 
   const files: AddManifest["files"] = {}
@@ -162,7 +149,7 @@ export async function addFileList(): Promise<Record<string, string>> {
   const api = closure("engine/api.ts")
   const index = {} as AddManifest["index"]
   const components: AddManifest["components"] = {}
-  for (const layer of ["solid", "stylex"] as const) {
+  for (const layer of ["svelte"] as const) {
     const statements = statementsOf(copy.get(INDEX[layer])!.text, INDEX[layer], paths)
     index[layer] = { path: INDEX[layer], statements: statements.map(({ file, text }) => ({ file, text })) }
     for (const s of statements)
@@ -171,12 +158,10 @@ export async function addFileList(): Promise<Record<string, string>> {
           (components[name] ??= {})[layer] = closure(s.file).filter((f) => !api.includes(f))
   }
 
-  const theme = closure("engine/theme.css", "engine/base.css")
   const stylings: AddManifest["stylings"] = {
-    tailwind: { layer: "solid", base: [...api, ...closure("tailwind/kit.css")], sheets: ["tailwind/kit.css"] },
-    css: { layer: "solid", base: [...api, "dither-kit.css"], sheets: ["dither-kit.css"] },
-    modules: { layer: "solid", base: [...api, "dither-kit.css"], sheets: ["dither-kit.css"] },
-    stylex: { layer: "stylex", base: [...api, ...theme], sheets: ["engine/theme.css", "engine/base.css"] },
+    tailwind: { layer: "svelte", base: [...api, ...closure("tailwind/kit.css")], sheets: ["tailwind/kit.css"] },
+    css: { layer: "svelte", base: [...api, "dither-kit.css"], sheets: ["dither-kit.css"] },
+    modules: { layer: "svelte", base: [...api, "dither-kit.css"], sheets: ["dither-kit.css"] },
   }
   const version = sha(
     Object.entries(files)

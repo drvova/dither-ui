@@ -1,0 +1,977 @@
+// The controls family against its recorded output: the same
+// props and children render the same markup (generated ids read
+// alike), paint the
+// same canvas bytes, follow a prop changed later, and answer the same keys,
+// clicks, pointers and typing with the same callbacks, the same values and
+// the same focus.
+import { fireEvent } from "@testing-library/dom"
+import { createRawSnippet, flushSync, type Component } from "svelte"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import type { ScreenKind } from "../../src/engine/pixel.ts"
+import { world } from "../support/world.ts"
+import Badge from "../../src/svelte/controls/Badge.svelte"
+import Button from "../../src/svelte/controls/Button.svelte"
+import Toggle from "../../src/svelte/controls/Toggle.svelte"
+import ToggleGroup from "../../src/svelte/controls/ToggleGroup.svelte"
+import Field from "../../src/svelte/controls/Field.svelte"
+import Input from "../../src/svelte/controls/Input.svelte"
+import Textarea from "../../src/svelte/controls/Textarea.svelte"
+import Fieldset from "../../src/svelte/controls/Fieldset.svelte"
+import Form from "../../src/svelte/controls/Form.svelte"
+import InputGroup from "../../src/svelte/controls/InputGroup.svelte"
+import Checkbox from "../../src/svelte/controls/Checkbox.svelte"
+import CheckboxCard from "../../src/svelte/controls/CheckboxCard.svelte"
+import CheckboxGroup from "../../src/svelte/controls/CheckboxGroup.svelte"
+import Switch from "../../src/svelte/controls/Switch.svelte"
+import RadioGroup from "../../src/svelte/controls/RadioGroup.svelte"
+import Slider from "../../src/svelte/controls/Slider.svelte"
+import NumberField from "../../src/svelte/controls/NumberField.svelte"
+import OtpField from "../../src/svelte/controls/OtpField.svelte"
+import Rating from "../../src/svelte/controls/Rating.svelte"
+import EmailInput from "../../src/svelte/controls/EmailInput.svelte"
+import PasswordInput from "../../src/svelte/controls/PasswordInput.svelte"
+import PhoneInput from "../../src/svelte/controls/PhoneInput.svelte"
+import CurrencyInput from "../../src/svelte/controls/CurrencyInput.svelte"
+import HotkeyInput from "../../src/svelte/controls/HotkeyInput.svelte"
+import CodeInput from "../../src/svelte/controls/CodeInput.svelte"
+import InlineEdit from "../../src/svelte/controls/InlineEdit.svelte"
+import Knob from "../../src/svelte/controls/Knob.svelte"
+import ChoiceChips from "../../src/svelte/controls/ChoiceChips.svelte"
+import ColorSwatch from "../../src/svelte/controls/ColorSwatch.svelte"
+import { both, digest, markup, svelteLayer, type Mounted, type Props } from "../support/parity"
+import ControlsInField from "./ControlsInField.svelte"
+
+type Kit = Component<Props>
+const kit = (svelte: unknown): Kit => svelte as Kit
+
+let w: ReturnType<typeof world>
+beforeEach(() => {
+  w = world()
+  // Every box measures 40 by 20 css px, at the page's origin.
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 40, 20))
+  // jsdom has no pointer capture: a capture taken is held.
+  Element.prototype.setPointerCapture = () => {}
+  Element.prototype.hasPointerCapture = () => true
+})
+afterEach(() => {
+  w.restore()
+  vi.restoreAllMocks()
+})
+
+/** Lets Svelte run what a change queued: microtasks, then its effects. */
+async function settle() {
+  for (let i = 0; i < 6; i++) await Promise.resolve()
+  flushSync()
+  for (let i = 0; i < 6; i++) await Promise.resolve()
+}
+
+/** Generated ids (the recording's shape and `$props.id()`'s), read alike. */
+const norm = (html: string) => html.replace(/dk-(field|chips)-[^"\s]*?-(control|help|label|choice)/g, "dk-$1-#-$2")
+
+/** A copy of `el` in a box of its own, to read as markup. */
+function boxed(el: Element): Element {
+  const box = document.createElement("div")
+  box.append(el.cloneNode(true))
+  return box
+}
+
+/** What a layer shows: its markup, each field's value and checked state, each
+ * canvas's last bytes, and what holds the focus. */
+function seen(container: HTMLElement) {
+  const fields = [...container.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")]
+  const focus = document.activeElement
+  return {
+    html: norm(markup(container)),
+    values: fields.map((f) => [f.value, "checked" in f ? f.checked : null]),
+    paint: [...container.querySelectorAll("canvas")].map((c) => `${c.width}x${c.height}:${digest(w.shown(c).data)}`),
+    focus: focus && container.contains(focus) ? norm(markup(boxed(focus))) : null,
+  }
+}
+
+type Drive = {
+  props?: Props
+  children?: string
+  screen?: ScreenKind
+  /** Callbacks recorded, in order, with their arguments. */
+  spies?: string[]
+  /** A recorded `onUpdateModelValue` is handed back as `modelValue`, as a
+   * parent holding the value would. */
+  controlled?: boolean
+  /** Runs the first frame (the canvases' first paint). */
+  frame?: boolean
+}
+
+type Act = (el: HTMLElement, m: Mounted, log: unknown[][]) => unknown
+
+/** Mounts the layer as `d` says, runs `act` and returns the reference
+ * beside what it showed after it, with every callback it heard. */
+async function drive(svelte: Kit, d: Drive, act?: Act) {
+  return both(svelteLayer(svelte), async (layer) => {
+    const log: unknown[][] = []
+    // the mounted layer, once it is: what a controlled callback sets
+    const held: { m?: Mounted } = {}
+    const props = { ...d.props }
+    for (const name of d.spies ?? [])
+      props[name] = (...args: unknown[]) => {
+        log.push([name, ...args.map((a) => (a instanceof Event ? a.type : a))])
+        if (d.controlled && name === "onUpdateModelValue") void held.m?.set({ modelValue: args[0] })
+      }
+    const mounted = (held.m = await layer.mount({ props, children: d.children, screen: d.screen }))
+    await settle()
+    if (d.frame) await w.frame(0)
+    await settle()
+    if (act) {
+      await act(mounted.container, mounted, log)
+      await settle()
+    }
+    return { ...seen(mounted.container), log }
+  })
+}
+
+/** The layer showed and heard what the reference did, and showed something. */
+async function same(t: Kit, d: Drive, act?: Act) {
+  const [want, got] = await drive(t, d, act)
+  expect(got).toEqual(want)
+  expect(got.html.length).toBeGreaterThan(20)
+  return got
+}
+
+/** A listener `on<name>` that logs `tag` into the run's log. */
+const listening = (name: string, tag: string, extra: Props = {}): Props => ({
+  ...extra,
+  [`on${name}`]: () => order.push(tag),
+})
+let order: string[] = []
+beforeEach(() => (order = []))
+
+/** A control inside a DitherField, the field's props under `field`. */
+const inField = (svelte: unknown, field: Props, rest: Props = {}): [Kit, Drive] => [
+  kit(ControlsInField),
+  { props: { field, ...rest, of: svelte } },
+]
+
+const key = (el: Element | null, key: string, init: KeyboardEventInit = {}) => fireEvent.keyDown(el!, { key, ...init })
+const type = (el: Element | null, value: string) => {
+  ;(el as HTMLInputElement).value = value
+  fireEvent.input(el!)
+}
+const q = (el: HTMLElement, selector: string) => el.querySelector<HTMLElement>(selector)!
+const OPTIONS = [
+  { value: "a", label: "Alpha" },
+  { value: "b", label: "Beta", disabled: true },
+  { value: "c", label: "Gamma" },
+]
+
+describe("DitherBadge", () => {
+  const t = kit(Badge)
+  it.each<Props>([
+    {},
+    { color: "orange" },
+    { color: "yellow", variant: "dotted" },
+    { variant: "hatched", class: "ml-2" },
+    { seed: 7 },
+  ])("renders as recorded, %o", async (props) => {
+    expect((await same(t, { props, children: "New" })).html).toContain("dk-label-fill")
+  })
+
+  it("keeps the Bayer fill under a screen, follows a new colour and its box's rows", async () => {
+    await same(t, { props: { color: "blue" }, children: "New", screen: "line" }, async (_, m) => {
+      await m.set({ color: "yellow", variant: "solid" })
+      w.size(28)
+      await w.frame(16)
+    })
+  })
+})
+
+describe("DitherButton", () => {
+  const t = kit(Button)
+  it.each<Props>([
+    {},
+    { variant: "hatched", color: "green" },
+    { seed: 3 },
+    { bloom: "high" },
+    { loading: true },
+    { disabled: true },
+    { renderMode: "static", cell: 3 },
+    { precompiled: "data:image/png;base64,AAAA" },
+    { precompiled: { src: "/key.png", width: 40 }, bloom: "low" },
+    { type: "submit", class: "w-full", "aria-label": "Go", "data-kind": "primary" },
+  ])("renders as recorded, %o", async (props) => {
+    expect((await same(t, { props, children: "Ship" })).html).toContain("<button")
+  })
+
+  it("follows new props, and hears a click through the listener handed in", async () => {
+    const got = await same(t, { props: listening("click", "click"), children: "Ship" }, async (el, m) => {
+      await m.set({ loading: true, variant: "dotted", bloom: "aura" })
+      w.size(48)
+      await w.frame(16)
+      await m.set({ loading: false })
+      fireEvent.click(q(el, "button"))
+    })
+    expect(order).toEqual(["click"])
+    expect(got.html).toContain("dk-label-fill")
+  })
+})
+
+describe("DitherToggle", () => {
+  const t = kit(Toggle)
+  it.each<Props>([
+    { modelValue: false },
+    { modelValue: true },
+    { modelValue: true, color: "yellow" },
+    { modelValue: true, seed: 5 },
+    { modelValue: false, disabled: true, "aria-label": "Bold" },
+  ])("renders as recorded, %o", async (props) => {
+    await same(t, { props, children: "B" })
+  })
+
+  it("turns on and off under clicks, its model before the listener handed in", async () => {
+    const got = await same(
+      t,
+      {
+        props: { modelValue: false, ...listening("click", "click") },
+        spies: ["onUpdateModelValue"],
+        controlled: true,
+        children: "B",
+      },
+      (el) => {
+        fireEvent.click(q(el, "button"))
+        order.push("|")
+      },
+    )
+    expect(got.log).toEqual([["onUpdateModelValue", true]])
+    expect(got.html).toContain('aria-pressed="true"')
+    expect(order).toEqual(["click", "|"])
+  })
+})
+
+describe("DitherToggleGroup", () => {
+  const t = kit(ToggleGroup)
+  it.each<Props>([
+    { options: OPTIONS, modelValue: "a" },
+    { options: OPTIONS, modelValue: "c", color: "yellow", class: "w-full" },
+    { options: OPTIONS, modelValue: ["a", "c"], type: "multiple" },
+  ])("renders as recorded, %o", async (props) => {
+    await same(t, { props })
+  })
+
+  it("roves past a disabled option under the arrows, and moves the focus", async () => {
+    const got = await same(
+      t,
+      { props: { options: OPTIONS, modelValue: "a" }, spies: ["onUpdateModelValue"], controlled: true },
+      async (el) => {
+        q(el, "button").focus()
+        key(q(el, "[role=radiogroup]"), "ArrowRight")
+        await settle()
+        key(q(el, "[role=radiogroup]"), "End")
+      },
+    )
+    // End on the last option already chosen asks for nothing.
+    expect(got.log).toEqual([["onUpdateModelValue", "c"]])
+    expect(got.focus).toContain("Gamma")
+  })
+
+  it("adds and removes values when multiple", async () => {
+    const got = await same(
+      t,
+      {
+        props: { options: OPTIONS, modelValue: ["a"], type: "multiple" },
+        spies: ["onUpdateModelValue"],
+        controlled: true,
+      },
+      async (el) => {
+        const [a, , c] = el.querySelectorAll("button")
+        fireEvent.click(c!)
+        await settle()
+        fireEvent.click(a!)
+      },
+    )
+    expect(got.log).toEqual([
+      ["onUpdateModelValue", ["a", "c"]],
+      ["onUpdateModelValue", ["c"]],
+    ])
+  })
+})
+
+describe("DitherField", () => {
+  it.each<Props>([
+    { label: "Name" },
+    { label: "Name", description: "As on your card" },
+    { label: "Name", description: "As on your card", error: "Required" },
+    { for: "own-id", label: "Name" },
+    {},
+  ])("wires its label, help and error to the input inside, %o", async (field) => {
+    const [t, d] = inField(Input, field)
+    await same(t, { ...d, children: undefined })
+  })
+
+  it("renders its children as recorded", async () => {
+    await same(kit(Field), { props: { label: "Notes", description: "Optional" }, children: "inside" })
+  })
+
+  it("follows an error raised and cleared", async () => {
+    const [t, d] = inField(Textarea, { label: "Bio" })
+    const got = await same(t, d, async (_, m) => {
+      await m.set({ field: { label: "Bio", error: "Too short" } })
+    })
+    expect(got.html).toContain('role="alert"')
+    expect(got.html).toContain('aria-invalid="true"')
+  })
+})
+
+describe("DitherInput", () => {
+  const t = kit(Input)
+  it.each<Props>([
+    {},
+    { modelValue: "hi", placeholder: "Name" },
+    { type: "email", invalid: true },
+    { readonly: true, modelValue: "fixed" },
+    { disabled: true, id: "own", "aria-describedby": "elsewhere", name: "n" },
+  ])("renders as recorded, %o", async (props) => {
+    await same(t, { props })
+  })
+
+  it("lays an invalid edge over a style handed in", async () => {
+    await same(t, {
+      props: {
+        invalid: true,
+        style: "color: red; width: 4px",
+      },
+    })
+  })
+
+  it("hands typing to the model and to the listener handed in", async () => {
+    const got = await same(
+      t,
+      {
+        props: listening("input", "input", { modelValue: "" }),
+        spies: ["onUpdateModelValue"],
+        controlled: true,
+      },
+      async (el, m) => {
+        type(q(el, "input"), "abc")
+        await settle()
+        await m.set({ invalid: true })
+      },
+    )
+    expect(got.log).toEqual([["onUpdateModelValue", "abc"]])
+    expect(got.values).toEqual([["abc", false]])
+    expect(order).toEqual(["input"])
+  })
+})
+
+describe("DitherTextarea", () => {
+  const t = kit(Textarea)
+  it.each<Props>([
+    {},
+    { modelValue: "Line one", rows: 2, resize: "none" },
+    { invalid: true, readonly: true, placeholder: "Notes" },
+    { disabled: true, id: "own", class: "h-40" },
+  ])("renders as recorded, %o", async (props) => {
+    await same(t, { props })
+  })
+
+  it("hands typing to the model and to the listener handed in", async () => {
+    const got = await same(
+      t,
+      {
+        props: {
+          ...listening("input", "input"),
+          style: "color: red",
+        },
+        spies: ["onUpdateModelValue"],
+      },
+      (el) => type(q(el, "textarea"), "two\nlines"),
+    )
+    expect(got.log).toEqual([["onUpdateModelValue", "two\nlines"]])
+    expect(order).toEqual(["input"])
+  })
+})
+
+describe("DitherFieldset, DitherForm, InputGroup", () => {
+  it("renders a fieldset as recorded", async () => {
+    await same(kit(Fieldset), { props: { legend: "Shipping" }, children: "fields" })
+  })
+
+  it("renders a form as recorded, and submits without the browser's own", async () => {
+    let defaults: boolean[] = []
+    const got = await same(
+      kit(Form),
+      { props: { id: "signin", "aria-label": "Sign in" }, children: "fields", spies: ["onSubmit"] },
+      (el) => {
+        defaults.push(fireEvent.submit(q(el, "form")))
+      },
+    )
+    expect(got.log).toEqual([["onSubmit"]])
+    expect(defaults).toEqual([false])
+    defaults = []
+  })
+
+  it("renders an input group's addons as recorded", async () => {
+    const addon = (text: string) => createRawSnippet(() => ({ render: () => `<b>${text}</b>` }))
+    const got = await same(kit(InputGroup), {
+      props: { prefix: addon("$"), suffix: addon("USD"), class: "max-w-xs" },
+      children: "amount",
+    })
+    expect(got.html).toContain("<b>USD</b>")
+  })
+})
+
+describe("DitherCheckbox", () => {
+  const t = kit(Checkbox)
+  it.each<Props>([
+    { modelValue: false },
+    { modelValue: true },
+    { modelValue: true, color: "green", seed: 4 },
+    { modelValue: false, disabled: true, class: "w-full" },
+  ])("renders and paints as recorded, %o", async (props) => {
+    const got = await same(t, { props, children: "Agree", frame: true })
+    expect(got.paint[0]).toMatch(/^20x20:\d+\//)
+  })
+
+  it("paints through a screen, and repaints as a click checks it", async () => {
+    const got = await same(
+      t,
+      {
+        props: { modelValue: false, ...listening("click", "click") },
+        spies: ["onUpdateModelValue"],
+        controlled: true,
+        children: "Agree",
+        screen: "dot",
+        frame: true,
+      },
+      (el) => fireEvent.click(q(el, "button")),
+    )
+    expect(got.log).toEqual([["onUpdateModelValue", true]])
+    expect(order).toEqual(["click"])
+  })
+
+  it("repaints on a new colour", async () => {
+    await same(t, { props: { modelValue: true }, children: "Agree", frame: true }, (_, m) => m.set({ color: "red" }))
+  })
+})
+
+describe("CheckboxCard and DitherCheckboxGroup", () => {
+  it.each<Props>([
+    {},
+    { modelValue: true, label: "Email me", description: "Weekly" },
+    { label: "Off", disabled: true, class: "p-4" },
+  ])("renders a card as recorded, %o", async (props) => {
+    await same(kit(CheckboxCard), { props, children: "More", frame: true })
+  })
+
+  it("checks a card's box under a click", async () => {
+    const got = await same(
+      kit(CheckboxCard),
+      { props: { label: "Email me" }, spies: ["onUpdateModelValue"], frame: true },
+      (el) => fireEvent.click(q(el, "button")),
+    )
+    expect(got.log).toEqual([["onUpdateModelValue", true]])
+  })
+
+  it("renders a group, adds and removes values", async () => {
+    const got = await same(
+      kit(CheckboxGroup),
+      {
+        props: { options: OPTIONS, modelValue: ["a"], label: "Letters", color: "orange" },
+        spies: ["onUpdateModelValue"],
+        controlled: true,
+        frame: true,
+      },
+      async (el) => {
+        fireEvent.click(el.querySelectorAll("button")[2]!)
+        await settle()
+        fireEvent.click(el.querySelectorAll("button")[0]!)
+      },
+    )
+    expect(got.log).toEqual([
+      ["onUpdateModelValue", ["a", "c"]],
+      ["onUpdateModelValue", ["c"]],
+    ])
+    expect(got.paint).toHaveLength(3)
+  })
+})
+
+describe("DitherSwitch", () => {
+  const t = kit(Switch)
+  it.each<Props>([
+    { modelValue: false, label: "Wi-Fi" },
+    { modelValue: true, label: "Wi-Fi", color: "green" },
+    { modelValue: true, seed: 11, disabled: true, class: "ml-1" },
+  ])("renders and paints as recorded, %o", async (props) => {
+    const got = await same(t, { props, frame: true })
+    expect(got.paint[0]).toMatch(/^20x10:/)
+  })
+
+  it("flips under a click, its model before the listener handed in, and repaints", async () => {
+    const got = await same(
+      t,
+      {
+        props: { modelValue: false, label: "Wi-Fi", ...listening("click", "click") },
+        spies: ["onUpdateModelValue"],
+        controlled: true,
+        screen: "cross",
+        frame: true,
+      },
+      (el) => fireEvent.click(q(el, "button")),
+    )
+    expect(got.log).toEqual([["onUpdateModelValue", true]])
+    expect(order).toEqual(["click"])
+  })
+})
+
+describe("DitherRadioGroup", () => {
+  const t = kit(RadioGroup)
+  it.each<Props>([
+    { options: OPTIONS, modelValue: "a", label: "Letters" },
+    { options: OPTIONS, modelValue: "z", color: "red", class: "gap-1" },
+  ])("renders and paints as recorded, %o", async (props) => {
+    const got = await same(t, { props, frame: true })
+    expect(got.paint).toHaveLength(3)
+  })
+
+  it("roves under the arrows, picks under a click, and repaints", async () => {
+    const got = await same(
+      t,
+      { props: { options: OPTIONS, modelValue: "a" }, spies: ["onUpdateModelValue"], controlled: true, frame: true },
+      async (el) => {
+        el.querySelector("button")!.focus()
+        key(q(el, "[role=radiogroup]"), "ArrowDown")
+        await settle()
+        fireEvent.click(el.querySelectorAll("button")[0]!)
+      },
+    )
+    expect(got.log).toEqual([
+      ["onUpdateModelValue", "c"],
+      ["onUpdateModelValue", "a"],
+    ])
+    expect(got.focus).toContain("Gamma")
+  })
+})
+
+describe("DitherSlider", () => {
+  const t = kit(Slider)
+  it.each<Props>([
+    { modelValue: 30, label: "Volume" },
+    { modelValue: [20, 60], label: "Price", variant: "dotted" },
+    { modelValue: 50, ticks: true, step: 10, variant: "hatched", color: "green" },
+    { modelValue: 5, min: 0, max: 1000, ticks: true, variant: "solid", seed: 2 },
+    { modelValue: 40, disabled: true, class: "w-40" },
+  ])("renders and paints as recorded, %o", async (props) => {
+    const got = await same(t, { props, frame: true })
+    expect(got.paint[0]).toMatch(/^20x3:/)
+  })
+
+  it("steps a thumb under its keys and shows its value while focused", async () => {
+    const got = await same(
+      t,
+      {
+        props: { modelValue: [20, 60], showValue: true, step: 5 },
+        spies: ["onUpdateModelValue"],
+        controlled: true,
+        frame: true,
+      },
+      async (el) => {
+        const [lo, hi] = el.querySelectorAll<HTMLElement>("[role=slider]")
+        lo!.focus()
+        fireEvent.focus(lo!)
+        key(lo!, "ArrowRight")
+        await settle()
+        key(hi!, "Home")
+        await settle()
+        key(lo!, "End")
+      },
+    )
+    expect(got.log).toEqual([
+      ["onUpdateModelValue", [25, 60]],
+      ["onUpdateModelValue", [25, 25]],
+      ["onUpdateModelValue", [25, 25]],
+    ])
+    expect(got.html).toContain("tabular-nums")
+  })
+
+  it("follows a pointer to the nearest thumb, and repaints on a new variant", async () => {
+    const got = await same(
+      t,
+      {
+        props: { modelValue: [20, 60], showValue: true },
+        spies: ["onUpdateModelValue"],
+        controlled: true,
+        frame: true,
+      },
+      async (el, m) => {
+        const root = el.firstElementChild!
+        fireEvent.pointerDown(root, { clientX: 30, pointerId: 1 })
+        await settle()
+        fireEvent.pointerMove(root, { clientX: 36, pointerId: 1 })
+        await settle()
+        fireEvent.pointerUp(root, { pointerId: 1 })
+        await m.set({ variant: "solid" })
+      },
+    )
+    expect(got.log).toEqual([
+      ["onUpdateModelValue", [20, 75]],
+      ["onUpdateModelValue", [20, 90]],
+    ])
+  })
+})
+
+describe("DitherNumberField", () => {
+  const t = kit(NumberField)
+  it.each<Props>([
+    { modelValue: 5 },
+    { modelValue: 0, min: 0, max: 10, label: "Seats" },
+    { modelValue: 10, min: 0, max: 10, disabled: true },
+  ])("renders as recorded, %o", async (props) => {
+    await same(t, { props })
+  })
+
+  it("steps under its keys and arrows, commits what is typed on blur, and follows a new value", async () => {
+    const got = await same(
+      t,
+      { props: { modelValue: 4, min: 0, max: 10, step: 2 }, spies: ["onUpdateModelValue"], controlled: true },
+      async (el, m) => {
+        const input = q(el, "input")
+        fireEvent.click(el.querySelectorAll("button")[1]!)
+        await settle()
+        key(input, "ArrowDown")
+        await settle()
+        type(input, "7.3")
+        fireEvent.blur(input)
+        await settle()
+        type(input, "nope")
+        fireEvent.blur(input)
+        await settle()
+        await m.set({ modelValue: 2 })
+      },
+    )
+    expect(got.log).toEqual([
+      ["onUpdateModelValue", 6],
+      ["onUpdateModelValue", 4],
+      ["onUpdateModelValue", 8],
+    ])
+    expect(got.values).toEqual([["2", false]])
+  })
+})
+
+describe("DitherOtpField", () => {
+  const t = kit(OtpField)
+  it.each<Props>([{}, { length: 4, modelValue: "12" }])("renders as recorded, %o", async (props) => {
+    await same(t, { props })
+  })
+
+  it("moves on as digits arrive, steps back on Backspace, fills from a paste, and completes", async () => {
+    const got = await same(
+      t,
+      { props: { length: 4 }, spies: ["onUpdateModelValue", "onComplete"], controlled: true },
+      async (el) => {
+        const boxes = el.querySelectorAll("input")
+        type(boxes[0]!, "a7")
+        await settle()
+        key(boxes[1]!, "Backspace")
+        await settle()
+        const paste = new Event("paste", { bubbles: true, cancelable: true })
+        Object.assign(paste, { clipboardData: { getData: () => "12-34" } })
+        boxes[0]!.dispatchEvent(paste)
+      },
+    )
+    expect(got.log).toEqual([
+      ["onUpdateModelValue", "7"],
+      ["onUpdateModelValue", ""],
+      ["onUpdateModelValue", "1234"],
+      ["onComplete", "1234"],
+    ])
+    expect(got.values.map(([v]) => v)).toEqual(["1", "2", "3", "4"])
+  })
+
+  it("takes a new value from outside", async () => {
+    await same(t, { props: { length: 4, modelValue: "1" } }, (_, m) => m.set({ modelValue: "9876" }))
+  })
+})
+
+describe("DitherRating", () => {
+  const t = kit(Rating)
+  it.each<Props>([
+    { modelValue: 3 },
+    { modelValue: 3.5, readonly: true },
+    { modelValue: 2, max: 4, size: 16, color: "blue", seed: 9, label: "Taste" },
+  ])("renders and paints as recorded, %o", async (props) => {
+    const got = await same(t, { props })
+    expect(got.paint[0]).not.toMatch(/none$/)
+  })
+
+  it("previews a hover, sets on a press, clears a star pressed twice, and answers its keys", async () => {
+    const got = await same(
+      t,
+      { props: { modelValue: 1 }, spies: ["onUpdateModelValue"], controlled: true, screen: "diagonal" },
+      async (el) => {
+        const star = q(el, "[role=slider]")
+        fireEvent.pointerMove(star, { clientX: 20 })
+        await settle()
+        fireEvent.pointerDown(star, { clientX: 20 })
+        await settle()
+        fireEvent.pointerDown(star, { clientX: 20 })
+        await settle()
+        fireEvent.pointerLeave(star)
+        key(star, "End")
+        await settle()
+        key(star, "ArrowRight")
+        key(star, "Home")
+      },
+    )
+    expect(got.log).toEqual([
+      ["onUpdateModelValue", 3],
+      ["onUpdateModelValue", 2],
+      ["onUpdateModelValue", 5],
+      ["onUpdateModelValue", 0],
+    ])
+  })
+})
+
+describe("the input family", () => {
+  it.each<[string, Kit, Props]>([
+    ["EmailInput", kit(EmailInput), {}],
+    ["EmailInput", kit(EmailInput), { modelValue: "a@b.c", invalid: true, name: "email" }],
+    ["PasswordInput", kit(PasswordInput), { placeholder: "Secret" }],
+    ["PhoneInput", kit(PhoneInput), { modelValue: "(415) 555", disabled: true }],
+    ["CurrencyInput", kit(CurrencyInput), { modelValue: "1234.5" }],
+    ["CurrencyInput", kit(CurrencyInput), { modelValue: "12", prefix: "", locale: "de-DE" }],
+    ["HotkeyInput", kit(HotkeyInput), {}],
+    ["HotkeyInput", kit(HotkeyInput), { modelValue: "Ctrl+K", class: "w-40" }],
+    ["CodeInput", kit(CodeInput), {}],
+    ["CodeInput", kit(CodeInput), { modelValue: "let a = 1", rows: 3, disabled: true }],
+  ])("renders %s as recorded, %o", async (_, t, props) => {
+    await same(t, { props })
+  })
+
+  it("formats a phone number as it is typed", async () => {
+    const got = await same(kit(PhoneInput), { spies: ["onUpdateModelValue"], controlled: true }, (el) =>
+      type(q(el, "input"), "415555267199"),
+    )
+    expect(got.log).toEqual([["onUpdateModelValue", "(415) 555-2671"]])
+  })
+
+  it("reveals a password", async () => {
+    const got = await same(
+      kit(PasswordInput),
+      { props: { modelValue: "hunter2" }, spies: ["onUpdateModelValue"] },
+      (el) => {
+        fireEvent.click(q(el, "button"))
+        type(q(el, "input"), "hunter3")
+      },
+    )
+    expect(got.html).toContain('type="text"')
+    expect(got.log).toEqual([["onUpdateModelValue", "hunter3"]])
+  })
+
+  it("shows money raw while focused, grouped once blurred, and keeps one dot", async () => {
+    const got = await same(
+      kit(CurrencyInput),
+      {
+        props: listening("focus", "focus", { modelValue: "1234.5" }),
+        spies: ["onUpdateModelValue"],
+        controlled: true,
+      },
+      async (el) => {
+        const input = q(el, "input")
+        fireEvent.focus(input)
+        await settle()
+        order.push(`raw ${(input as HTMLInputElement).value}`)
+        type(input, "12a34.5.67")
+        await settle()
+        fireEvent.blur(input)
+      },
+    )
+    expect(got.log).toEqual([["onUpdateModelValue", "1234.56"]])
+    expect(got.values).toEqual([["1,234.56", false]])
+    expect(order).toEqual(["focus", "raw 1234.5"])
+  })
+
+  it("captures a shortcut, clears on Escape, lets Tab go", async () => {
+    const got = await same(
+      kit(HotkeyInput),
+      { props: listening("keydown", "key"), spies: ["onUpdateModelValue"], controlled: true },
+      async (el) => {
+        const input = q(el, "input")
+        order.push(String(key(input, "k", { ctrlKey: true, shiftKey: true })))
+        key(input, "Shift")
+        key(input, "j", { repeat: true })
+        await settle()
+        order.push(String(key(input, "Tab")))
+        key(input, "Escape")
+      },
+    )
+    expect(got.log).toEqual([
+      ["onUpdateModelValue", "Ctrl+Shift+K"],
+      ["onUpdateModelValue", ""],
+    ])
+    expect(order.filter((o) => o !== "key")).toEqual(["false", "true"])
+  })
+
+  it("indents on Tab, dedents on Shift+Tab, lets go after Escape, submits on Ctrl+Enter", async () => {
+    const got = await same(
+      kit(CodeInput),
+      {
+        props: listening("keydown", "key", { modelValue: "a\n  b" }),
+        spies: ["onUpdateModelValue", "onSubmit"],
+        controlled: true,
+      },
+      async (el) => {
+        const area = q(el, "textarea") as HTMLTextAreaElement
+        area.setSelectionRange(1, 1)
+        key(area, "Tab")
+        await settle()
+        area.setSelectionRange(5, 5)
+        key(area, "Tab", { shiftKey: true })
+        await settle()
+        key(area, "Escape")
+        order.push(String(key(area, "Tab")))
+        key(area, "Enter", { ctrlKey: true })
+      },
+    )
+    expect(got.log).toEqual([["onUpdateModelValue", "a  \n  b"], ["onUpdateModelValue", "a  \nb"], ["onSubmit"]])
+    expect(order).toEqual(["key", "key", "key", "key", "true", "key"])
+  })
+})
+
+describe("InlineEdit", () => {
+  const t = kit(InlineEdit)
+  it.each<Props>([{}, { modelValue: "Untitled" }, { modelValue: "Fixed", disabled: true, class: "max-w-40" }])(
+    "renders as recorded, %o",
+    async (props) => {
+      await same(t, { props })
+    },
+  )
+
+  it("is named by a field's label and its value", async () => {
+    const [ft, d] = inField(
+      InlineEdit,
+      { label: "Title", description: "Shown on the card" },
+      {
+        modelValue: "Draft",
+      },
+    )
+    expect((await same(ft, d)).html).toContain("aria-labelledby")
+  })
+
+  it("edits on a click, commits on Enter and blur, reverts on Escape", async () => {
+    const got = await same(
+      t,
+      { props: { modelValue: "Draft" }, spies: ["onUpdateModelValue", "onSave", "onCancel"], controlled: true },
+      async (el) => {
+        fireEvent.click(q(el, "button"))
+        await settle()
+        order.push(String(document.activeElement === q(el, "input")))
+        type(q(el, "input"), "Final")
+        key(q(el, "input"), "Enter")
+        await settle()
+        fireEvent.click(q(el, "button"))
+        await settle()
+        type(q(el, "input"), "Nope")
+        key(q(el, "input"), "Escape")
+        await settle()
+        fireEvent.click(q(el, "button"))
+        await settle()
+        fireEvent.blur(q(el, "input"))
+      },
+    )
+    expect(got.log).toEqual([["onUpdateModelValue", "Final"], ["onSave", "Final"], ["onCancel"]])
+    expect(order).toEqual(["true"])
+  })
+})
+
+describe("DitherKnob", () => {
+  const t = kit(Knob)
+  it.each<Props>([{}, { modelValue: 10, min: 0, max: 20, size: 48, label: "Gain" }, { disabled: true, class: "m-2" }])(
+    "renders as recorded, %o",
+    async (props) => {
+      await same(t, { props })
+    },
+  )
+
+  it("answers its keys and a vertical drag", async () => {
+    const got = await same(
+      t,
+      { props: { modelValue: 50, step: 5 }, spies: ["onUpdateModelValue"], controlled: true },
+      async (el) => {
+        const knob = q(el, "[role=slider]")
+        key(knob, "PageUp")
+        await settle()
+        key(knob, "ArrowDown")
+        await settle()
+        fireEvent.pointerDown(knob, { clientY: 100, button: 0 })
+        fireEvent.pointerMove(window, { clientY: 84 })
+        await settle()
+        fireEvent.pointerUp(window)
+        fireEvent.pointerMove(window, { clientY: 0 })
+      },
+    )
+    expect(got.log).toEqual([
+      ["onUpdateModelValue", 100],
+      ["onUpdateModelValue", 95],
+      ["onUpdateModelValue", 100],
+    ])
+  })
+})
+
+describe("ChoiceChips", () => {
+  const t = kit(ChoiceChips)
+  it.each<Props>([
+    { options: ["S", "M", "L"], modelValue: "M", label: "Size" },
+    { options: ["S", "M", "L"], value: ["S", "L"], multiple: true },
+    { options: ["S"], disabled: true, class: "mt-2" },
+  ])("renders as recorded, %o", async (props) => {
+    await same(t, { props })
+  })
+
+  it("picks one, or toggles many", async () => {
+    const one = await same(
+      t,
+      { props: { options: ["S", "M", "L"], modelValue: "M" }, spies: ["onUpdateModelValue"], controlled: true },
+      (el) => fireEvent.click(el.querySelectorAll("input")[2]!),
+    )
+    expect(one.log).toEqual([["onUpdateModelValue", "L"]])
+    const many = await same(
+      t,
+      {
+        props: { options: ["S", "M", "L"], modelValue: ["S"], multiple: true },
+        spies: ["onUpdateModelValue"],
+        controlled: true,
+      },
+      async (el) => {
+        fireEvent.click(el.querySelectorAll("input")[1]!)
+        await settle()
+        fireEvent.click(el.querySelectorAll("input")[0]!)
+      },
+    )
+    expect(many.log).toEqual([
+      ["onUpdateModelValue", ["S", "M"]],
+      ["onUpdateModelValue", ["M"]],
+    ])
+  })
+})
+
+describe("DitherColorSwatch", () => {
+  const t = kit(ColorSwatch)
+  it.each<Props>([
+    {},
+    { color: "#ff8800", label: "Ember", selected: true, size: 32 },
+    { disabled: true, "data-x": "1" },
+  ])("renders as recorded, %o", async (props) => {
+    await same(t, { props })
+  })
+
+  it("selects its colour, before the listener handed in, and follows a new one", async () => {
+    const got = await same(
+      t,
+      { props: listening("click", "click", { color: "teal" }), spies: ["onSelect"] },
+      async (el, m) => {
+        fireEvent.click(q(el, "button"))
+        await m.set({ color: "navy", selected: true })
+      },
+    )
+    expect(got.log).toEqual([["onSelect", "teal"]])
+    expect(got.html).toContain("navy")
+    expect(order).toEqual(["click"])
+  })
+})

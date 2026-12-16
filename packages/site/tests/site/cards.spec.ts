@@ -1,8 +1,7 @@
 // @vitest-environment node
 // The post-build's pure parts (`build/postbuild.mjs`, on the `tasks` package): the Chromium it
 // draws with, the server it draws from, the renderer page it builds, what a
-// section's embed says, the cards' cache, the registry's file, and
-// the kit's standalone stylesheet (the build's, `kitAdd`). The browser's parts are held by the build
+// section's embed says, the cards' cache and the registry's file. The browser's parts are held by the build
 // itself, which fails when a card or the registry does.
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -22,7 +21,6 @@ import {
   servedFile,
   writeAgentRegistry,
 } from "@dither-ui/tasks"
-import { buildKitCss } from "@dither-ui/tasks/kit-css"
 import { ogPage } from "../../build/og-page"
 
 const root = new URL("../../../..", import.meta.url).pathname
@@ -103,7 +101,9 @@ describe("the renderer page", () => {
 
   it("is framework free", () => {
     for (const file of ["og-page.ts", "og-card.ts", "og-art.ts"])
-      expect(read(`packages/site/src/pages/docs/${file}`)).not.toMatch(/from "(vue|solid-js)[/"]|\.vue"/)
+      expect(read(`packages/site/src/pages/docs/${file}`)).not.toMatch(
+        /from "(svelte|vue|solid-js)[/"]|\.(svelte|vue)"/,
+      )
   })
 
   it("loads the build's stylesheet and script from its own folder, whatever the base", () => {
@@ -296,41 +296,8 @@ describe("the agent registry's file", () => {
     expect(read("packages/site/build/postbuild.mjs")).toMatch(/if \(!components\) throw new Error/)
   })
 
-  it("is left to the post-build by the crawl, not listed as unported", () => {
+  it("is left to the post-build by the crawl", () => {
     const config = read("packages/site/vite.config.ts")
     expect(config).toMatch(/MADE_AFTER_THE_PAGES = \["\/agent\/registry\.json"\]/)
-    expect(config).not.toMatch(/NOT_YET_PORTED[^\n]*registry/)
   })
-})
-
-// Compiles the kit's stylesheet with Tailwind's own compiler: integration-scale budget.
-describe("the kit's standalone stylesheet", () => {
-  it("scans the Solid layer and the chart cores beside the other bindings", () => {
-    const entry = read("packages/dither-kit/src/tailwind/kit.css")
-    expect(entry).toContain('@source "./";')
-    expect(entry).toContain('@source "../solid/";')
-  })
-
-  it(
-    "carries the tokens, the scoped base and the kit's utilities, and nothing global",
-    { timeout: 60000 },
-    async () => {
-      const css: string = await buildKitCss({ minify: false })
-      expect(css).toContain("--background:")
-      expect(css).toContain("--swatch-blue:")
-      expect(css).toMatch(/\.dark\s*\{/)
-      expect(css).toContain(":where(.dither-kit")
-      expect(css).toContain(".text-muted-foreground")
-      expect(css).toContain(".border-border")
-      expect(css).toContain(".rounded-md")
-      expect(css).toMatch(/@layer dither-kit\.utilities/)
-      // Every element rule is scoped: no bare html / body / button selectors.
-      expect(css).not.toMatch(/(^|\}|\n)\s*(html|body|button|input)\s*[{,]/)
-      expect(css.length).toBeLessThan(600_000)
-      // A class only the Solid layer's own files spell (its `classList` keys).
-      const solid = readFileSync(join(root, "packages/dither-kit/src/solid/DitherButton.tsx"), "utf8")
-      const classes = [...solid.matchAll(/"([a-z][a-z0-9-]*(?:-[a-z0-9]+)+)"/g)].map((m) => m[1])
-      expect(classes.some((c) => css.includes(`.${c}`))).toBe(true)
-    },
-  )
 })

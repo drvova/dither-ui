@@ -1,5 +1,5 @@
 /* The kit's stylesheet for apps that style with something other than
-   Tailwind — StyleX, UnoCSS, vanilla CSS, CSS-in-JS: the tokens (theme.css),
+   Tailwind — UnoCSS, vanilla CSS, CSS-in-JS: the tokens (theme.css),
    the scoped base (base.css) and every utility class the kit's components
    use, compiled from the kit's own sources by the repository's kit-css
    task into kit/dither-kit.css in the site's build (served at
@@ -13,7 +13,7 @@
 @import "../engine/base.css" layer(dither-kit.base);
 @import "tailwindcss/utilities.css" layer(dither-kit.utilities) source(none);
 @source "./";
-@source "../solid/";
+@source "../svelte/";
 @custom-variant dark (&:where(.dark, .dark *));
 @theme inline {
   --color-background: var(--background);

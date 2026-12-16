@@ -1,13 +1,13 @@
 // What a docs example says beside its code: the one place a component's
 // demo, its Studio library row, the agent's catalogue and its test states
-// are written. An example module (`pages/docs/<pack>/examples/<id>.tsx`)
-// may export `meta = defineExample({ … })` holding ONLY what the kit's
-// props type cannot say; the build reads it as data (`build/catalog.ts`,
-// `virtual-dither-catalog`) and strips it, with this module's import, from
-// the text a reader copies (the card's code, Run, the zip). It is the
-// site's, never the kit's: a reader's copy has no `meta` to resolve.
+// are written. An example (`pages/docs/<pack>/examples/<id>.svelte`) may
+// carry `export const meta = defineExample({ … })` in its `<script module>`,
+// holding ONLY what the kit's props type cannot say; the build reads it as
+// data (`build/catalog.ts`, `virtual-dither-catalog`) and strips that whole
+// block from the text a reader copies (the card's code, Run, the zip). It
+// is the site's, never the kit's: a reader's copy has no `meta` to resolve.
 import type { PixelColor } from "@dither-ui/kit/engine"
-import type { Component } from "solid-js"
+import type { Component } from "svelte"
 
 /** The Studio library's shelves. */
 export type ComponentGroup = "inputs" | "navigation" | "display" | "overlays" | "structure"
@@ -67,13 +67,13 @@ type ExampleMeta<P extends Record<string, any>> = {
     slot?: string
     /** The value it binds on a new frame, where the example binds none or
      * another (`prop`, `event`: where they are not `modelValue` and
-     * `update:modelValue`). */
+     * `onUpdateModelValue`). */
     model?: NoInfer<{ demo?: ModelOf<P>; prop?: keyof P & string; event?: string }>
     /** A text field the Studio puts in a `DitherField` carrying its label. */
     field?: true
   }
   /** Props a reader would set it to: the second values the specs change
-   * it to (`tests/site/paint-law.spec.tsx`, the export's type check). */
+   * it to (`tests/site/paint-law.spec.ts`, the export's type check). */
   states?: readonly NoInfer<Partial<P>>[]
 }
 

@@ -1,14 +1,12 @@
 // GLSL for the dither engine: the pure half of DitherShader. `wrapShader`
 // turns a user fragment shader — Shadertoy's `mainImage(out vec4, in vec2)`
 // or a raw `void main()` — into a linkable program for WebGL2 (GLSL ES 3.00)
-// or WebGL1 (1.00), and `ditherShaderPixels` takes the GPU's readback and
+// or WebGL1 (1.00), and `ditherShaderPixels` (`wasm.ts`) takes the GPU's readback and
 // ordered-dithers it into a RasterBuffer like every other surface: the GPU is
 // only the evaluator, the Bayer cell stays the look. `sampleShader` writes the
 // seeded default source so a seed alone is a complete, different shader.
 
-import { clamp01, xorshift32 } from "./pixel"
-import { sampleRgbGradient, type Rgb } from "./palette"
-import type { RasterBuffer } from "./raster"
+import { xorshift32 } from "./pixel"
 
 export type ShaderConvention = "shadertoy" | "raw"
 
@@ -168,84 +166,6 @@ export function wrapMaterial(source: string, webgl2: boolean): ShaderProgram {
     fragment: `precision highp float;\nprecision highp int;\n#define texture texture2D\n${MATERIAL_UNIFORMS}#line 1\n${body}\nvoid main() { vec4 c = vec4(0.0); ${entry}(c, gl_FragCoord.xy); gl_FragColor = c; }\n`,
     convention: "shadertoy",
     version: 1,
-  }
-}
-
-export type ShaderDither = {
-  /** 4x4 Bayer thresholds (seeded or default). */
-  matrix: number[][]
-  /** 0 smooth → 1 fully quantized. */
-  dither: number
-  /** Colour levels per channel when not mono (2 = 1-bit, the 8-colour look). */
-  levels: number
-  /** Tint for the 1-bit luminance mode; null keeps the shader's colours. */
-  mono: Rgb | null
-  /** Mono: alpha floor of the unlit cells, 0-1. */
-  shade: number
-  /** A palette ramp, dark to light: luminance picks the band, the Bayer
-   * cell dithers between bands (wins over mono and levels). */
-  palette?: Rgb[] | null
-}
-
-/**
- * GL readback (RGBA, rows bottom-up) → the raster, ordered-dithered. Colour
- * mode quantizes each channel to `levels` through the Bayer cell; mono mode
- * thresholds luminance and paints the tint, unlit cells at `shade` alpha; a
- * palette dithers luminance across its bands. The shader's own alpha
- * carries through.
- */
-export function ditherShaderPixels(src: Uint8Array, buffer: RasterBuffer, p: ShaderDither): void {
-  const cols = buffer.width
-  const rows = buffer.height
-  const data = buffer.data
-  const d = clamp01(p.dither)
-  const steps = Math.max(1, Math.round(p.levels) - 1)
-  const shade = clamp01(p.shade)
-  const mono = p.mono
-  const palette = p.palette && p.palette.length >= 2 ? p.palette : null
-  const bands = palette ? palette.length : 0
-  const smooth: [number, number, number] = [0, 0, 0]
-  for (let y = 0; y < rows; y++) {
-    const srow = (rows - 1 - y) * cols
-    const my = p.matrix[y & 3]
-    for (let x = 0; x < cols; x++) {
-      const s = (srow + x) * 4
-      const o = (y * cols + x) * 4
-      const th = my[x & 3]
-      const a = src[s + 3]
-      if (palette) {
-        const lum = (0.2126 * src[s] + 0.7152 * src[s + 1] + 0.0722 * src[s + 2]) / 255
-        const col = palette[Math.min(bands - 1, Math.floor(lum * (bands - 1) + th))]
-        if (d < 1) {
-          sampleRgbGradient(palette, lum, smooth)
-          data[o] = Math.round(smooth[0] * (1 - d) + col[0] * d)
-          data[o + 1] = Math.round(smooth[1] * (1 - d) + col[1] * d)
-          data[o + 2] = Math.round(smooth[2] * (1 - d) + col[2] * d)
-        } else {
-          data[o] = col[0]
-          data[o + 1] = col[1]
-          data[o + 2] = col[2]
-        }
-        data[o + 3] = a
-        continue
-      }
-      if (mono) {
-        const lum = (0.2126 * src[s] + 0.7152 * src[s + 1] + 0.0722 * src[s + 2]) / 255
-        const q = lum + th >= 1 ? 1 : 0
-        const v = lum * (1 - d) + q * d
-        data[o] = mono[0]
-        data[o + 1] = mono[1]
-        data[o + 2] = mono[2]
-        data[o + 3] = Math.round((shade + (1 - shade) * v) * a)
-        continue
-      }
-      for (let c = 0; c < 3; c++) {
-        const v = src[s + c] / 255
-        const q = Math.floor(v * steps + th) / steps
-        data[o + c] = Math.round((v * (1 - d) + q * d) * 255)
-      }
-      data[o + 3] = a
-    }
   }
 }
 

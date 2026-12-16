@@ -1,4 +1,4 @@
-// The workbench's notes and comment threads (`../bench.ts`): a note written
+// The workbench's notes and comment threads (`../bench.svelte.ts`): a note written
 // on the stage, a thread anchored to the control it is about (re-anchored by
 // its Move), replies, resolving and deleting.
 import { boxOf, controlOf, labelOf, pathOf, selectorOf } from "@/shared/lib/inspect/measure"
@@ -6,7 +6,7 @@ import type { Point } from "@/shared/lib/inspect/geometry"
 import { swatch } from "@/widgets/workbench/model/settings"
 import type { ToolId } from "@/widgets/workbench/model/tools"
 import { uid, type Anchor } from "@/widgets/workbench/model/workspace"
-import type { State } from "@/widgets/workbench/model/state"
+import type { State } from "@/widgets/workbench/model/state.svelte"
 
 type NotesDeps = { setTool: (id: ToolId | null) => void }
 

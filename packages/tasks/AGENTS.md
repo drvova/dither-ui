@@ -90,7 +90,7 @@ by the site's post-build. Paths here are from this package's root.
   every demo card revealed and every canvas painted (a blank one is given
   a pointer first), each Code tab's files read, each example edited and
   Run in every styling system the docs' switch offers (`--styles`, all
-  four by default: every example runs as written in each; one that stops
+  three by default: every example runs as written in each; one that stops
   on a name it never declares, prints an elision, asks for an address the
   site does not hold or renders no visible box is a finding); in the
   Studio a frame added, selected, changed, undone, redone and search
@@ -241,7 +241,7 @@ by the site's post-build. Paths here are from this package's root.
   twice, the paint judged off shots (blank under a filter, black under a
   blend, only for the feature), every page script compiling as the drivers run it, and
   `walk-page.js` standing for every page script `walk.mjs` calls. The site holds the static rules over its built pages
-  (`packages/site/tests/site/page-reading.spec.tsx`).
+  (`packages/site/tests/site/page-reading.spec.ts`).
 - Every export is imported somewhere in the workspace, a page script's
   helpers (`walk-checks.mjs`, carried as source) included
   (`packages/site/tests/exports.spec.ts`); `walk-checks.d.mts` declares

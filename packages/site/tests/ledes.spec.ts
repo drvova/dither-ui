@@ -12,7 +12,7 @@ describe("the ledes", () => {
   it("each carry one key clause", () => {
     const dir = "packages/site/src/pages/landing"
     const ledes = readdirSync(join(root, dir))
-      .filter((f) => f.endsWith(".tsx"))
+      .filter((f) => f.endsWith(".svelte"))
       .flatMap((f) => [...read(`${dir}/${f}`).matchAll(/<p[^>]*class="sec-lede"[^>]*>([\s\S]*?)<\/p>/g)])
       .map((m) => m[1])
     expect(ledes.length).toBeGreaterThanOrEqual(5)

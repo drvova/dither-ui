@@ -1,14 +1,14 @@
 // @vitest-environment node
 // The kit's UI motion is CSS, and the kit clock holds it (engine/clock.ts):
 // proven in a real Chromium on the kit's own components, bundled from
-// `css-motion-page.tsx` with their stylesheets. At a directed moment each
+// `css-motion-page.ts` with their stylesheets. At a directed moment each
 // shows what its motion is at that time (the old JS drivers' model, worked
 // out here), the same seeking forwards or back, mounted before the moment
 // or after it, and plays on from the moment when the clock is released.
 import { join } from "node:path"
 import { type Browser, chromium, type Page } from "playwright-core"
+import { svelte } from "@sveltejs/vite-plugin-svelte"
 import { build } from "vite"
-import solid from "vite-plugin-solid"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { MOTION_ROLES, ROLE_EASINGS } from "@dither-ui/kit/engine"
 import { findChromium } from "@dither-ui/tasks"
@@ -23,13 +23,13 @@ beforeAll(async () => {
     configFile: false,
     root: HERE,
     logLevel: "error",
-    plugins: [solid()],
+    plugins: [svelte()],
     resolve: { conditions: ["browser"] },
     build: {
       write: false,
       cssCodeSplit: false,
       lib: {
-        entry: join(HERE, "css-motion-page.tsx"),
+        entry: join(HERE, "css-motion-page.ts"),
         formats: ["es"],
         fileName: "page",
       },

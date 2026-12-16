@@ -16,6 +16,18 @@ export type ScopeSignal = ScopeWave | readonly number[]
 
 /** The graticule's divisions across and up, the screen's 5:4. */
 export const SCOPE_DIVISIONS = [10, 8] as const
+
+/** The screen's rows for `cols` columns, at the divisions' proportion. */
+export const scopeRows = (cols: number): number => Math.round((cols * SCOPE_DIVISIONS[1]) / SCOPE_DIVISIONS[0])
+
+/** The graticule in the screen's 100x80 box: a line on each division, the
+ * centre axes ticked in fifths. */
+export const SCOPE_GRATICULE = {
+  across: Array.from({ length: SCOPE_DIVISIONS[0] - 1 }, (_, i) => (i + 1) * 10).filter((x) => x !== 50),
+  up: Array.from({ length: SCOPE_DIVISIONS[1] - 1 }, (_, i) => (i + 1) * 10).filter((y) => y !== 40),
+  ticksX: Array.from({ length: SCOPE_DIVISIONS[0] * 5 - 1 }, (_, i) => (i + 1) * 2),
+  ticksY: Array.from({ length: SCOPE_DIVISIONS[1] * 5 - 1 }, (_, i) => (i + 1) * 2),
+}
 /** Earlier traces printed behind the beam, and the phase between two of them. */
 export const SCOPE_ECHOES = 6
 export const SCOPE_ECHO_STEP = 0.012

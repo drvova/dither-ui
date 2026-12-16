@@ -5,7 +5,7 @@
 // code to the end, an unclosed mark is plain text.
 
 export type Inline = { kind: "text" | "code" | "strong"; text: string }
-export type Block =
+type Block =
   | { kind: "heading"; level: 1 | 2 | 3; inline: Inline[] }
   | { kind: "paragraph"; inline: Inline[] }
   | { kind: "list"; ordered: boolean; items: Inline[][] }

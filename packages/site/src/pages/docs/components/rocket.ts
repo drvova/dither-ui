@@ -3,7 +3,7 @@
 // any other. A chrome body, an ember nose and three swept fins, a band, a
 // porthole and a nozzle, each its own piece; a flame that flickers under it
 // by its own TimeSensor, a climb, and a fireball the file swells where it
-// bursts. The World section's second example (`examples/world-2.tsx`)
+// bursts. The World section's second example (`examples/world-2.svelte`)
 // carries this file as written and drives its one clock: the file's moment,
 // and the build's scatter that blows the pieces apart as the fireball swells.
 // Guarded by `tests/rocket.spec.ts`.

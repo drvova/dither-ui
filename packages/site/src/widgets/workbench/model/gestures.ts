@@ -1,4 +1,4 @@
-// The workbench's pointer (`../bench.ts`): what a press, a drag and a
+// The workbench's pointer (`../bench.svelte.ts`): what a press, a drag and a
 // release do with each tool (pin, sample, guides placed and dragged off,
 // select and transform, arrows docked to the preview's boxes, ink, the
 // eraser, notes, comments, a capture's region), a guide pulled out of a
@@ -8,10 +8,10 @@ import { boxOf, labelOf } from "@/shared/lib/inspect/measure"
 import { erase } from "@/widgets/workbench/model/ink"
 import { swatch } from "@/widgets/workbench/model/settings"
 import { uid, type Item } from "@/widgets/workbench/model/workspace"
-import { clone, HOVER_TOOLS, ownKeys, type State } from "@/widgets/workbench/model/state"
+import { clone, HOVER_TOOLS, ownKeys, type State } from "@/widgets/workbench/model/state.svelte"
 import type { Selection } from "@/widgets/workbench/model/selection"
 import type { Notes } from "@/widgets/workbench/model/notes"
-import type { Pixels } from "@/widgets/workbench/model/pixels"
+import type { Pixels } from "@/widgets/workbench/model/pixels.svelte"
 import type { Recorder } from "@/widgets/workbench/model/recorder"
 
 type GestureDeps = Pick<

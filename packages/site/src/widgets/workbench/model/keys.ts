@@ -1,4 +1,4 @@
-// The workbench's keys (`../bench.ts`), only for the preview last pointed at
+// The workbench's keys (`../bench.svelte.ts`), only for the preview last pointed at
 // or focused and only while the pointer is over it or focus is in its card:
 // the tools' and toggles' keys, undo and redo, Alt's distances and Alt+S,
 // arrows that walk the tree or nudge, Delete, and Escape's ladder.
@@ -6,7 +6,7 @@ import { isTyping } from "@/shared/lib/keys"
 import { labelOf, walk } from "@/shared/lib/inspect/measure"
 import { TOGGLES, TOOLS, type ToggleId, type ToolId } from "@/widgets/workbench/model/tools"
 import { uid } from "@/widgets/workbench/model/workspace"
-import { hasKeys, ownKeys, TARGET_TOOLS, type State } from "@/widgets/workbench/model/state"
+import { hasKeys, ownKeys, TARGET_TOOLS, type State } from "@/widgets/workbench/model/state.svelte"
 import type { Selection } from "@/widgets/workbench/model/selection"
 import type { Recorder } from "@/widgets/workbench/model/recorder"
 import type { Gestures } from "@/widgets/workbench/model/gestures"

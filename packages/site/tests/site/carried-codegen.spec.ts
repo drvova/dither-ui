@@ -1,4 +1,4 @@
-// The Studio's code export for a screen, a registry component and a reel.
+// The Studio's code export (a Svelte component) for a screen, a registry component and a reel.
 import { describe, expect, it } from "vitest"
 import { createArtboard, normalizeArtboard } from "@/entities/artboard"
 import { addCell, addScreenRow, componentEntry, createComponent, createScreen } from "@/entities/widget"
@@ -17,9 +17,10 @@ describe("screen codegen", () => {
     addCell(row2, entry("DitherBadge"))
     const code = widgetCode(s, frame)
     expect(code).toContain('import { DitherBadge, DitherInput, DitherSwitch } from "@dither-kit"')
-    expect(code).toContain('const [value1, setValue1] = createSignal("")')
-    expect(code).toContain("const [value2, setValue2] = createSignal(false)")
-    expect(code).toContain("modelValue={value1()} onUpdateModelValue={setValue1}")
+    expect(code).toContain('import type { ComponentProps } from "svelte"')
+    expect(code).toContain('let value1: ComponentProps<typeof DitherInput>["modelValue"] = $state("")')
+    expect(code).toContain('let value2: ComponentProps<typeof DitherSwitch>["modelValue"] = $state(false)')
+    expect(code).toContain("modelValue={value1} onUpdateModelValue={(next) => (value1 = next)}")
     expect(code).toContain(">beta</DitherBadge>")
     expect(code).toContain('class="flex flex-col" style="gap: 16px; padding: 20px"')
     expect(code).toContain("items-center justify-start")
@@ -40,8 +41,8 @@ describe("component codegen", () => {
   it("defaults are written as the canvas binds them, off and empty ones left out", () => {
     const code = widgetCode(createComponent(entry("DitherSwitch")), frame)
     expect(code).toContain('import { DitherSwitch } from "@dither-kit"')
-    expect(code).toContain("modelValue={value()} onUpdateModelValue={setValue}")
-    expect(code).toContain("const [value, setValue] = createSignal(true)")
+    expect(code).toContain("modelValue={value} onUpdateModelValue={(next) => (value = next)}")
+    expect(code).toContain('let value: ComponentProps<typeof DitherSwitch>["modelValue"] = $state(true)')
     expect(code).toContain('color="blue" label="Notifications"')
     expect(code).not.toContain("disabled") // off at its default: the kit reads it unset
   })

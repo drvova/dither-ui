@@ -23,8 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      # One install at the workspace root, on the one Node (24, which
-      # SolidStart needs).
+      # One install at the workspace root, on the one Node (24).
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -52,7 +51,7 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: ${{ vars.BASE_PATH || '/' }}
-      # Pages would drop the build's `_build/` folder without it.
+      # Pages would drop the build's `_app/` and `_build/` folders without it.
       - name: Prepare Pages artifact
         run: touch packages/site/.output/public/.nojekyll
       - uses: actions/configure-pages@v5

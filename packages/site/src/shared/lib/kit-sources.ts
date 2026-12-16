@@ -4,8 +4,8 @@
 // (`build/kit-sources.ts`) and the specs that read the same folders.
 
 /** Where the build serves the kit's sources, relative to the site's base. */
-export const KIT_SRC = "kit/src/solid/"
+export const KIT_SRC = "kit/src/svelte/"
 
 /** Whether `file`, a path inside one of the kit's folders with `/` between
  * its parts, is one of the kit's sources. */
-export const isKitSource = (file: string): boolean => /\.(tsx?|css)$/.test(file) && !/^node_modules\//.test(file)
+export const isKitSource = (file: string): boolean => /\.(ts|svelte|css)$/.test(file) && !/^node_modules\//.test(file)

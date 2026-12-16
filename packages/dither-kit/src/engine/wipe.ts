@@ -7,6 +7,7 @@
 // Pure strings from pure numbers — the same progress gives the same mask,
 // which is what a seeked frame needs.
 
+import { type EasingInput, resolveEasing } from "./dither-paint"
 import { pixelMatrixFromSeed } from "./pixel"
 
 /** Where the front travels: "right" reveals from the left edge, "down" from the top, "iris" grows a circle from `origin`; "none" dissolves in place. */
@@ -170,3 +171,35 @@ export function wipeStyle(progress: number, opts: WipeOptions = {}): WipeStyle |
   }
   return { image: url(svg), size: `${width}px ${height}px`, repeat: "no-repeat", position: "0 0" }
 }
+
+/** A timed reveal's share played, 0..1, `elapsed` seconds in: its `delay`
+ * waited out, then over `duration` seconds. */
+export const revealPlayed = (elapsed: number, delay: number, duration: number): number =>
+  Math.max(0, Math.min(1, (elapsed - delay) / Math.max(0.001, duration)))
+
+/** How much a reveal shows: a manual `progress` as it stands (held to
+ * 0..1), else what it has `played` through its easing; `reverse` hides. */
+export function revealProgress(
+  played: number,
+  progress: number | undefined,
+  easing: EasingInput,
+  reverse: boolean,
+): number {
+  const value = progress === undefined ? resolveEasing(easing)(played) : Math.max(0, Math.min(1, progress))
+  return reverse ? 1 - value : value
+}
+
+/** A reveal's `data-reveal` at how much it shows. */
+export const revealState = (shown: number) => (shown >= 1 ? "shown" : shown <= 0 ? "hidden" : "playing")
+
+/** A wipe's mask as inline style by CSS property name, in both spellings. */
+export const wipeCss = (m: WipeStyle) => ({
+  "mask-image": m.image,
+  "-webkit-mask-image": m.image,
+  "mask-size": m.size,
+  "-webkit-mask-size": m.size,
+  "mask-repeat": m.repeat,
+  "-webkit-mask-repeat": m.repeat,
+  "mask-position": m.position,
+  "-webkit-mask-position": m.position,
+})

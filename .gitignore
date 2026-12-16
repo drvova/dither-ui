@@ -25,6 +25,6 @@ sources*.zip
 # Videos the agent demo recorder writes (npm run demo:agent).
 /agent-demo/
 
-# the site's build output (Nitro, Vite)
+# the site's build output (Nitro, Vite; SvelteKit's while both build)
 .output/
-.nitro/
+.svelte-kit/

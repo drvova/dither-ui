@@ -6,7 +6,7 @@
 // was, nothing half done.
 import { readFileSync, writeFileSync } from "node:fs"
 import { beforeEach, describe, expect, it } from "vitest"
-import { editor } from "@/entities/editor"
+import { editor } from "@/entities/editor/model/store.svelte"
 import { COMMANDS, type CommandType, registrySchema, runCommand, skillTable } from "@/features/agent/commands"
 import { STUDIO_TOOLS } from "@/features/agent/tools"
 import { STEPS } from "@/widgets/agent/model/steps"

@@ -63,9 +63,14 @@ export function siteFiles(): Plugin {
       base = config.base
     },
     configureServer(server) {
+      // Drawn once and again only after a source changes: every request in
+      // dev passes through here, and drawing them all for each one held a
+      // page's hundreds of module requests behind it.
+      let list: ReturnType<typeof siteFileList> | undefined
+      server.watcher.on("all", () => (list = undefined))
       server.middlewares.use(async (req, res, next) => {
         const url = (req.url ?? "").split("?")[0]
-        const body = url.startsWith(base) ? (await siteFileList())[url.slice(base.length)] : undefined
+        const body = url.startsWith(base) ? (await (list ??= siteFileList()))[url.slice(base.length)] : undefined
         if (body === undefined) return next()
         res.setHeader("Content-Type", TYPES[url.split(".").pop()!] ?? "application/octet-stream")
         res.end(body)

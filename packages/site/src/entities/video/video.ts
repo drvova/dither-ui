@@ -3,9 +3,9 @@
 // live preview link. The video dialog and the agent's `video.export` and
 // `export_video` all read it.
 import type { Artboard } from "@/entities/artboard"
-import { editor } from "@/entities/editor"
+import { editor } from "@/entities/editor/model/store.svelte"
 import { reelDuration, scorePlanOf } from "@/entities/widget"
-import { scoreCut, wavBytes } from "@dither-ui/kit"
+import { scoreCut, wavBytes } from "@dither-ui/kit/engine"
 import { bytesToBase64, toBase64Url } from "@/shared/lib/base64"
 import { assetPath, routePath } from "@/shared/lib/routes"
 import { download } from "@/shared/lib/files"

@@ -2,21 +2,20 @@
 // single-file bundle an exported HyperFrames composition carries inline.
 // Nothing runs as the module loads: mounting is one call, `mountPlayer`,
 // so the module can be read on a server. The app's stylesheet is the
-// entry's to bring (the site's app shell, the bundle's entry in
+// entry's to bring (the site's root layout, the bundle's entry in
 // `build/standalone.ts`), never a page's.
 //
 // HyperFrames' runtime dispatches `hf-seek` for every frame it captures and
 // waits on `window.__hf.buildReady` before the first one. The hold here is
-// fonts + one macrotask (Solid mounts in the call itself), never an
+// fonts + one macrotask (Svelte mounts in the call itself), never an
 // animation frame: the renderer drives Chrome with begin-frame control, so
 // frames (and rAF) only happen when it captures one — a readiness promise
 // that waited for a frame would wait forever. Every surface paints its
 // moment synchronously on seek.
-import { directedTime, directFromHyperframes, isDirected, release, seek } from "@dither-ui/kit"
-import { createComponent } from "solid-js"
-import { render } from "solid-js/web"
+import { directedTime, directFromHyperframes, isDirected, release, seek } from "@dither-ui/kit/engine"
+import { flushSync, mount, unmount } from "svelte"
 import { STAGE_ID } from "@/shared/config/player"
-import PlayPage from "./PlayPage"
+import PlayPage from "./PlayPage.svelte"
 import { readPlaySource } from "./source"
 
 declare global {
@@ -59,5 +58,8 @@ export function mountPlayer(): () => void {
 
   const stage = document.getElementById(STAGE_ID)
   if (!stage) throw new Error(`The player needs a #${STAGE_ID} element to mount in.`)
-  return render(() => createComponent(PlayPage, { source }), stage)
+  const app = mount(PlayPage, { target: stage, props: { source } })
+  // mounted in the call, as the readiness above assumes
+  flushSync()
+  return () => void unmount(app)
 }

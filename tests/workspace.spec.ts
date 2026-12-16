@@ -23,7 +23,6 @@ const SCOPE = "@dither-ui/"
 const FOLDER: Record<string, string> = {
   "@dither-ui/kit": "dither-kit",
   "@dither-ui/restyle": "restyle",
-  "@dither-ui/kit-stylex": "dither-kit-stylex",
   "@dither-ui/tasks": "tasks",
   "@dither-ui/bridge": "bridge",
   "@dither-ui/add": "add",
@@ -32,19 +31,16 @@ const FOLDER: Record<string, string> = {
 }
 
 /** Every package, and the packages it may depend on. The kit depends on
- * none; the bridge, the add command and the Discord service stand alone; the StyleX twin
- * takes the rewriter for the spec that generates it, never in its source. */
+ * none; the bridge, the add command and the Discord service stand alone. */
 const MAY_USE: Record<string, readonly string[]> = {
   "@dither-ui/kit": [],
   "@dither-ui/restyle": ["@dither-ui/kit"],
-  "@dither-ui/kit-stylex": ["@dither-ui/kit", "@dither-ui/restyle"],
   "@dither-ui/tasks": ["@dither-ui/kit"],
   "@dither-ui/bridge": [],
   "@dither-ui/add": [],
   "@dither-ui/discord": [],
   "@dither-ui/site": [
     "@dither-ui/kit",
-    "@dither-ui/kit-stylex",
     "@dither-ui/restyle",
     "@dither-ui/tasks",
     "@dither-ui/bridge",
@@ -59,14 +55,9 @@ const PUBLIC = "@dither-ui/kit"
 
 /** Modules a build supplies rather than a package (`restyle`'s utility map, the
  * site's kit props, `virtual:dither-props/<Component>`, the docs' examples'
- * catalogue, `virtual-dither-catalog`, and SolidStart's client manifest, which an
- * island reads its stylesheets from, `solid-start:get-manifest`). */
-const VIRTUAL = new Set([
-  "virtual-dither-utilities",
-  "virtual:dither-props",
-  "virtual-dither-catalog",
-  "solid-start:get-manifest",
-])
+ * catalogue, `virtual-dither-catalog`, and SvelteKit's runtime modules,
+ * `$app/*`). */
+const VIRTUAL = new Set(["virtual-dither-utilities", "virtual:dither-props", "virtual-dither-catalog", "$app"])
 
 /** The site's alias for its own `src/`: no other package has one. */
 const OWN_SOURCE = { package: "@dither-ui/site", prefix: "@/" }
@@ -74,7 +65,10 @@ const OWN_SOURCE = { package: "@dither-ui/site", prefix: "@/" }
 /** The docs' examples are the files a reader copies, so they import the
  * kit as a reader's copy is aliased (`@dither-kit`, the site's own alias
  * for its kit package, `packages/site/build/aliases.ts`); nothing else does. */
-const READERS_KIT = { spec: "@dither-kit", files: /^packages\/site\/src\/pages\/docs\/[\w-]+\/examples\/[\w-]+\.tsx$/ }
+const READERS_KIT = {
+  spec: "@dither-kit",
+  files: /^packages\/site\/src\/pages\/docs\/[\w-]+\/examples\/[\w-]+\.svelte$/,
+}
 
 type Manifest = {
   name: string
@@ -98,7 +92,7 @@ const walk = (dir: string): string[] =>
       ? []
       : e.isDirectory()
         ? walk(join(dir, e.name))
-        : /\.(tsx?|mts|mjs)$/.test(e.name)
+        : /\.(tsx?|mts|mjs|svelte)$/.test(e.name)
           ? [join(dir, e.name)]
           : [],
   )
@@ -223,7 +217,7 @@ describe("the workspace", () => {
 
 describe("an import between packages", () => {
   it("is read from every package, and from each that may use another", () => {
-    expect(IMPORTS.length).toBeGreaterThan(5000)
+    expect(IMPORTS.length).toBeGreaterThan(3000)
     for (const name of NAMES)
       expect(
         IMPORTS.some((i) => i.pkg === name && (!MAY_USE[name].length || NAMES.includes(packageOf(i.spec)))),
@@ -291,23 +285,33 @@ describe("an import between packages", () => {
   })
 })
 
-// The kit is SolidJS only, and so is every snippet the docs write
-// (`packages/site/tests/site/source.spec.tsx` holds them to it).
-describe("no Vue", () => {
+// The kit is Svelte only, and so is every snippet the docs write: no other
+// component framework, and no StyleX, is imported or declared anywhere.
+const FOREIGN = [
+  {
+    what: "Vue",
+    spec: /^(vue|@vue\/.*|vue\/.*|vue-.*|@vitejs\/plugin-vue.*|@rsbuild\/plugin-vue)$|\.vue$/,
+    dep: /^(vue|@vue\/.*|vue-.*|.*plugin-vue.*)$/,
+  },
+  {
+    what: "Solid",
+    spec: /^(solid-js|solid-js\/.*|@solidjs\/.*|solid-start.*|vite-plugin-solid|babel-preset-solid)$|\.tsx$/,
+    dep: /^(solid-js|@solidjs\/.*|solid-start.*|vite-plugin-solid|babel-preset-solid)$/,
+  },
+  { what: "StyleX", spec: /^@stylexjs\//, dep: /^@stylexjs\// },
+]
+
+describe.each(FOREIGN)("no $what", ({ spec, dep }) => {
   it("is imported by any package, anywhere", () => {
-    const offenders = IMPORTS.filter(
-      (i) =>
-        /^(vue|@vue\/.*|vue\/.*|vue-.*|@vitejs\/plugin-vue.*|@rsbuild\/plugin-vue)$/.test(i.spec) ||
-        i.spec.endsWith(".vue"),
-    )
-    expect(new Set(IMPORTS.map((i) => i.file)).size).toBeGreaterThan(900)
+    const offenders = IMPORTS.filter((i) => spec.test(i.spec))
+    expect(new Set(IMPORTS.map((i) => i.file)).size).toBeGreaterThan(600)
     expect(offenders.map((i) => `${i.at} imports ${i.spec}`)).toEqual([])
   })
 
   it("is a dependency of no package here", () => {
     for (const [name, pkg] of [["the workspace", WORKSPACE] as const, ...Object.entries(MANIFESTS)]) {
       const named = [pkg.dependencies, pkg.devDependencies, pkg.peerDependencies].flatMap((d) =>
-        Object.keys(d ?? {}).filter((n) => /^(vue|@vue\/.*|vue-.*|.*plugin-vue.*)$/.test(n)),
+        Object.keys(d ?? {}).filter((n) => dep.test(n)),
       )
       expect({ name, named }).toEqual({ name, named: [] })
     }

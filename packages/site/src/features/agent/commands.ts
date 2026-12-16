@@ -14,8 +14,7 @@
 // props through the registry's `sanitizeComponentProps`, screens and
 // charts through `normalizeArtboard`. Nothing here evaluates anything: an
 // agent can only produce documents the inspector could have produced.
-import { modifyMutable, reconcile } from "solid-js/store"
-import { type IconName, release, seek } from "@dither-ui/kit"
+import { type IconName, release, seek } from "@dither-ui/kit/engine"
 import {
   type Artboard,
   type ArtboardKind,
@@ -25,8 +24,8 @@ import {
   svgFileOf,
 } from "@/entities/artboard"
 import { frameCode } from "@/entities/artboard/code"
+import { actualSize, fitAll, fitSelection, zoomIn, zoomOut, zoomTo } from "@/entities/editor/model/view"
 import {
-  actualSize,
   addArtboard,
   addComponentArtboard,
   addReelArtboard,
@@ -34,21 +33,16 @@ import {
   documentSnapshot,
   duplicateSelected,
   editor,
-  fitAll,
-  fitSelection,
   groupSelected,
   loadDocument,
-  parseDocument,
   placeGeneration,
   removeArtboard,
   replay,
   selectArtboard,
   selectMany,
   ungroup,
-  zoomIn,
-  zoomOut,
-  zoomTo,
-} from "../../entities/editor"
+} from "@/entities/editor/model/store.svelte"
+import { parseDocument } from "@/entities/editor"
 import {
   COMPONENT_REGISTRY,
   componentEntry,
@@ -63,17 +57,15 @@ import {
   SIMPLE_WIDGET_KINDS,
   type SimpleWidgetKind,
 } from "@/entities/widget"
+import { compositionHtml, normalizeVideoOptions, slugOf } from "@/entities/video"
 import {
-  compositionHtml,
   defaultSeconds,
-  normalizeVideoOptions,
   playerAssetUrls,
   reelClips,
   renderCommand,
   scoreWav,
-  slugOf,
   videoFileName,
-} from "@/entities/video"
+} from "@/entities/video/video"
 import { CHART_TYPES, type ChartType } from "@/shared/config"
 import { bytesToBase64 } from "@/shared/lib/base64"
 import { isStyling, type Styling, STYLINGS } from "../../shared/lib/restyle"
@@ -95,6 +87,30 @@ import {
   summarize,
 } from "./fields"
 import { inspectFrame } from "./inspect"
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null
+
+/** `next` written into `into` in place, key by key, each object and list
+ * kept where both have one: a frame's readers (the canvas, the inspector)
+ * hold its objects, and keep them through an update. */
+function reconcile(into: Record<string, unknown> | unknown[], next: Record<string, unknown> | unknown[]): void {
+  if (Array.isArray(into) && Array.isArray(next)) {
+    into.length = next.length
+    next.forEach((v, i) =>
+      Array.isArray(into[i]) === Array.isArray(v) && isRecord(into[i]) && isRecord(v)
+        ? reconcile(into[i] as Record<string, unknown>, v)
+        : (into[i] = v),
+    )
+    return
+  }
+  const from = into as Record<string, unknown>
+  for (const k of Object.keys(from)) if (!(k in next)) delete from[k]
+  for (const [k, v] of Object.entries(next)) {
+    const at = from[k]
+    if (isRecord(at) && isRecord(v) && Array.isArray(at) === Array.isArray(v)) reconcile(at, v)
+    else if (at !== v) from[k] = v
+  }
+}
 
 export const PROTOCOL_VERSION = 1
 const SITE = "https://dither-ui.com"
@@ -755,7 +771,7 @@ export const COMMANDS = {
         if (misfit) return fail(misfit)
       }
       normalizeArtboard(next)
-      modifyMutable(a, reconcile(next))
+      reconcile(a, next)
       return ok(summarize(a))
     },
     doc: "{ id, patch } — merge name/x/y/w/h/hidden/locked, `chart` fields, and under `widget`: a component's props or value, a screen's rows, a reel's clips and score; sanitized; a key it does not know fails the call",
@@ -1041,18 +1057,18 @@ export const COMMANDS = {
       if (!a) return fail(`no artboard ${cmd.id}`)
       return ok({ id: a.id, styling: cmd.styling, ...frameCode(a, cmd.styling) })
     },
-    doc: "{ id, styling? } — the frame as a Solid component, { file, code, sheet }: a .tsx file on the kit's Solid layer; tailwind (default) keeps the utility classes; css (a stylesheet), modules (CSS Modules) or stylex write the same look in that system, the stylesheet it then imports as sheet { file, text } (null otherwise)",
+    doc: "{ id, styling? } — the frame as a Svelte component, { file, code, sheet }: a .svelte file on the kit's Svelte layer; tailwind (default) keeps the utility classes; css (a stylesheet) or modules (CSS Modules) write the same look in that system, the stylesheet it then imports as sheet { file, text } (null otherwise)",
     skill:
-      "`id`, `styling?` — the frame as a Solid component, `{ file, code, sheet }`: a `.tsx` file on the kit's Solid layer; `tailwind` (default) keeps the utility classes, `css` (a stylesheet), `modules` (CSS Modules) or `stylex` write the same look in that system while the kit components keep their own styles; `sheet` is the stylesheet the file then imports, `{ file, text }` (null otherwise)",
+      "`id`, `styling?` — the frame as a Svelte component, `{ file, code, sheet }`: a `.svelte` file on the kit's Svelte layer; `tailwind` (default) keeps the utility classes, `css` (a stylesheet) or `modules` (CSS Modules) write the same look in that system while the kit components keep their own styles; `sheet` is the stylesheet the file then imports, `{ file, text }` (null otherwise)",
     tool: {
       def: {
         name: "get_code",
         description:
-          "The frame as a Solid component (a .tsx file on the kit's Solid layer), in the styling system asked for: tailwind (default) keeps the utility classes; css, modules (CSS Modules) or stylex write the same look that way while the kit components keep their own styles. css and modules come with the stylesheet the file imports, as sheet.",
+          "The frame as a Svelte component (a .svelte file on the kit's Svelte layer), in the styling system asked for: tailwind (default) keeps the utility classes; css or modules (CSS Modules) write the same look that way while the kit components keep their own styles. css and modules come with the stylesheet the file imports, as sheet.",
         parameters: obj(
           {
             id: str("artboard id"),
-            styling: { type: "string", enum: [...STYLINGS], description: "tailwind | css | modules | stylex" },
+            styling: { type: "string", enum: [...STYLINGS], description: "tailwind | css | modules" },
           },
           ["id"],
         ),
@@ -1206,7 +1222,7 @@ export const skillTable = (): string =>
     "\n",
   )
 
-/** A component's model as a Solid caller binds it: the prop that carries
+/** A component's model as a Svelte caller binds it: the prop that carries
  * the value and the callback prop the control calls (`modelValue` with
  * `onUpdateModelValue` unless the registry row names its own). */
 function modelRow(e: (typeof COMPONENT_REGISTRY)[number]) {

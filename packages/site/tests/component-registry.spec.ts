@@ -14,8 +14,8 @@ describe("component registry", () => {
     }
   })
   it("covers every public Dither component exactly once", () => {
-    // The kit's index, read as written: every component it exports by name.
-    const index = readFileSync(new URL("../../../packages/dither-kit/src/solid/index.ts", import.meta.url), "utf8")
+    // The kit's Svelte index, read as written: every component it exports by name.
+    const index = readFileSync(new URL("../../../packages/dither-kit/src/svelte/index.ts", import.meta.url), "utf8")
     const bespoke = new Set(["DitherAvatar", "DitherButton", "DitherGradient", "DitherImage"])
     const publicComponents = [...new Set([...index.matchAll(/default as (Dither[A-Z]\w*)/g)].map((m) => m[1]))]
       .filter((name) => !bespoke.has(name))
