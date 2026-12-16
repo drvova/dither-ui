@@ -24,6 +24,7 @@ const FOLDER: Record<string, string> = {
   "@dither-ui/kit": "dither-kit",
   "@dither-ui/restyle": "restyle",
   "@dither-ui/kit-stylex": "dither-kit-stylex",
+  "@dither-ui/kit-svelte": "dither-kit-svelte",
   "@dither-ui/tasks": "tasks",
   "@dither-ui/bridge": "bridge",
   "@dither-ui/add": "add",
@@ -33,11 +34,14 @@ const FOLDER: Record<string, string> = {
 
 /** Every package, and the packages it may depend on. The kit depends on
  * none; the bridge, the add command and the Discord service stand alone; the StyleX twin
- * takes the rewriter for the spec that generates it, never in its source. */
+ * takes the rewriter for the spec that generates it, never in its source;
+ * the Svelte layer stands on the kit's engine (and its Solid layer only in
+ * the specs that hold the two to the same output). */
 const MAY_USE: Record<string, readonly string[]> = {
   "@dither-ui/kit": [],
   "@dither-ui/restyle": ["@dither-ui/kit"],
   "@dither-ui/kit-stylex": ["@dither-ui/kit", "@dither-ui/restyle"],
+  "@dither-ui/kit-svelte": ["@dither-ui/kit"],
   "@dither-ui/tasks": ["@dither-ui/kit"],
   "@dither-ui/bridge": [],
   "@dither-ui/add": [],
@@ -98,7 +102,7 @@ const walk = (dir: string): string[] =>
       ? []
       : e.isDirectory()
         ? walk(join(dir, e.name))
-        : /\.(tsx?|mts|mjs)$/.test(e.name)
+        : /\.(tsx?|mts|mjs|svelte)$/.test(e.name)
           ? [join(dir, e.name)]
           : [],
   )

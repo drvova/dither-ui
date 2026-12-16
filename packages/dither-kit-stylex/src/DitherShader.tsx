@@ -17,14 +17,8 @@ import {
 import { clamp01, fillOf, type PixelColor } from "@dither-ui/kit/engine/pixel.ts"
 import type { DitherRenderMode } from "@dither-ui/kit/engine/precompile.ts"
 import type { RasterBuffer } from "@dither-ui/kit/engine/raster.ts"
-import {
-  ditherShaderPixels,
-  sampleShader,
-  SHADER_UNIFORMS,
-  wrapShader,
-  type ShaderDither,
-  type ShaderProgram,
-} from "@dither-ui/kit/engine/shader.ts"
+import { sampleShader, SHADER_UNIFORMS, wrapShader, type ShaderProgram } from "@dither-ui/kit/engine/shader.ts"
+import { ditherShaderPixels, type ShaderDither } from "@dither-ui/kit/engine/wasm.ts"
 import { cn, type StyleProp } from "./lib"
 import { useDitherMatrix } from "@dither-ui/kit/solid/runtime/screen.ts"
 import { createDitherBackground, type DitherSurface } from "@dither-ui/kit/solid/runtime/surface.ts"

@@ -23,7 +23,8 @@
   "scripts": {
     "test": "vitest run",
     "bench": "node --import ./benches/resolve-ts.mts benches/node-bench.mts",
-    "bench:browser": "node benches/browser-bench.mts"
+    "bench:browser": "node benches/browser-bench.mts",
+    "build:wasm": "node odin/build.mjs"
   },
   "peerDependencies": {
     "clsx": "^2.1.0",

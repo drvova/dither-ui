@@ -1,0 +1,40 @@
+{
+  "name": "@dither-ui/kit-svelte",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The dither-kit components in Svelte, over the kit's engine: the Svelte port of the kit's Solid layer.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@dither-ui/kit": "file:../dither-kit"
+  },
+  "peerDependencies": {
+    "clsx": "^2.1.0",
+    "svelte": "^5.46.4",
+    "tailwind-merge": "^2.5.0"
+  },
+  "devDependencies": {
+    "@solidjs/testing-library": "^0.8.10",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@testing-library/svelte": "^5.4.2",
+    "clsx": "^2.1.1",
+    "jsdom": "^29.1.1",
+    "solid-js": "^1.9.19",
+    "svelte": "^5.61.1",
+    "tailwind-merge": "^2.5.4",
+    "vite": "^8.3.8",
+    "vite-plugin-solid": "^2.11.16",
+    "vitest": "^5.1.0"
+  },
+  "license": "MIT"
+}

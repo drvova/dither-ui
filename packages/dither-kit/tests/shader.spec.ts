@@ -1,14 +1,8 @@
 import { describe, expect, it } from "rstack/test"
 import { BAYER4 } from "../src/engine/pixel"
 import { createRasterBuffer } from "../src/engine/raster"
-import {
-  ditherShaderPixels,
-  sampleShader,
-  SHADER_UNIFORMS,
-  wrapMaterial,
-  wrapShader,
-  type ShaderDither,
-} from "../src/engine/shader"
+import { sampleShader, SHADER_UNIFORMS, wrapMaterial, wrapShader } from "../src/engine/shader"
+import { ditherShaderPixels, type ShaderDither } from "../src/engine/wasm"
 
 const TOY = "void mainImage(out vec4 o, in vec2 fc) { o = vec4(fc / iResolution.xy, 0.5 + 0.5 * sin(iTime), 1.0); }"
 const RAW1 = "uniform float time; void main() { gl_FragColor = vec4(sin(time)); }"

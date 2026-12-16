@@ -15,14 +15,8 @@ import {
 import { clamp01, fillOf, type PixelColor } from "../engine/pixel"
 import type { DitherRenderMode } from "../engine/precompile"
 import type { RasterBuffer } from "../engine/raster"
-import {
-  ditherShaderPixels,
-  sampleShader,
-  SHADER_UNIFORMS,
-  wrapShader,
-  type ShaderDither,
-  type ShaderProgram,
-} from "../engine/shader"
+import { sampleShader, SHADER_UNIFORMS, wrapShader, type ShaderProgram } from "../engine/shader"
+import { ditherShaderPixels, type ShaderDither } from "../engine/wasm"
 import { cn } from "../tailwind/lib"
 import { useDitherMatrix } from "./runtime/screen"
 import { createDitherBackground, type DitherSurface } from "./runtime/surface"

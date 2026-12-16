@@ -82,7 +82,9 @@ Default section order:
   `tests/` where it has specs, an `AGENTS.md` that owns it and one public
   entry: `packages/dither-kit/` (the kit a reader copies: `src/engine/`,
   `src/solid/`, `src/tailwind/`), `packages/dither-kit-stylex/` (the same
-  components in StyleX, generated), `packages/restyle/` (what writes code
+  components in StyleX, generated), `packages/dither-kit-svelte/` (the
+  components in Svelte 5 over the kit's engine: the port from Solid, in
+  progress, below), `packages/restyle/` (what writes code
   for a reader in their styling system: the rewriter, the utility map, the
   StyleX generator), `packages/site/` (the SolidStart app: landing, docs,
   Studio, player; its Vite plugins and post-build in `build/`, its static
@@ -93,7 +95,8 @@ Default section order:
 - Dependencies point one way: `@dither-ui/kit` depends on no package here;
   `@dither-ui/restyle` and `@dither-ui/tasks` on `@dither-ui/kit`;
   `@dither-ui/kit-stylex` on `@dither-ui/kit` (and on `@dither-ui/restyle`
-  for the spec that generates it, never in its source); `@dither-ui/site`
+  for the spec that generates it, never in its source);
+  `@dither-ui/kit-svelte` on `@dither-ui/kit`; `@dither-ui/site`
   on those four and on `@dither-ui/bridge` and `@dither-ui/add`;
   `@dither-ui/bridge`, `@dither-ui/add` and `@dither-ui/discord` on
   nothing here. A package imports another by its
@@ -128,16 +131,19 @@ Default section order:
   repository's TS/JS, the site's and the kit's `.tsx` included),
   `define.fmt` the formatter (`rs fmt`). Vitest runs the specs that render
   a component, in their package (`packages/dither-kit/tests/solid/`,
-  `packages/site/tests/site/`), and Vite builds the site (`dev`, `build`,
+  `packages/dither-kit-svelte/tests/svelte/`, `packages/site/tests/site/`), and Vite builds the site (`dev`, `build`,
   `preview` in `packages/site/`). Root scripts: `npm run dev`, `build`,
-  `preview` (the site's), `typecheck` (`tsc`), `test` (`rs test`, then
+  `preview` (the site's), `typecheck` (`tsc`, then `svelte-check` over the `.svelte` files), `test` (`rs test`, then
   every package's own `npm test`), `lint`, `format`, `check`. One type
   program: the root `tsconfig.json` includes every package's source,
   specs, build files and benches, the root's config and specs included.
   Config files load under Node's own TypeScript, so a module one imports
   at run time (`@dither-ui/restyle/utility-map`, `crawler-files.ts` and its graph:
   `groups.ts`, `seo.ts`, the `*-nav.ts` packs) writes relative imports
-  WITH `.ts`. `packages/dither-kit/benches/` holds the kit's
+  WITH `.ts`. Odin builds the kit's WebAssembly, only when
+  `packages/dither-kit/odin/dither.odin` changes (`npm run build:wasm -w
+  @dither-ui/kit`; the built module is committed, so no other step needs
+  Odin). `packages/dither-kit/benches/` holds the kit's
   benchmarks, run by hand, never part of a build
   (`packages/dither-kit/AGENTS.md`).
 - The site's build (`npm run build`): `vite build` prerenders every page
@@ -443,6 +449,20 @@ Default section order:
   or a blend paints black; a keyboard and screen-reader pass over every
   page and its dialogs; every page again at an iPhone's size), by hand or
   in its own workflow, outside the gate (`packages/tasks/AGENTS.md`).
+- Port to Svelte, Threlte and Odin (the user's call): the UI moves from
+  SolidJS to Svelte 5, the 3D rendering to Threlte, the dithering and
+  image-processing routines to Odin compiled to WebAssembly, without a
+  redesign: same look, output, controls and workflows. In small steps,
+  each held to the old output on the same inputs: a routine moves to Odin
+  with a spec against the TypeScript it replaced
+  (`packages/dither-kit/tests/wasm.spec.ts`; done: the image dither and
+  the shader readback dither), a component to Svelte with a spec against
+  its Solid twin (`packages/dither-kit-svelte/`; done: `DitherImage`,
+  `DitherScreen`), behaviour both layers need moved into the engine first
+  (`@dither-ui/kit/engine/image.ts`). Until every component, the site and
+  the Studio are ported and verified in a browser, Solid stays what the
+  site ships and the product copy names; then Svelte becomes the default
+  and the Solid layer is removed, no bridge kept.
 - Motion in container units: `@dither-ui/kit/engine/keyframes.ts` (lengths as unit
   terms, interpolated with their units kept, resolved to px against a box)
   drives `DitherStage` (a size query container with one kit-clock) and
@@ -756,6 +776,9 @@ Default section order:
   layer
 - `packages/dither-kit-stylex/AGENTS.md` — the kit's StyleX twin: generated
   source, the spec that writes it, what is written by hand
+- `packages/dither-kit-svelte/AGENTS.md` — the kit's Svelte layer: the
+  port from Solid, components over the kit's engine, held to their Solid
+  twins
 - `packages/restyle/AGENTS.md` — the styling rewriter, the utility map it
   reads and the StyleX generator
 - `packages/site/AGENTS.md` — the site's SolidStart package: routes, the

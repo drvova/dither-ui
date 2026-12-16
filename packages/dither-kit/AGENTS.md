@@ -44,7 +44,9 @@ generated twin. Inside the kit every import is relative
   charts' print (`chart-svg.ts`, the Charts contract below) and the chart
   family's types (`chart-types.ts`),
   timing, sequence, clock, wipe, keyframes, score, parsers and GL engines,
-  `copy-text.ts`, `theme.css`, `theme.ts` and `base.css` (the scoped
+  `copy-text.ts`, `image.ts` (the dithered image's options, settings,
+  paint and runtime, which every framework layer binds), `wasm.ts` (the
+  door to the WebAssembly pixel routines, below), `theme.css`, `theme.ts` and `base.css` (the scoped
   box-model base every layer assumes), `tone.ts` and the stylesheet it
   writes, `tones.css` (the dither as class names). It imports only `d3-*` and itself,
   never a framework or a styling layer (`tests/solid-kit.spec.ts`).
@@ -135,6 +137,18 @@ generated twin. Inside the kit every import is relative
 
 ## Local Contracts
 
+- Pixel routines in WebAssembly: the image dither (`ditherImagePixels`)
+  and the shader readback dither (`ditherShaderPixels`) are Odin
+  (`odin/dither.odin`), compiled by `odin/build.mjs` (`npm run build:wasm`
+  here, Odin on the PATH or in `ODIN`) into `src/engine/dither-wasm.ts`
+  (the module as base64 beside the sha256 of its source; GENERATED, never
+  edited), and reached only through `src/engine/wasm.ts`, which copies a
+  caller's typed arrays into the module's memory and back. The module has
+  no imports and stays a few KB, so it compiles synchronously on first
+  use in every engine and a frame loop or a server render calls it as a
+  function. The Odin reproduces the JavaScript it replaced byte for byte
+  (f64 throughout, `Math.round`'s ties up, a Uint8ClampedArray store's
+  ties to even); edit `dither.odin`, rebuild, commit both.
 - Covers: `src/engine/cover.ts` holds every loop under a layer that covers
   the page (`coverPage(el)` raises it, `coverPage(null)` lifts it): the
   loop gates (the engine's `watchVisibility`, so the surface loop and every
@@ -1375,6 +1389,10 @@ generated twin. Inside the kit every import is relative
   engine and every layer) must stay green; the engine's specs
   (`tests/*.spec.ts`) run with `npx rs test` at the root, the components'
   (`tests/solid/`) with `npm test` here, on Vitest.
+- WebAssembly: `tests/wasm.spec.ts` holds both routines to the
+  TypeScript they replaced (kept there as the oracle) on the same images
+  and settings, every screen and seed, byte for byte, and fails when
+  `dither-wasm.ts` was not built from the `dither.odin` beside it.
 - Visual: at the root, `npm run build && npm run preview` and eyeball the
   `/docs/` previews.
 - The StyleX layer:
