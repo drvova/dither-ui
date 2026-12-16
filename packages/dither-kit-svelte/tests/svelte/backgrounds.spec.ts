@@ -3,16 +3,14 @@
 // upload the same bytes, live, held, paused, reprinted on a new prop under
 // a held frame, printed through a screen; and a precompiled image stands in
 // for the canvas in both.
-import { cleanup as cleanupSolid, render as renderSolid } from "@solidjs/testing-library"
 import { cleanup, render } from "@testing-library/svelte"
-import { createComponent, createSignal, type Component as SolidComponent } from "solid-js"
+import type { Component as SolidComponent } from "solid-js"
 import type { Component } from "svelte"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { world } from "@dither-ui/kit/testing/world.ts"
 import type { ScreenKind } from "@dither-ui/kit/engine/pixel.ts"
-import SolidScreen from "@dither-ui/kit/solid/DitherScreen.tsx"
 import * as svelteLayer from "../../src/index"
-import Screened from "./Screened.svelte"
+import { digest, solidLayer, svelteLayer as svelteLayerOf, type Layer, type Props } from "../support/parity"
 
 const SOLID = import.meta.glob<{
   default: SolidComponent<Record<string, unknown>>
@@ -24,14 +22,8 @@ const NAMES = Object.keys(SVELTE)
   .map((path) => path.match(/(\w+)\.svelte$/)![1])
   .filter((name) => name !== "Background")
 
-type Props = Record<string, unknown>
 /** A frame at `at` ms, after setting `set` and moving the pointer to `move` (css px over a 100x50 canvas). */
 type Step = { at: number; set?: Props; move?: [number, number] }
-type Layer = {
-  /** Mounts with `props`; `keys` are every prop the scenario will set. */
-  mount(props: Props, keys: string[], screen?: ScreenKind): Promise<{ set(next: Props): Promise<void> }>
-  done(): void
-}
 
 /** The frames a scenario steps, and what each layer uploaded at each. */
 async function run(layer: Layer, props: Props, steps: Step[], screen?: ScreenKind): Promise<string[]> {
@@ -43,8 +35,7 @@ async function run(layer: Layer, props: Props, steps: Step[], screen?: ScreenKin
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 50))
   try {
     const keys = [...new Set([...Object.keys(props), ...steps.flatMap((s) => Object.keys(s.set ?? {}))])]
-    const mounted = await layer.mount(props, keys, screen)
-    await Promise.resolve()
+    const mounted = await layer.mount({ props, screen }, keys)
     w.show()
     const out: string[] = []
     for (const step of steps) {
@@ -69,65 +60,7 @@ async function run(layer: Layer, props: Props, steps: Step[], screen?: ScreenKin
   }
 }
 
-function digest(bytes: Uint8ClampedArray | undefined): string {
-  if (!bytes) return "none"
-  let h = 0x811c9dc5
-  for (const b of bytes) h = Math.imul(h ^ b, 0x01000193)
-  return `${bytes.length}/${(h >>> 0).toString(36)}`
-}
-
-function solidLayer(Comp: SolidComponent<Props>): Layer {
-  return {
-    async mount(props, keys, screen) {
-      const [get, set] = createSignal(props)
-      // Solid's props: a getter a prop, as its compiler hands them on.
-      const reactive: Props = {}
-      for (const key of keys)
-        Object.defineProperty(reactive, key, {
-          enumerable: true,
-          get: () => get()[key],
-        })
-      renderSolid(() =>
-        screen
-          ? createComponent(SolidScreen, {
-              screen,
-              get children() {
-                return createComponent(Comp, reactive)
-              },
-            })
-          : createComponent(Comp, reactive),
-      )
-      return {
-        async set(next) {
-          set({ ...get(), ...next })
-          await Promise.resolve()
-        },
-      }
-    },
-    done: cleanupSolid,
-  }
-}
-
-function svelteLayerOf(Comp: Component<Props>): Layer {
-  return {
-    async mount(props, _keys, screen) {
-      let current = props
-      const view = screen ? render(Screened as Component<Props>, { screen, of: Comp, ...props }) : render(Comp, props)
-      return {
-        async set(next) {
-          current = { ...current, ...next }
-          await view.rerender(screen ? { screen, of: Comp, ...current } : current)
-        },
-      }
-    },
-    done: cleanup,
-  }
-}
-
-afterEach(() => {
-  cleanup()
-  cleanupSolid()
-})
+afterEach(cleanup)
 
 const SCENARIOS: {
   name: string
