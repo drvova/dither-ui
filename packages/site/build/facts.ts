@@ -29,13 +29,17 @@ export const FACTS: {
 
 const ID = "#dither-facts"
 
+/** The module Vite resolves it to: no `#`, which a browser takes for a
+ * fragment and drops from the dev server's request. */
+const RESOLVED = "\0dither-facts"
+
 /** `#dither-facts` for Vite: the counts as literals, ahead of the package's
  * `imports`, which would bundle this module's file reads. */
 export function siteFacts(): Plugin {
   return {
     name: "dither-facts",
     enforce: "pre",
-    resolveId: (id) => (id === ID ? `\0${ID}` : null),
-    load: (id) => (id === `\0${ID}` ? `export const FACTS = ${JSON.stringify(FACTS)}` : null),
+    resolveId: (id) => (id === ID ? RESOLVED : null),
+    load: (id) => (id === RESOLVED ? `export const FACTS = ${JSON.stringify(FACTS)}` : null),
   }
 }

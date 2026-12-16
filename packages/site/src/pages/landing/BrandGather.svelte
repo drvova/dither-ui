@@ -53,7 +53,7 @@
 
   let lockup: HTMLDivElement | undefined
   // Indexed by the lockup's order.
-  const cells: HTMLElement[] = []
+  const cells: HTMLElement[] = $state([])
   let io: IntersectionObserver | null = null
   let near: IntersectionObserver | null = null
   // The moment's animations, two per cell; none where it does not move.
