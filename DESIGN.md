@@ -148,7 +148,7 @@ Banned materials: iridescent pearl, frosted glass, arbitrary glow, neon.
   left out of line.
 - **No empty space**: every region carries content or the kit's art.
   Scale comes from full-bleed art and display-size type, not from air.
-- **The landing's order**: hero (the statement beside a live print,
+- **The landing's order**: hero (the statement beside a console of the kit's print,
   signed off with the brand forming), a bento of live components, the
   brand built cell by cell as the page scrolls, one agent session played
   as the page scrolls, what's inside, what it plays well with, the install

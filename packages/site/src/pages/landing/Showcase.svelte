@@ -1,7 +1,8 @@
-<!-- The hero, our own: the first screen tall, the statement beside a print
-  the kit makes (a live DitherPoster: the palette as tone, the kit's
-  diamond knocked out of it, its screen sliding inside the mark), on the
-  obsidian like a print on black stock. The film is a key away. As the page
+<!-- The hero, our own: the first screen tall, the statement beside the
+  console (`Console.svelte`): a print the kit makes (a live DitherPoster:
+  the palette as tone, the kit's diamond knocked out of it, its screen
+  sliding inside the mark, or the mark as a model) on the obsidian like a
+  print on black stock, worked by key. The film is a key away. As the page
   leaves it the hero eases back in step with the scroll (`.hero`'s view
   timeline in `Showcase.css`): the statement recedes and fades, the print
   drifts down behind it. -->
@@ -15,14 +16,14 @@
 </script>
 
 <script lang="ts">
-  import { DitherIcon, DitherPoster, DitherReveal } from "@dither-ui/kit"
+  import { DitherIcon } from "@dither-ui/kit"
   import { routePath } from "@/shared/lib/routes"
   import ToolMark from "@/shared/ui/ToolMark.svelte"
   import { STAGINGS } from "./brand"
   import BrandGather from "./BrandGather.svelte"
+  import Console from "./Console.svelte"
   import { useDrive } from "./drive.svelte"
   import { COMPONENT_COUNT, MATRIX, WORKS } from "./facts"
-  import { INKS } from "./plate"
   import { wordsOf } from "./rise"
   import RiseWords from "./RiseWords.svelte"
   import TrailerDialog from "./TrailerDialog.svelte"
@@ -74,24 +75,7 @@
         onMoving={() => (gathered = false)}
         onSettled={settled}
       /></div
-    ><div class="print-col"
-      ><!-- svelte-ignore a11y_no_static_element_interactions --><div
-        class="print"
-        onpointermove={() => gathered && print.drive()}
-        ><DitherPoster seed={5} inks={INKS} cell={4} speed={1.5} paused={held} /><!-- The print stands over its own
-          reflection on the obsidian: the same print at the same moment,
-          turned over and thinned through the kit's wipe to two-fifths,
-          then a fifth, of its cells. A shadow cannot show on black; a floor
-          of the print's own cells can, and it is never a tint. (The poster
-          inside is hidden from assistive technology by itself.) --><DitherReveal
-          class="print-floor"
-          progress={1 / 3}
-          direction="down"
-          band={20}
-          aria-hidden="true"
-          ><DitherPoster seed={5} inks={INKS} cell={4} speed={1.5} paused={held} class="print-mirror" /></DitherReveal
-        ></div
-      ></div
+    ><div class="print-col"><Console {held} onStir={() => gathered && print.drive()} /></div
     ></div
   ><TrailerDialog modelValue={film} onUpdateModelValue={(open) => (film = open)} /></section
 >

@@ -8,13 +8,9 @@
   holds still a beat after the last scroll or pointer move. Reduced motion
   gets the lockup whole and still. -->
 <script lang="ts" module>
-  import { BUILD_CELLS, BUILD_HEAT, lockupModel, stageAt } from "./build"
+  import { BUILD_CELLS, BUILD_HEAT, lockupModel, METAL, stageAt } from "./build"
 
   const MODEL = lockupModel()
-  /** The brand in metal, lit low-key: the shadowed sides sink into the
-   * obsidian, the lit faces climb through graphite and titanium to chrome
-   * and bone. */
-  const RAMP = ["#101214", "#1d2023", "#3a3e43", "#6f747a", "#a6abb1", "#d4dce1", "#e4e1d8"]
 </script>
 
 <script lang="ts">
@@ -106,7 +102,7 @@
       props={{
         source: MODEL,
         format: "vrml",
-        colors: RAMP,
+        colors: METAL,
         heat: BUILD_HEAT,
         get build() {
           return stage.build

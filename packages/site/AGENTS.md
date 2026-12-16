@@ -129,7 +129,10 @@ are from the repository's.
   sections and each family's size) are counted once, in `build/facts.ts`,
   and every module takes them as `#dither-facts` (this package's
   `imports`): under Node the module itself, counting as it loads; in Vite
-  its plugin, `siteFacts`, answers with the numbers inlined.
+  its plugin, `siteFacts`, answers with the numbers inlined. The same
+  file serves `#dither-sections` (every docs section's id and label,
+  inlined), what the landing's console opens by name without importing
+  the docs' table sideways.
 - The README's banner (`.github/readme/brand.svg`) is the hero's moment
   written by `@dither-ui/tasks`'s `brandSvg`: `tests/readme-art.spec.ts`
   writes it (`npm run readme:art` at the root) and fails while the file

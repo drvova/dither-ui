@@ -24,8 +24,10 @@ import {
   FLOOR_TILES,
   LIGHTS,
   lockupModel,
+  markModel,
   stageAt,
 } from "../src/pages/landing/build"
+import { LOCKUP } from "../src/pages/landing/brand"
 import { fillOf } from "@dither-ui/kit/engine/pixel.ts"
 
 /** Three cubes stacked, apart: three pieces, low to high. */
@@ -226,5 +228,16 @@ describe("the landing's build", () => {
       expect(stageAt(p + 0.05).build).toBeGreaterThanOrEqual(stageAt(p).build)
       expect(stageAt(p + 0.05).yaw).toBeGreaterThan(stageAt(p).yaw)
     }
+  })
+})
+
+describe("the hero console's model", () => {
+  it("is the mark alone, no floor: its cells as the lockup's mark, the core lit", () => {
+    const world = parseWorld(markModel(), "vrml")
+    const [mark, core] = world.meshes.filter((m) => m.kind === "faces")
+    const cells = LOCKUP.filter((c) => c.glyph === 0).length
+    expect(mark.indices.length / 3 + core.indices.length / 3).toBe(cells * 20)
+    expect(core.indices.length / 3).toBe(20)
+    expect(createAssembly(world, HEAT).pieces).toBe(cells)
   })
 })

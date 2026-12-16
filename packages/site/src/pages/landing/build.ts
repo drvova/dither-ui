@@ -76,20 +76,42 @@ function box(points: string[], faces: string[], b: Box, bevel: number): void {
   for (const q of quads) faces.push(`${q.map(at).join(" ")} -1`)
 }
 
+/** The brand in metal, lit low-key: the shadowed sides sink into the
+ * obsidian, the lit faces climb through graphite and titanium to chrome
+ * and bone. */
+export const METAL = ["#101214", "#1d2023", "#3a3e43", "#6f747a", "#a6abb1", "#d4dce1", "#e4e1d8"]
+
 /** The lockup on its floor as lit blocks, VRML97 text: x across, y up,
  * the face toward +z. */
-export function lockupModel(): string {
+export const lockupModel = (): string => brandModel(LOCKUP, LOCKUP_SIZE, true)
+
+/** The mark alone, no floor: the hero console's model. */
+export const markModel = (): string =>
+  brandModel(
+    LOCKUP.filter((c) => c.glyph === 0),
+    { width: 7, height: LOCKUP_SIZE.height },
+    false,
+  )
+
+/** Cells of the brand as lit blocks, centred on their `size`, on the floor
+ * of tiles when `withFloor`. */
+function brandModel(
+  cells: readonly (typeof LOCKUP)[number][],
+  size: { width: number; height: number },
+  withFloor: boolean,
+): string {
   const floor = { points: [] as string[], faces: [] as string[] }
   const lockup = { points: [] as string[], faces: [] as string[] }
   const core = { points: [] as string[], faces: [] as string[] }
   const inset = (1 - FILL) / 2
-  const cx = LOCKUP_SIZE.width / 2
-  const cy = LOCKUP_SIZE.height / 2
+  const cx = size.width / 2
+  const cy = size.height / 2
   // The floor first, just under the lockup's foot.
   const top = -cy + inset - 0.12
   const left = -cx - FLOOR_MARGIN
   const gap = (TILE * (1 - FILL)) / 2
-  for (let i = 0; i < FLOOR_X; i++)
+  const tilesX = withFloor ? Math.ceil((size.width + FLOOR_MARGIN * 2) / TILE) : 0
+  for (let i = 0; i < tilesX; i++)
     for (let j = 0; j < FLOOR_Z; j++)
       box(
         floor.points,
@@ -104,7 +126,7 @@ export function lockupModel(): string {
         },
         0,
       )
-  for (const c of LOCKUP) {
+  for (const c of cells) {
     // Rows count down from the top; y runs up.
     const into = c.core ? core : lockup
     box(
@@ -137,10 +159,10 @@ export function lockupModel(): string {
     ].join("\n")
   return [
     "#VRML V2.0 utf8",
-    "# dither-ui: the lockup on its floor, cell by cell",
+    `# dither-ui: the ${withFloor ? "lockup on its floor" : "mark"}, cell by cell`,
     "NavigationInfo { headlight FALSE }",
     ...LIGHTS.map(light),
-    shape(floor),
+    ...(withFloor ? [shape(floor)] : []),
     shape(lockup),
     shape(core, true),
   ].join("\n")
