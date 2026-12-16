@@ -24,7 +24,7 @@
 <script lang="ts">
   import { DitherField } from "@dither-kit"
 
-  let bio = $state("Dithered interfaces, composed with Solid.")
+  let bio = $state("Dithered interfaces, composed with Svelte.")
 </script>
 
 <DitherField label="Bio" description="A short introduction."

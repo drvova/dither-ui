@@ -417,7 +417,7 @@ and the runtime. Inside the kit every import is relative
   its paint reads changes (props, the screen around it, its box); a
   surface that keeps state between frames drops it where a fresh mount
   would not have it. Checked for every component row of the Studio's
-  registry by `packages/site/tests/site/paint-law.spec.tsx` (each prop,
+  registry by `packages/site/tests/site/paint-law.spec.ts` (each prop,
   the screen, the theme and the box changed in place against a fresh
   mount, both directed to one moment; `tests/support/paint.ts` reads what
   a canvas shows).
@@ -429,7 +429,7 @@ and the runtime. Inside the kit every import is relative
   SVG (`currentColor`, `var(--foreground)`) and turns with the root's
   class. A component that needs a theme ink in a canvas is a CSS layer
   over it instead. Pinned by the "theme costs no paint" case of
-  `packages/site/tests/site/paint-law.spec.tsx` (every registry row the
+  `packages/site/tests/site/paint-law.spec.ts` (every registry row the
   same pixels before and after `.dark`).
 - `wipe.ts` is the wipe engine — ordered-dither reveal masks for any DOM.
   `wipeStyle(progress, { cell, seed?, direction, band, width, height })`

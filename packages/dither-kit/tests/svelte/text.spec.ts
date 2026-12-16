@@ -29,9 +29,14 @@ async function render(
   })
 }
 
+/** The one change of copy the port made on purpose: RotatingText's default
+ * first word names the framework the kit is written in. The recording keeps
+ * what the Solid layer showed; the comparison reads it with the new word. */
+const NEW_COPY: [string, string] = [">Solid<", ">Svelte<"]
+
 /** Expects the markup equal to the reference, and something rendered. */
 function same([want, got]: [string, string], has: string | RegExp) {
-  expect(got).toBe(want)
+  expect(got).toBe(want.replaceAll(...NEW_COPY))
   expect(got).toMatch(has)
 }
 
@@ -219,7 +224,7 @@ describe("the CSS-driven text", () => {
     ["SplitText", { props: { text: "a b", stagger: 5, duration: 100, replayToken: 2 } }, "&nbsp;"],
     ["Shuffle", {}, "dither-shuffle-char"],
     ["Shuffle", { props: { text: "Mix it", stagger: 20, duration: 300, class: "y" } }, "--rot"],
-    ["RotatingText", {}, 'data-turn=""'],
+    ["RotatingText", {}, ">Svelte</span>"],
     ["RotatingText", { props: { texts: [], interval: 100 } }, "--dk-interval: 300ms"],
     ["RotatingText", { props: { texts: ["one"], class: "font-bold" } }, "one"],
     ["TrueFocus", {}, "dk-true-focus-word"],

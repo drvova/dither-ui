@@ -10,7 +10,7 @@
     "Theme the charts":
       "Override the shadcn-style tokens (background, foreground, border, accent) and every chart chrome follows. The dither reads the same vars.",
     "Export an artboard":
-      "Open Studio, select the artboard, and use Export: PNG for pixels, or copy the Solid snippet to keep it live.",
+      "Open Studio, select the artboard, and use Export: PNG for pixels, or copy the Svelte snippet to keep it live.",
   }
   const AI_FALLBACK =
     "Try a seed: pass any integer to a chart and watch the texture, easing and bloom derive from it. Explicit props always win."
@@ -81,8 +81,7 @@
         ><div
           class={`max-w-[80%] rounded-lg border px-2.5 py-1.5 ${m.role === "user" ? "border-accent/40 bg-accent/10" : "border-border/60 bg-card/40"}`}
           ><p class="text-[11px] leading-relaxed whitespace-pre-wrap text-foreground"
-            ><!-- the space before the text shows under pre-wrap -->
-            {m.text}{#if aiStreaming && i === aiMessages.length - 1}<span
+            ><!-- the space before the text shows under pre-wrap -->{" "}{m.text}{#if aiStreaming && i === aiMessages.length - 1}<span
                 class="animate-pulse motion-reduce:animate-none"
                 aria-hidden="true">▍</span
               >{/if}</p

@@ -16,8 +16,12 @@
   let { id }: { id: string } = $props()
 
   let open = $state(false)
-  let gone = $state(false)
-  let copied = $state("")
+  // what happened on the section shown, its card missing (no build drew
+  // it) or a copy just made: a new section starts clean and tries again
+  let missing = $state<string>()
+  let made = $state<{ section: string; snippet: string }>()
+  const gone = $derived(missing === id)
+  const copied = $derived(made?.section === id ? made.snippet : "")
   let said = $state("")
   let timer: ReturnType<typeof setTimeout> | undefined
   onDestroy(() => clearTimeout(timer))
@@ -39,10 +43,10 @@
   async function copy(s: { id: string; label: string; text: string }) {
     if (!(await copyText(s.text))) return
     play("copy")
-    copied = s.id
+    made = { section: id, snippet: s.id }
     said = `${s.label.replace("Copy ", "")} copied`
     clearTimeout(timer)
-    timer = setTimeout(() => (copied = ""), 1500)
+    timer = setTimeout(() => (made = undefined), 1500)
   }
 </script>
 
@@ -53,7 +57,7 @@
     aria-expanded={open ? "true" : "false"}
     aria-controls="section-share"
     onclick={() => (open = !open)}
-    ><DitherIcon name="Share" size={13} strokeWidth={1.5} />Share<span class="sr-only"> this section</span></button
+    ><DitherIcon name="Share" size={13} strokeWidth={1.5} />Share<span class="sr-only">{" this section"}</span></button
   >{#if open}<div id="section-share" class="mt-2.5 grid gap-1"
       >{#if !gone}<img
           src={assetPath(`/og/${id}.gif`)}
@@ -62,7 +66,7 @@
           height="84"
           decoding="async"
           class="mb-1.5 block h-auto w-full rounded-[6px] ring-1 ring-border/60"
-          onerror={() => (gone = true)}
+          onerror={() => (missing = id)}
         />{/if}{#each SNIPPETS as s (s.id)}<button
           type="button"
           class="flex min-h-6 items-center gap-2 text-left text-[11px] text-muted-foreground transition-colors hover:text-foreground"

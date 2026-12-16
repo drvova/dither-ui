@@ -11,7 +11,7 @@
   import type { RotatingTextProps } from "./props"
   import "../../engine/RotatingText.css"
 
-  let { texts = ["Solid", "canvas", "dither"], interval = 2000, class: className }: RotatingTextProps = $props()
+  let { texts = ["Svelte", "canvas", "dither"], interval = 2000, class: className }: RotatingTextProps = $props()
 
   const list = $derived(texts.length ? texts : [""])
   const every = $derived(Math.max(300, interval))

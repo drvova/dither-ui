@@ -1,7 +1,6 @@
 <!-- A stack of disclosures, one open (`single`) or any (`multiple`), each
   panel edged by the kit's dithered rail. -->
 <script lang="ts">
-  import { onMount } from "svelte"
   import type { PixelColor } from "../../engine/pixel.ts"
   import { paintRail } from "../../engine/rail.ts"
   import { cn } from "../../tailwind/lib.ts"
@@ -30,19 +29,18 @@
     for (const canvas of rails) if (canvas) paintRail(canvas, color)
   }
 
-  onMount(() => {
-    let ro: ResizeObserver | null = null
-    requestAnimationFrame(() => {
-      paintAll()
-      if (typeof ResizeObserver !== "undefined") {
-        ro = new ResizeObserver((entries) => {
-          for (const entry of entries) paintRail(entry.target as HTMLCanvasElement, color)
-        })
-        for (const canvas of rails) if (canvas) ro.observe(canvas)
-      }
-    })
-    return () => ro?.disconnect()
-  })
+  // Each rail is painted on the frame after it mounts and again whenever
+  // its box changes: an item that arrives later (a new list) paints too.
+  function rail(canvas: HTMLCanvasElement) {
+    const frame = requestAnimationFrame(() => paintRail(canvas, color))
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => paintRail(canvas, color))
+    observer?.observe(canvas)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer?.disconnect()
+    }
+  }
   // A new colour repaints; the first is painted on the frame after mount.
   // svelte-ignore state_referenced_locally
   let painted: PixelColor = color
@@ -74,6 +72,7 @@
         style:grid-template-rows={isOpen(item.value) ? "1fr" : "0fr"}
       ><div class="overflow-hidden"><div class="flex gap-3 pt-1 pb-2"><div class="relative w-[2px] self-stretch"><canvas
                 bind:this={rails[i]}
+                {@attach rail}
                 aria-hidden="true"
                 class="absolute inset-0 h-full w-full"
                 style:image-rendering="pixelated"

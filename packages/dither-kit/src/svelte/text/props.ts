@@ -304,7 +304,7 @@ export type RelativeTimeProps = {
 }
 
 export type RotatingTextProps = {
-  /** @default ['Solid', 'canvas', 'dither'] */
+  /** @default ['Svelte', 'canvas', 'dither'] */
   texts?: string[]
   /** @docs number (ms) */
   interval?: number

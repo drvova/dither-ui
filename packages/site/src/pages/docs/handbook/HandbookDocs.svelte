@@ -16,6 +16,7 @@
   import PropsTable from "../PropsTable.svelte"
   import { kitTable, type PropRow } from "../props-table"
   import lineChartProps from "virtual:dither-props/LineChart"
+  import { chosenStyling } from "@/shared/lib/styling-choice"
   import { docsCode } from "../snippet"
   import type { DitherColor } from "@dither-ui/kit"
   import SeedsExample from "./examples/seeds.svelte"
@@ -75,7 +76,7 @@
   let effectSeed = $state(7)
   const rollEffect = () => (effectSeed = Math.floor(Math.random() * 1_000_000))
   // The code blocks follow the styling switch like DemoCard tabs do.
-  const fw = docsCode
+  const fw = (code: string) => docsCode(code, chosenStyling())
   const engineOpen = useOpened("engine")
   const verificationOpen = useOpened("verification")
 </script>

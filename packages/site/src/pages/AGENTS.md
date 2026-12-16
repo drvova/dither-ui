@@ -901,7 +901,9 @@ in the page's folder.
 - Docs serve any styling system: `docs/snippet.ts` `docsCode()` (and
   `docsFiles()`, the file with its stylesheet for the source panel) is the
   `@dither-ui/restyle` package's rewriter with the reader's
-  `styling` (header switch at lg+, per-card chips). Every DemoCard code tab
+  `styling` (header switch at lg+, per-card chips); a block a component
+  shows passes the choice it reads (`docsCode(code, chosenStyling())`), so
+  it follows the switch. Every DemoCard code tab
   and Handbook block goes through it, so a snippet idiom the rewriter mangles
   gets a rule in `packages/restyle/src/index.ts` + a
   `packages/restyle/tests/restyle.spec.ts` case.
@@ -1608,11 +1610,24 @@ in the page's folder.
   dark theme's ember), every named spec existing, and pins `POSTER_HASH`
   (the poster's bytes, the cross-engine row): a change to the poster's
   arithmetic fails it until the hash is recorded again.
-- `tests/site/docs-page.spec.tsx`: the rail scrolls itself (never the page) to
+- `tests/site/docs-page.spec.ts`: the rail scrolls itself (never the page) to
   the current link,
   `DocsNav` lists every section once with 24px targets per
-  place, and the sections sheet opens as a modal (focus in, page held,
-  Escape, backdrop and close key, focus back, the parts under the link).
+  place and keeps the reader's folds, the sections sheet opens as a modal
+  (focus in, page held, Escape, backdrop and close key, focus back, the
+  parts under the link), Share starts clean on a new section, each route
+  loads its section's pack and holds only it, the head follows the
+  section, the page's switches act on its code, and no `sr-only` text
+  starts with a space Svelte would drop.
+- The packs' behaviour, each section in its nav's order under its
+  heading, each preview mounting its demo once in view and the demos'
+  own state: `tests/site/docs-animations.spec.ts`,
+  `docs-backgrounds.spec.ts` (with Utils' print screens),
+  `docs-components-a.spec.ts` (Feedback, Field, Form, Layout, Media),
+  `docs-components-b.spec.ts` (Navigation, Overlay, Selection,
+  Structure, Surface), `docs-examples.spec.ts` (the Examples packs) and
+  `docs-forms.spec.ts` (Forms, Primitives, Typography, Text, the Quick
+  start, the Engine and the Verification).
 - `tests/marks.spec.ts`: every harness the bridge starts has a mark under
   its id and name, the landing lists them in the bridge's order, every
   mark is path data in a positive box.

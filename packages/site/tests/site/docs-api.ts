@@ -1,9 +1,12 @@
 // What the specs read of the Svelte kit by the type checker: every prop each
 // component takes and whether a value fits it (`registry-props.spec.ts`),
-// read the way the docs' API tables read them (`build/props.ts`).
+// read the way the docs' API tables read them (`build/props.ts`); and the
+// second value a spec changes a setting to (`registry-props.spec.ts`,
+// `paint-law.spec.ts`).
 import { join } from "node:path"
 import ts from "typescript"
 import { CATALOG } from "virtual-dither-catalog"
+import type { ComponentEntry, PropSpec } from "@/entities/widget/model/registry"
 import { eachKitProp } from "../../build/props.ts"
 
 export const SITE = join(import.meta.dirname, "../..")
@@ -63,3 +66,32 @@ export function readKit(): Kit {
  * second value the specs change a setting to before any they make up. */
 export const stated = (component: string, prop: string): unknown =>
   CATALOG.find((e) => e.component === component)?.states.find((s) => prop in s)?.[prop]
+
+/** A setting's second value, what the specs change it to: the one its docs
+ * example states, else one made from its spec (a boolean flipped, a number
+ * halfway to its bound, the next option, another colour, a list reversed,
+ * a text made from its own). */
+export function secondValue(entry: ComponentEntry, spec: PropSpec): Plain {
+  const value = stated(entry.is, spec.key)
+  if (value !== undefined) return value as Plain
+  switch (spec.kind) {
+    case "boolean":
+      return !spec.def
+    case "number": {
+      const step = spec.step ?? 1
+      const toward = spec.max ?? (spec.def === 0 ? 4 * step : spec.def * 2)
+      const v = Math.round((spec.def + (toward - spec.def) / 2) / step) * step
+      return Number((v === spec.def ? (spec.min ?? spec.def - step) : v).toFixed(6))
+    }
+    case "select":
+      return spec.options[(spec.options.indexOf(spec.def) + 1) % spec.options.length]!
+    case "color":
+      return spec.def === "orange" ? "purple" : "orange"
+    case "list":
+      return spec.def.length > 1 ? [...spec.def].reverse() : [...spec.def, "Extra"]
+    case "text":
+      return spec.def ? `${spec.def} too` : "Text"
+    case "url":
+      return "/faces.webp"
+  }
+}

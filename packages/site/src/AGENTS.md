@@ -201,7 +201,7 @@ around this tree (entries, routes, the build, how Solid is written) is
   and a parser at the reader, bridge messages through a parser in `acp.ts`
   (`permissionOptions`). Pinned by `tests/security.spec.ts` and
   `tests/site/codegen.spec.ts` (hostile labels, keys, props and
-  slot text through both code generators and Solid's own compiler).
+  slot text through both code generators and Svelte's own compiler).
 - A docs example is a Svelte file, `pages/docs/<pack>/examples/<id>.svelte`
   (`build/catalog.ts` reads it with Svelte's parser and the TypeScript
   compiler; the meta's contract and every field are `shared/lib/example.ts`):
@@ -286,9 +286,10 @@ around this tree (entries, routes, the build, how Solid is written) is
   entry's default and under `MODEL_MAX`, else the default;
   `tests/field-values.spec.ts`. Every public `Dither*` export is covered
   there or by a bespoke widget kind. A setting's second value in the
-  specs (`tests/site/paint-law.spec.tsx`, the export's type check in
+  specs (`tests/site/paint-law.spec.ts`, the export's type check in
   `registry-props.spec.ts`) is its docs example's `states` where it states
-  one (`stated`, `tests/site/docs-api.ts`), else made from its spec.
+  one, else made from its spec (`secondValue` over `stated`,
+  `tests/site/docs-api.ts`).
 
 ## Local Contracts
 
@@ -588,6 +589,8 @@ around this tree (entries, routes, the build, how Solid is written) is
   picked up by the next build or dev server start. The docs' Run plays the
   restyled example in any system. Pinned by
   `packages/restyle/tests/restyle.spec.ts`, `tests/styling-coverage.spec.ts`,
+  `tests/site/svelte-code.spec.ts` (a Svelte file and a fragment in each
+  system, as written, and what Svelte's compiler reads),
   `tests/site/docs-snippets.spec.ts` (every snippet compiles in each
   system) and the export and `code.get` cases in
   `tests/site/codegen.spec.ts` and `state.spec.ts`.

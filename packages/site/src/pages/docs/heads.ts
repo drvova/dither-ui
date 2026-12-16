@@ -28,13 +28,13 @@ const PAGES: Record<
 > = {
   landing: {
     card: "home",
-    description: `dither-ui is a Solid UI toolkit of ${FACTS.components} components drawn pixel by pixel from one seeded palette: charts, controls, forms, overlays, backgrounds, text effects, 3D models and shaders. A live docs section for every component and a Studio your coding agent can drive. MIT licensed.`,
+    description: `dither-ui is a Svelte UI toolkit of ${FACTS.components} components drawn pixel by pixel from one seeded palette: charts, controls, forms, overlays, backgrounds, text effects, 3D models and shaders. A live docs section for every component and a Studio your coding agent can drive. MIT licensed.`,
     keywords:
-      "dither, dithering, Solid, SolidJS, UI toolkit, component library, charts, canvas, pixel art, ordered dither, Bayer, seed-generative, shadcn, Base UI, data visualization",
+      "dither, dithering, Svelte, SvelteKit, UI toolkit, component library, charts, canvas, pixel art, ordered dither, Bayer, seed-generative, shadcn, Base UI, data visualization",
     data: {
       ...APP,
       name: "dither-ui",
-      description: `A Solid UI toolkit of ${FACTS.components} components drawn pixel by pixel from one seeded palette, with live docs and a Studio your coding agent can drive.`,
+      description: `A Svelte UI toolkit of ${FACTS.components} components drawn pixel by pixel from one seeded palette, with live docs and a Studio your coding agent can drive.`,
       operatingSystem: "Web",
       license: "https://opensource.org/licenses/MIT",
       author: { "@type": "Organization", name: "dither-ui" },
@@ -44,12 +44,12 @@ const PAGES: Record<
   docs: {
     card: "docs",
     description:
-      "Documentation, live examples, API references, and copy-ready Solid code for dither-ui charts, components, composition, animation, and accessibility.",
-    x: "Live Solid examples, API references, chart variants, and copy-ready code for dither-ui.",
+      "Documentation, live examples, API references, and copy-ready Svelte code for dither-ui charts, components, composition, animation, and accessibility.",
+    x: "Live Svelte examples, API references, chart variants, and copy-ready code for dither-ui.",
     data: {
       "@type": "TechArticle",
       headline: "dither-ui documentation",
-      description: "Documentation and live examples for dither-ui Solid charts and components.",
+      description: "Documentation and live examples for dither-ui Svelte charts and components.",
       isPartOf: SITE,
       about: { ...APP, name: "dither-ui" },
     },
@@ -57,13 +57,13 @@ const PAGES: Record<
   studio: {
     card: "studio",
     description:
-      "Arrange, configure, preview, and export dither-ui Solid charts and components on an infinite canvas with direct manipulation, layers, and contextual properties.",
-    og: "Build dithered Solid interfaces on an infinite canvas, then export working component code.",
-    x: "Arrange, configure, preview, and export dithered Solid charts and components on an infinite canvas.",
+      "Arrange, configure, preview, and export dither-ui Svelte charts and components on an infinite canvas with direct manipulation, layers, and contextual properties.",
+    og: "Build dithered Svelte interfaces on an infinite canvas, then export working component code.",
+    x: "Arrange, configure, preview, and export dithered Svelte charts and components on an infinite canvas.",
     data: {
       ...APP,
       name: "dither-ui Studio",
-      description: "An infinite-canvas editor for composing and exporting dither-ui Solid charts and components.",
+      description: "An infinite-canvas editor for composing and exporting dither-ui Svelte charts and components.",
       operatingSystem: "Web",
       isAccessibleForFree: true,
       offers: FREE,

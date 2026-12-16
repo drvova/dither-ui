@@ -1064,7 +1064,7 @@ export const COMMANDS = {
       def: {
         name: "get_code",
         description:
-          "The frame as a Solid component (a .tsx file on the kit's Solid layer), in the styling system asked for: tailwind (default) keeps the utility classes; css, modules (CSS Modules) or stylex write the same look that way while the kit components keep their own styles. css and modules come with the stylesheet the file imports, as sheet.",
+          "The frame as a Svelte component (a .svelte file on the kit's Svelte layer), in the styling system asked for: tailwind (default) keeps the utility classes; css or modules (CSS Modules) write the same look that way while the kit components keep their own styles. css and modules come with the stylesheet the file imports, as sheet.",
         parameters: obj(
           {
             id: str("artboard id"),
@@ -1222,7 +1222,7 @@ export const skillTable = (): string =>
     "\n",
   )
 
-/** A component's model as a Solid caller binds it: the prop that carries
+/** A component's model as a Svelte caller binds it: the prop that carries
  * the value and the callback prop the control calls (`modelValue` with
  * `onUpdateModelValue` unless the registry row names its own). */
 function modelRow(e: (typeof COMPONENT_REGISTRY)[number]) {

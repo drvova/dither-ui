@@ -163,7 +163,7 @@ export function sitemapXml(): string {
 // derived through docsUrl() so every docs link is validated against GROUPS.
 
 const LLMS_SUMMARY =
-  "dither-ui is a Solid UI toolkit rendered on one " +
+  "dither-ui is a Svelte UI toolkit rendered on one " +
   "ordered-dither canvas engine: composable area, line, bar, pie, radar and sparkline charts, " +
   "55+ Base UI-parity components, generative backgrounds, text and animation effects, all " +
   "seed-generative, MIT licensed, and free to use."

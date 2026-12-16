@@ -16,7 +16,7 @@
   let submitted = $state(0)
 </script>
 
-<DitherForm onsubmit={() => (submitted = submitted + 1)}
+<DitherForm onSubmit={() => (submitted = submitted + 1)}
   ><div class="grid gap-4">
     <DitherField label="Email" for="form-email"
       ><DitherInput

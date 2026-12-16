@@ -6,7 +6,7 @@
 /** One step: what it does, why where a reader would ask, and its code. */
 type InstallStep = { title: string; why?: string; code: string }
 
-/** The packages the kit needs beside Solid. */
+/** The packages the kit needs beside Svelte. */
 export const INSTALL_DEPS: readonly string[] = ["d3-scale", "d3-shape", "clsx", "tailwind-merge"]
 
 export const INSTALL_STEPS: readonly InstallStep[] = [
@@ -17,7 +17,7 @@ export const INSTALL_STEPS: readonly InstallStep[] = [
   },
   {
     title: "Install the runtime deps",
-    why: "you already have Solid, and Tailwind if you use it",
+    why: "you already have Svelte, and Tailwind if you use it",
     code: `npm i ${INSTALL_DEPS.join(" ")}`,
   },
   {

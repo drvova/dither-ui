@@ -98,7 +98,7 @@
           target="_blank"
           rel="noreferrer"
           class="-my-1 flex items-center gap-1.5 py-1 transition-colors hover:text-foreground"
-          ><ToolMark id="github" size={12} />GitHub<span class="sr-only"> (opens in a new tab)</span></a
+          ><ToolMark id="github" size={12} />GitHub<span class="sr-only">{" (opens in a new tab)"}</span></a
         ><span class="tabular-nums">v{version}</span><span>MIT license</span></div
       ></div
     ></footer

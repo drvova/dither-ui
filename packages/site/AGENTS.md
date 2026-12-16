@@ -140,8 +140,9 @@ are from the repository's.
   component's API table off its props type; `kitPropRows(edits)` reads
   the kit with a file's text replaced, for the docs-api spec),
   `kit-add.ts` (`kitAdd`: the add command, its manifest and the kit
-  stylesheet) and `standalone.ts` (the worker and the single-file
-  player). `vite.config.ts` runs them all; the component specs
+  stylesheet), and `standalone.ts` (the worker and the single-file
+  player).
+  `vite.config.ts` runs them all; the component specs
   (`vitest.config.ts`) the ones a part imports from.
 - The post-build (`build/postbuild.mjs`: the share-card renderer over
   `og-page.ts` and `og-shell.html`, every card, each section's embed
@@ -161,11 +162,7 @@ once in Svelte, their API tables off the kit's props, the add command's
 manifest, Run on Svelte's compiler), the Studio (its stores on runes) and
 the player, the service worker. Each comes back with the specs that held
 its Solid page, read over the `.svelte` source and the built site. Every
-page stands and `npm run build` is `vite build` then the post-build. The
-specs still to come back are the docs packs' behaviour
-(`docs-page`, `docs-animations`, `docs-backgrounds`, `docs-components-a`
-and `-b`, `docs-examples`, `docs-forms`), the paint law, the Studio's
-written Svelte file and the paint budget.
+page stands and `npm run build` is `vite build` then the post-build.
 
 ## Work Guidance
 
@@ -185,7 +182,8 @@ written Svelte file and the paint budget.
   its `fireEvent`); a snippet, a held value or two parts in one tree go
   through a small helper `.svelte` beside the specs (`Controlled.svelte`
   holds a `modelValue` as its page would). `heads.spec.ts` and
-  `page-reading.spec.ts` also read the built pages when a build stands;
+  `page-reading.spec.ts` also read the built pages when
+  a build stands;
   the chart prints' move to files is checked once the post-build has
   drawn the cards (`og/home.png`).
 

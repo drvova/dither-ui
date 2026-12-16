@@ -52,8 +52,8 @@ list                              # every component you can add`
   ><p class="mt-2 text-[13px] leading-relaxed text-muted-foreground"
     >The kit is a folder, not a package. Copy <code class={CODE}>dither-kit/</code> from the
     <a href="https://github.com/drvova/dither-ui" target="_blank" rel="noreferrer" class={LINK}
-      >GitHub repo<span class="sr-only"> (opens in a new tab)</span></a
-    >, install {deps} small runtime deps and alias it. You already have Solid, and Tailwind if you use it.</p
+      >GitHub repo<span class="sr-only">{" (opens in a new tab)"}</span></a
+    >, install {deps} small runtime deps and alias it. You already have Svelte, and Tailwind if you use it.</p
   ><ol class="mt-6 flex flex-col gap-6" aria-label="Install steps">
     {#each INSTALL_STEPS as step, i}<li class="qs-step"
         ><span class="qs-n" aria-hidden="true">{i + 1}</span><div class="min-w-0"
@@ -86,7 +86,7 @@ list                              # every component you can add`
       href="https://github.com/drvova/dither-ui/tree/master/dither-kit"
       target="_blank"
       rel="noreferrer"
-      class={LINK}>dither-kit/<span class="sr-only"> (opens in a new tab)</span></a
+      class={LINK}>dither-kit/<span class="sr-only">{" (opens in a new tab)"}</span></a
     >. No build step, no black box.</p
   ></DocSection
 >

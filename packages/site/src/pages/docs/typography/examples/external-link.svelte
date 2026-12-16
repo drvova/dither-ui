@@ -13,4 +13,4 @@
   })
 </script>
 
-<DitherExternalLink href="https://docs.solidjs.com">Solid docs</DitherExternalLink>
+<DitherExternalLink href="https://svelte.dev/docs">Svelte docs</DitherExternalLink>

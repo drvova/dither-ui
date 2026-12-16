@@ -9,8 +9,8 @@ dither-ui is a Svelte toolkit rendered on one ordered-dither canvas engine: char
 effects, all seed-deterministic. The **Studio** at https://dither-ui.com/studio is
 an infinite-canvas editor: every frame ("artboard") is a chart, a widget, one
 registry component, or a **screen** composed of rows of registry components.
-Studio exports every frame as a Solid component: a `.tsx` file on the kit's
-Solid layer (`@dither-kit`).
+Studio exports every frame as a Svelte component: a `.svelte` file on the kit's
+Svelte layer (`@dither-kit`).
 
 You build for the Studio by producing **documents**. A document is JSON. Studio
 validates everything it loads: unknown components are dropped, props are

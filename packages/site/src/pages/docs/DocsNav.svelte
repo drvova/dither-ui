@@ -5,6 +5,7 @@
   heading, which the link already is).
 -->
 <script lang="ts">
+  import { untrack } from "svelte"
   import { DitherIcon } from "@dither-ui/kit"
   import { pixelPrefersReducedMotion } from "@dither-ui/kit/engine/pixel.ts"
   import { GROUPS } from "@/pages/docs/groups"
@@ -66,9 +67,13 @@
   // svelte-ignore state_referenced_locally
   const first = groupTitleOf(activeId)
   let folds = $state(new Set<string>(first ? [first] : []))
+  // moving to a section opens its group, and only that: the reader's own
+  // folds, the current group's among them, stay as the reader left them
   $effect(() => {
     const g = groupTitleOf(activeId)
-    if (g && !folds.has(g)) folds = new Set([...folds, g])
+    untrack(() => {
+      if (g && !folds.has(g)) folds = new Set([...folds, g])
+    })
   })
   function fold(title: string) {
     const next = new Set(folds)
