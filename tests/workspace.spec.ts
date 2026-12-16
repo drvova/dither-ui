@@ -49,6 +49,7 @@ const MAY_USE: Record<string, readonly string[]> = {
   "@dither-ui/site": [
     "@dither-ui/kit",
     "@dither-ui/kit-stylex",
+    "@dither-ui/kit-svelte",
     "@dither-ui/restyle",
     "@dither-ui/tasks",
     "@dither-ui/bridge",
@@ -63,13 +64,15 @@ const PUBLIC = "@dither-ui/kit"
 
 /** Modules a build supplies rather than a package (`restyle`'s utility map, the
  * site's kit props, `virtual:dither-props/<Component>`, the docs' examples'
- * catalogue, `virtual-dither-catalog`, and SolidStart's client manifest, which an
- * island reads its stylesheets from, `solid-start:get-manifest`). */
+ * catalogue, `virtual-dither-catalog`, SolidStart's client manifest, which an
+ * island reads its stylesheets from, `solid-start:get-manifest`, and
+ * SvelteKit's runtime modules, `$app/*`). */
 const VIRTUAL = new Set([
   "virtual-dither-utilities",
   "virtual:dither-props",
   "virtual-dither-catalog",
   "solid-start:get-manifest",
+  "$app",
 ])
 
 /** The site's alias for its own `src/`: no other package has one. */

@@ -9,7 +9,7 @@ import { registerOffline } from "@/app/offline"
 import PageHead from "@/pages/docs/PageHead"
 import { StudioPage } from "@/pages/studio"
 import { appPathname, assetPath } from "@/shared/lib"
-import { whenLoaded } from "@/shared/lib/useTheme"
+import { whenLoaded } from "@/shared/lib/theme"
 
 export default function Studio() {
   // The browser's own chrome wears the page's ground in the theme the

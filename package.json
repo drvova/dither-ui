@@ -17,7 +17,7 @@
     "frames": "node packages/tasks/src/render-frames.mjs",
     "demo:agent": "node packages/tasks/src/agent-demo.mjs",
     "walk": "node packages/tasks/src/walk.mjs",
-    "typecheck": "tsc --noEmit && svelte-check --tsconfig ./tsconfig.json --threshold warning",
+    "typecheck": "npm run sync -w @dither-ui/site && tsc --noEmit && svelte-check --tsconfig ./tsconfig.json --threshold warning",
     "test": "rs test && npm test --workspaces --if-present",
     "test:watch": "rs test watch",
     "lint": "rs lint",

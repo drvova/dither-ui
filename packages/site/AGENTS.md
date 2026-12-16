@@ -284,6 +284,53 @@ are from the repository's.
   `vite.config.ts` lists the files the crawl must not ask for because the
   post-build makes them.
 
+## The SvelteKit port
+
+The site moves to SvelteKit (the user's call), page by page, built beside
+the SolidStart site until the switch-over makes it the site; then
+SolidStart, every `.tsx` here and this section's interim rules go.
+
+- Config: `svelte.config.js` (adapter-static into `.output-kit/public`,
+  routes `src/routes-kit/`, template `src/app.html`, server hook
+  `src/hooks.server.ts`, assets `public/`, alias `@` → `src`) and
+  `vite.kit.config.ts` (the build's plugins, each brought over from
+  `vite.config.ts` when a ported page needs it). `npm run dev:kit`,
+  `npm run build:kit`; `npm run sync` (`svelte-kit sync`, which the root's
+  `typecheck` runs first, so the one type program sees `./$types` through
+  `rootDirs`).
+- Every page prerendered (`routes-kit/+layout.ts`: `prerender`,
+  `trailingSlash = "always"`, a page a folder's `index.html` as now) and
+  hydrated whole, standard SvelteKit (the user's call: the islands and
+  `Static` of the Solid site are not carried over). Every link is a
+  document load (`data-sveltekit-reload` on the body), so the page
+  transition stays the stylesheet's cross-document one.
+- The shell every page shares is `app/shell.ts` (from `heads.ts`,
+  `page-reveal.ts`, `install-files.ts`, `shared/lib/theme.ts`), stamped
+  into `app.html`'s `%dither.*%` slots by `hooks.server.ts`; a page's own
+  head is `pages/docs/PageHead.svelte` over `pageTags`, every tag written
+  by `tagHtml` (`share-cards.ts`), the one writer of a head tag.
+- A Svelte part stands beside its Solid twin at the same FSD path, same
+  name (`X.svelte` beside `X.tsx`), with the same markup, classes, ARIA,
+  keyboard and canvas output; its props types in a `.ts` (tsc reads no
+  named export of a `.svelte`). A rule or value both twins need is moved
+  out of the `.tsx` into a `.ts` once, never copied (the theme's rules:
+  `shared/lib/theme.ts`). Svelte parts import each other by path, never
+  through a slice's `index.ts` (still the Solid barrel), and never
+  `$app/*`: the base path comes from `shared/lib/routes.ts`, so a part
+  mounts in a spec as on a page. Templates butt siblings together where
+  Solid's markup has no whitespace between them.
+- Reactive state the Studio's model keeps (`createMutable` stores, the
+  watch, history, persistence, the agent's commands) stands on one small
+  interface, `shared/lib/reactive`, which each build resolves to its own
+  implementation (Solid's or Svelte's runes), so neither the logic nor a
+  store is written twice.
+- Each part is held to its twin by a spec in `tests/svelte/` over the kit
+  layer's parity harness (`@dither-ui/kit-svelte/testing/parity.ts`):
+  both mounted with the same props and driven by the same events, their
+  markup and canvases compared at every step, and something asserted
+  rendered.
+- The kit on a Svelte page is `@dither-ui/kit-svelte`.
+
 ## Work Guidance
 
 - Head tags go through `@solidjs/meta`, rendered on the server, never set

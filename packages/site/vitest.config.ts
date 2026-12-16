@@ -1,6 +1,9 @@
 // The site's component specs (`tests/site/`), in jsdom with Solid's browser
-// build. The framework-free specs beside them (`tests/*.spec.ts`) run with
-// `rs test` at the workspace root; the kit's component specs are the kit's.
+// build, and the Svelte port's (`tests/svelte/`), each Svelte part held to
+// its Solid twin while both stand. The framework-free specs beside them
+// (`tests/*.spec.ts`) run with `rs test` at the workspace root; the kit's
+// component specs are the kit's.
+import { svelte } from "@sveltejs/vite-plugin-svelte"
 import solid from "vite-plugin-solid"
 import { defineConfig } from "vitest/config"
 import { ALIASES } from "./build/aliases.ts"
@@ -21,7 +24,7 @@ const startManifest = {
 }
 
 export default defineConfig({
-  plugins: [siteFacts(), kitProps(), exampleCatalog(), solid(), utilityMap(), kitSources(), startManifest],
+  plugins: [siteFacts(), kitProps(), exampleCatalog(), solid(), svelte(), utilityMap(), kitSources(), startManifest],
   resolve: { alias: ALIASES, conditions: ["development", "browser"] },
-  test: { environment: "jsdom", include: ["tests/site/**/*.spec.{ts,tsx}"] },
+  test: { environment: "jsdom", include: ["tests/site/**/*.spec.{ts,tsx}", "tests/svelte/**/*.spec.ts"] },
 })

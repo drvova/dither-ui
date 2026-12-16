@@ -19,7 +19,7 @@ import { SECTIONS } from "@/pages/docs/groups"
 import { docsBreadcrumb, docsMeta, SITE_URL } from "@/pages/docs/seo"
 import { type HeadTag, ROUTE_CARDS, sectionTags, shareCards, shareTags, tagHtml } from "@/pages/docs/share-cards"
 import { ROUTE_TITLES } from "@/shared/config/titles"
-import { THEME_HEAD_SCRIPT } from "@/shared/lib/useTheme"
+import { THEME_HEAD_SCRIPT } from "@/shared/lib/theme"
 import { CAPTURE_PATH } from "@/shared/ui/mascot-capture"
 import { siteFileList, siteFiles } from "../../build/site-files"
 import {

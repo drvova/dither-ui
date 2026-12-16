@@ -107,13 +107,18 @@ export type HeadTag =
 
 const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")
 
-/** A head tag as the HTML a static page carries. */
+/** A head tag as the HTML a static page carries: a script's `<` written
+ * as `\u003c`, so its text never opens a tag inside it. */
 export function tagHtml(t: HeadTag): string {
   if (t.tag === "title") return `<title>${esc(t.text)}</title>`
   const attrs = Object.entries(t.attrs)
     .map(([name, value]) => `${name}="${esc(value)}"`)
     .join(" ")
-  return t.tag === "script" ? `<script ${attrs}>${t.text}</script>` : `<${t.tag} ${attrs} />`
+  if (t.tag === "script") {
+    const open = attrs ? `script ${attrs}` : "script"
+    return `<${open}>${t.text.replace(/</g, "\\u003c")}</script>`
+  }
+  return `<${t.tag} ${attrs} />`
 }
 
 const meta = (key: "name" | "property", id: string, content: string): HeadTag => ({

@@ -36,6 +36,8 @@ define.lint(({ js, ts }) => [
       "dist/**",
       // the site's build output (Nitro's and Vite's)
       "packages/site/.output/**",
+      "packages/site/.output-kit/**",
+      "packages/site/.svelte-kit/**",
       "packages/site/.nitro/**",
       "node_modules/**",
       "**/node_modules/**",
@@ -82,6 +84,8 @@ define.fmt({
     ".scratch/**",
     ".claude/**",
     "packages/site/.output/**",
+    "packages/site/.output-kit/**",
+    "packages/site/.svelte-kit/**",
     "packages/site/.nitro/**",
   ],
 })

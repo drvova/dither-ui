@@ -49,7 +49,7 @@ const ALLOWED: Record<string, string> = {
   "widgets/workbench/ui/Responsive.tsx": "a preview scaled to fit its frame",
   "pages/studio/ui/StudioGuide.tsx": "places the tour by the part it explains; its travel is its CSS transition",
   // the one transition a control starts, its motion all the stylesheet's
-  "shared/lib/useTheme.ts":
+  "shared/lib/theme.ts":
     "the theme toggle starts the one typed view transition (a whole page cannot transition its theme in CSS alone)",
 }
 

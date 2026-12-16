@@ -16,6 +16,7 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
+    "rootDirs": ["./packages/site", "./packages/site/.svelte-kit/types"],
     "paths": {
       "@/*": ["./packages/site/src/*"],
       "@dither-kit": ["./packages/dither-kit/src/solid/index.ts"]
@@ -28,6 +29,7 @@
     "packages/*/src",
     "packages/*/build",
     "packages/*/tests",
-    "packages/*/benches"
+    "packages/*/benches",
+    "packages/site/.svelte-kit/ambient.d.ts"
   ]
 }

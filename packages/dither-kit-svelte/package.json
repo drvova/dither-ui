@@ -9,6 +9,7 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./testing/*": "./tests/support/*",
     "./*": "./src/*"
   },
   "sideEffects": false,

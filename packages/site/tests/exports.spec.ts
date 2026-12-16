@@ -20,8 +20,15 @@ const SITE_SRC = join(PACKAGES, "site/src")
 const HELD = ["site/src", "restyle/src", "tasks/src"].map((p) => join(PACKAGES, p))
 
 /** Modules read by their place rather than by an import: SolidStart's file
- * routes (`default`, `route`), the entries and the shell. */
-const READ_BY_PLACE = [/^site\/src\/routes\//, /^site\/src\/entry-(client|server)\.tsx$/, /^site\/src\/app\.tsx$/]
+ * routes (`default`, `route`), the entries and the shell; SvelteKit's
+ * routes (`prerender`, `trailingSlash`, `load`, ...) and its server hook. */
+const READ_BY_PLACE = [
+  /^site\/src\/routes\//,
+  /^site\/src\/entry-(client|server)\.tsx$/,
+  /^site\/src\/app\.tsx$/,
+  /^site\/src\/routes-kit\//,
+  /^site\/src\/hooks\.server\.ts$/,
+]
 
 /** Exports a build reads by their place: a docs example's `meta`, read as
  * data by `packages/site/build/catalog.ts`, and the example itself, whose

@@ -6,7 +6,7 @@ import { ICON_HEAD } from "@/app/install-files"
 import { PAGE_END_ID, PAGE_EXPECT, speculationRules } from "@/app/page-reveal"
 import michroma from "@/shared/fonts/michroma-latin.woff2?url"
 import { appPathname, assetPath } from "@/shared/lib/routes"
-import { THEME_HEAD_SCRIPT } from "@/shared/lib/useTheme"
+import { THEME_HEAD_SCRIPT } from "@/shared/lib/theme"
 import { DISPLAY_FACE, pageOf, TURNS_WITH_THEME } from "@/pages/docs/heads"
 
 // The shell every page is rendered into. The landing is printed in the

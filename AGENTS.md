@@ -98,7 +98,7 @@ Default section order:
   for the spec that generates it, never in its source);
   `@dither-ui/kit-svelte` on `@dither-ui/kit` (and three.js and Threlte as
   peers, for the world's GPU engine); `@dither-ui/site`
-  on those four and on `@dither-ui/bridge` and `@dither-ui/add`;
+  on those five (SvelteKit beside SolidStart while the site is ported) and on `@dither-ui/bridge` and `@dither-ui/add`;
   `@dither-ui/bridge`, `@dither-ui/add` and `@dither-ui/discord` on
   nothing here. A package imports another by its
   name, only what that package's `exports` declare, and only when its own

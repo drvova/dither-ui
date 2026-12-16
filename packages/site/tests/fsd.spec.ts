@@ -46,6 +46,7 @@ const ENTRIES: Record<string, readonly string[]> = {
     "islands.ts",
     "PageHead.tsx",
     "heads.ts",
+    "share-cards.ts",
     "pages.ts",
     "pack-loaders.ts",
     "crawler-files.ts",
