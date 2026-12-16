@@ -161,17 +161,11 @@ are from the repository's.
 
 ## The port
 
-The site was SolidStart; its last build and source stand as the
-reference the port is held to (the user's call: the old build as
-reference, every page compared in Chromium, the fixtures deleted at the
-end). The SvelteKit site grows page by page to the same markup, classes,
-ARIA, keyboard and canvas output: the shared UI, the header and the
-missing page, the landing, the docs and their tooling (examples written
-once in Svelte, their API tables off the kit's props, the add command's
-manifest, Run on Svelte's compiler), the Studio (its stores on runes) and
-the player, the service worker. Each comes back with the specs that held
-its Solid page, read over the `.svelte` source and the built site. Every
-page stands and `npm run build` is `vite build` then the post-build.
+The site was SolidStart. Every page was ported to SvelteKit and held to
+the last Solid build in Chromium (the user's call; that reference is
+deleted now the port stands): the same markup, classes, ARIA, keyboard
+and canvas output, each page with the specs that held its Solid page,
+read over the `.svelte` source and the built site.
 
 ## Work Guidance
 

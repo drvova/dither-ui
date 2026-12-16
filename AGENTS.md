@@ -448,9 +448,9 @@ Default section order:
   `packages/dither-kit/tests/svelte/reference/`), a rule a component
   follows kept in the engine, one copy
   (`packages/dither-kit/tests/shared-rules.spec.ts`). The site is on
-  SvelteKit only, SolidStart removed; its pages come back one by one,
-  each held to the last Solid build (`packages/site/AGENTS.md`, The
-  port): every page stands, the post-build runs on them.
+  SvelteKit only, SolidStart removed, every page held to the last Solid
+  build in Chromium before it was deleted (`packages/site/AGENTS.md`,
+  The port).
 - Motion in container units: `@dither-ui/kit/engine/keyframes.ts` (lengths as unit
   terms, interpolated with their units kept, resolved to px against a box)
   drives `DitherStage` (a size query container with one kit-clock) and
