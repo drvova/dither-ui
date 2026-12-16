@@ -5,6 +5,8 @@
 // live frames, a prop changed after mount, a printer's screen, a directed
 // moment, and what a pointer or a key does.
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
+import { render } from "@testing-library/svelte"
+import { flushSync } from "svelte"
 import { release, seek } from "../../src/engine/clock.ts"
 import type { Keyframe } from "../../src/engine/keyframes.ts"
 import type { ScreenKind } from "../../src/engine/pixel.ts"
@@ -23,6 +25,7 @@ import Scope from "../../src/svelte/surfaces/DitherScope.svelte"
 import Separator from "../../src/svelte/surfaces/DitherSeparator.svelte"
 import Skeleton from "../../src/svelte/surfaces/DitherSkeleton.svelte"
 import Spinner from "../../src/svelte/surfaces/DitherSpinner.svelte"
+import Stage from "../../src/svelte/surfaces/DitherStage.svelte"
 import Stepper from "../../src/svelte/surfaces/DitherStepper.svelte"
 import Timeline from "../../src/svelte/surfaces/DitherTimeline.svelte"
 import ScrollProgress from "../../src/svelte/surfaces/ScrollProgress.svelte"
@@ -701,6 +704,33 @@ describe("DitherStage and DitherLayer", () => {
       play(layer, { name: "", props: { keyframes }, steps: [{ at: 1100 }, { at: 1150 }, { at: 1180 }] }),
     )
     expect(got.at(-1)).toContain("<span>0.08</span>")
+  })
+
+  it("keeps what others set on its style as its box changes", () => {
+    let resized: ResizeObserverCallback = () => {}
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: ResizeObserverCallback) {
+          resized = callback
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+    try {
+      const { container } = render(Stage)
+      const stage = container.querySelector<HTMLElement>(".dither-stage")!
+      stage.style.width = "60%"
+      resized([{ contentRect: { width: 320, height: 180 } } as ResizeObserverEntry], {} as ResizeObserver)
+      flushSync()
+      expect(stage.style.width).toBe("60%")
+      expect(stage.style.getPropertyValue("--cq-w")).toBe("320")
+      expect(stage.style.getPropertyValue("--cq-h")).toBe("180")
+      expect(stage.style.getPropertyValue("container-type")).toBe("size")
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
 

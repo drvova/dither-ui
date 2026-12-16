@@ -122,9 +122,6 @@
   )
 
   const dataState = $derived(stageState(reduced, paused, moment !== null))
-  const style = $derived(
-    `container-type: size; container-name: stage; --cq-w: ${Math.round(box.width)}; --cq-h: ${Math.round(box.height)}`,
-  )
   const scope: StageSlot = {
     get time() {
       return time
@@ -142,7 +139,10 @@
   this={as}
   bind:this={root}
   class={cn("dither-stage", className)}
-  {style}
+  style:container-type="size"
+  style:container-name="stage"
+  style:--cq-w={Math.round(box.width)}
+  style:--cq-h={Math.round(box.height)}
   data-stage={dataState}
   data-stage-time={time.toFixed(2)}
 >
