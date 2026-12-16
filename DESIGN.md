@@ -342,8 +342,9 @@ Held on the landing, and wherever the user extends them:
 Lifted by the user for the landing's sections under the hero (the bento,
 the agent's screen, what's inside, what it plays well with, the install
 and the footer): the CRT sets (`pages/landing/crt.css`). Type lights like
-phosphor, a halo of its own ink; each screen sits in a dark bezel under
-still scan lines at 0.18, the glass shading toward its corners; labels
+phosphor, a halo of its own ink; each screen sits in a dark bezel, still
+scan lines at 0.18 and the glass shading toward its corners laid on its
+ground, under its text and art, so no ink loses contrast; labels
 read as a monitor's, capitals in brackets that assistive technology
 skips. Nothing on the glass moves. More contrast, less transparency or
 forced colours print it plain. The hero, the build and the plates stay

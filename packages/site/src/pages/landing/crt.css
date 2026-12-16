@@ -3,12 +3,16 @@
    - `crt`: a section on the set. Its type lights like phosphor: a soft
      halo of its own ink, inherited, so every line glows in the colour it
      is printed in.
-   - `crt-glass`: a screen in its bezel. Still scan lines over it, the glass curving
-     away at its corners and a rim of shade inside its edge. A layer over
-     the screen, never in the way of a pointer; nothing on it moves.
+   - `crt-glass`: a screen in its bezel. Still scan lines, the glass
+     shading toward its corners and a rim of shade inside its edge, all on
+     the screen's ground: the screen isolates, so the layer at z-index -1
+     paints over its background and under everything it holds. The text
+     and the art stand on the glass, never behind it, so the glass only
+     darkens what lies under light ink and every label keeps the contrast
+     it has on the plain ground. Never in the way of a pointer; nothing
+     on it moves.
    - `crt-label`: a monitor's label, in capitals, tracked, in brackets.
-   The scan lines stay at 0.18: the muted ink keeps AA (4.5:1) even on a
-   darkened line. A reader who asks for more contrast or less transparency gets the plain
+   A reader who asks for more contrast or less transparency gets the plain
    print: no halo, no glass. */
 
 .crt {
@@ -29,7 +33,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: -1;
   border-radius: inherit;
   pointer-events: none;
   background:

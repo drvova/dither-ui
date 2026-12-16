@@ -9,7 +9,18 @@ const read = (file: string) => readFileSync(join(LANDING, file), "utf8")
 const CSS = read("crt.css")
 
 describe("the landing's CRT sets", () => {
-  it("keeps the scan lines light enough for AA on the muted ink", () => {
+  it("lays the glass under what the screen holds, so it never dims the ink", () => {
+    // An isolated screen paints a z-index -1 layer over its own ground and
+    // under its text and art: the scan lines and the corners darken only
+    // the ground, which can only raise light ink's contrast.
+    const screen = CSS.match(/\.crt-glass \{([^}]*)\}/)?.[1] ?? ""
+    const glass = CSS.match(/\.crt-glass::after \{([^}]*)\}/)?.[1] ?? ""
+    expect(screen).toMatch(/isolation: isolate;/)
+    expect(glass).toMatch(/z-index: -1;/)
+    expect(glass).toMatch(/pointer-events: none;/)
+  })
+
+  it("keeps the scan lines faint", () => {
     const alpha = Number(CSS.match(/repeating-linear-gradient\([^)]*rgb\(0 0 0 \/ ([\d.]+)\)/)?.[1])
     expect(alpha).toBeGreaterThan(0)
     expect(alpha).toBeLessThanOrEqual(0.18)
