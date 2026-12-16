@@ -20,6 +20,7 @@ const FORMAT = { semi: false, printWidth: 120 }
 
 const SOLID = "packages/dither-kit/src/solid"
 const TAILWIND = "packages/dither-kit/src/tailwind"
+const ENGINE = "packages/dither-kit/src/engine"
 const STYLEX = "packages/dither-kit-stylex/src"
 
 const tree = (dir: string, under = ""): string[] =>
@@ -27,8 +28,9 @@ const tree = (dir: string, under = ""): string[] =>
     e.isDirectory() ? tree(dir, `${under}${e.name}/`) : [`${under}${e.name}`],
   )
 
-/** The hook classes the components' stylesheets style (`<Name>.css`), kept
- * as class names in the StyleX layer. */
+/** The hook classes the components' stylesheets style (`<Name>.css`, and
+ * the engine's, which every layer shares), kept as class names in the
+ * StyleX layer. */
 const hooks = () => new Set([...MARKERS, ...styled()])
 
 /** Hook classes no stylesheet styles: a component's own name on its root. */
@@ -36,9 +38,11 @@ const MARKERS = ["dither-container", "dither-focus-word", "dither-sequence"]
 
 const styled = () =>
   new Set(
-    tree(SOLID)
-      .filter((n) => n.endsWith(".css"))
-      .flatMap((n) => [...readFileSync(`${SOLID}/${n}`, "utf8").matchAll(/\.(-?[A-Za-z_][\w-]*)/g)].map((m) => m[1])),
+    [SOLID, ENGINE].flatMap((dir) =>
+      tree(dir)
+        .filter((n) => n.endsWith(".css"))
+        .flatMap((n) => [...readFileSync(`${dir}/${n}`, "utf8").matchAll(/\.(-?[A-Za-z_][\w-]*)/g)].map((m) => m[1])),
+    ),
   )
 
 let vocabulary: ReturnType<typeof buildUtilityMap> | null = null

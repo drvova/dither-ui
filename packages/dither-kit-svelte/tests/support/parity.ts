@@ -102,7 +102,8 @@ export const layers = (solid: SolidComponent<Props>, svelte: Component<Props>): 
 ]
 
 /** An element's markup as a reader's browser holds it: no framework's
- * comment anchors, no empty `class`/`style`, attributes in name order. */
+ * comment anchors, no empty `class`/`style`, a style as the browser
+ * serialises it, attributes in name order. */
 export function markup(el: Element): string {
   const clone = el.cloneNode(true) as Element
   const walk = (node: Node) => {
@@ -110,7 +111,9 @@ export function markup(el: Element): string {
       if (child.nodeType === Node.COMMENT_NODE) child.remove()
       else if (child.nodeType === Node.ELEMENT_NODE) {
         const e = child as Element
-        const attrs = [...e.attributes].map((a) => [a.name, a.value] as const)
+        // a style as the browser reads it back, however it was written
+        const style = (e as HTMLElement).style?.cssText
+        const attrs = [...e.attributes].map((a) => [a.name, a.name === "style" ? (style ?? a.value) : a.value] as const)
         for (const [name] of attrs) e.removeAttribute(name)
         for (const [name, value] of attrs.sort(([a], [b]) => a.localeCompare(b)))
           if (!((name === "class" || name === "style") && value.trim() === "")) e.setAttribute(name, value)

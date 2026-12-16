@@ -74,7 +74,8 @@ generated twin. Inside the kit every import is relative
   component), `screen.ts` (the print screen as context: `useScreen`,
   `useDitherMatrix`, `useLabelMatrix`, `useVariantMatrix`),
   `fill-layers.tsx` (`LabelFill`: a labelled fill's layers as tone
-  classes, with `fill-layers.css`, its one stylesheet),
+  classes, with `engine/fill-layers.css`, its one stylesheet, shared with
+  the Svelte layer),
   `visibility.ts` and `in-view.ts` (the loop gates: `createCanvasVisibility`,
   `createInviewLoop`), `kit-time.ts` (`createKitTime`: the kit clock's
   moment as a signal for a component that changes on a cadence; see the
@@ -1224,7 +1225,7 @@ generated twin. Inside the kit every import is relative
   need no rows. The edge is one cell wide on the box's border, so where a
   cell does not divide the box (a 3px cell in 40px) it frames the cut
   last row. The button's hover and press (intensity 1 and 1.5) are paints of
-  their own in `-1`/`-2` custom properties, which `fill-layers.css` steps
+  their own in `-1`/`-2` custom properties, which `engine/fill-layers.css` steps
   to on `:hover` and `:active` (not disabled, not under reduced motion,
   not `renderMode="static"`): tone to tone, never a fade.
   `tests/tones.spec.ts` holds the stylesheet to the screens, every tile's

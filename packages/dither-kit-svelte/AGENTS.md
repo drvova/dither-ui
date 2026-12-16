@@ -18,7 +18,15 @@ root.
   (`screen.svelte.ts`: the print screen as context, `provideScreen`,
   `useScreen`, `useDitherMatrix`, and `DitherScreenProps`;
   `surface.svelte.ts`: `useDitherBackground`, the engine's surface loop
-  bound to a component's life); `src/backgrounds/`: the generative
+  bound to a component's life; `in-view.svelte.ts`: `useInviewLoop`;
+  `visibility.svelte.ts`: `useCanvasVisibility`; `kit-time.svelte.ts`:
+  `useKitTime`; `field.svelte.ts`: `provideField`/`useField`;
+  `toast.svelte.ts`: the toast store; `Presence.svelte`: CSS enter and
+  leave, its child handed an attachment for the element that moves;
+  `LabelFill.svelte`: a labelled fill printed by
+  `@dither-ui/kit/engine/fill-layers.css`); one folder a family beside
+  them (`typography/`, ...), each with a `props.ts` holding its props
+  types; `src/backgrounds/`: the generative
   backgrounds, each a spec (`<name>.ts`: its props, defaults, cell, grid
   cap, the params it derives, what restarts it and its paint) and a
   one-line `<Name>.svelte` handing that spec to `Background.svelte`, the
@@ -35,7 +43,9 @@ root.
   Threads, Waves).
 - `tests/svelte/`: the component specs (Vitest, jsdom), each with the
   Solid twin's cases and a case mounting both layers on the same input
-  that must upload the same bytes.
+  that must render the same markup and upload the same bytes;
+  `tests/support/parity.ts`: the one harness that mounts a component in
+  either layer the same way and reads what it rendered.
 - Does not own behaviour: what a component prints, its props' meaning and
   its runtime (when it loads, repaints, restarts) are the kit's engine
   (`@dither-ui/kit/engine/<file>.ts`, e.g. `image.ts`), shared with the
@@ -67,6 +77,10 @@ root.
 - `useDitherBackground` restarts, repaints and pauses on a new VALUE, never
   on a source merely told it changed (a list compared item for item), as
   the Solid layer's signals do.
+- A class table a component styles itself by is copied verbatim from its
+  Solid twin (the StyleX twin is generated from the Solid file's own
+  literals, so it cannot move until the Solid layer goes); its parity
+  spec pins the copy.
 - A props type a reader imports is exported from a `.ts` module, never
   from a `.svelte` file's module script: `tsc` reads a `.svelte` import
   as svelte's ambient module and sees no named exports.

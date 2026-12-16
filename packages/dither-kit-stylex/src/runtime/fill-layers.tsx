@@ -4,7 +4,7 @@
 // button): its layers as tone classes and custom properties, rendered on the
 // server, with no canvas and no paint. The engine's `labelPaint` says what
 // each layer prints; a fill with states (the button's hover and press) hands
-// one paint a state, and `fill-layers.css` moves between them on `:hover` and
+// one paint a state, and `engine/fill-layers.css` moves between them on `:hover` and
 // `:active`, a tile and an ink at a time.
 
 import { createMemo, createSignal, For, type JSX, onCleanup, onMount } from "solid-js"
@@ -12,7 +12,7 @@ import { cn } from "../lib"
 import { labelRows, type LabelLayer, type LabelPaint } from "@dither-ui/kit/engine/label-fill.ts"
 import { watchSize } from "@dither-ui/kit/engine/size-watch.ts"
 import "@dither-ui/kit/engine/tones.css"
-import "@dither-ui/kit/solid/runtime/fill-layers.css"
+import "@dither-ui/kit/engine/fill-layers.css"
 
 /** A layer's custom properties in state `n` (0 at rest): its ink, shift and
  * tile, or its image. */

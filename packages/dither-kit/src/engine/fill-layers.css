@@ -1,4 +1,4 @@
-/* A labelled fill (runtime/fill-layers.tsx): its layers under the label, each
+/* A labelled fill (each layer's `LabelFill`): its layers under the label, each
    a tone class (engine/tones.css) or the gradient's image, and the 1-cell
    edge over them, laid on the cells (data-edge="over") or in their place
    ("replace", the cells clipped inside it). A layer's ink, tile and shift
