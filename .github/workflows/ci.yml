@@ -9,9 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  # One install at the workspace root, on the one Node (24, which SolidStart
-  # needs): the whole repository's lint and formatting, its types, every
-  # package's framework-free specs (Rstest) and the kit's component specs.
+  # One install at the workspace root, on the one Node (24): the whole
+  # repository's lint and formatting, its types, every package's
+  # framework-free specs (Rstest) and the kit's component specs.
   check:
     runs-on: ubuntu-latest
     permissions:

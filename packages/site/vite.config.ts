@@ -7,8 +7,13 @@ import tailwindcss from "@tailwindcss/vite"
 import { sveltekit } from "@sveltejs/kit/vite"
 import { defineConfig } from "vite"
 import { ALIASES } from "./build/aliases.ts"
+import { exampleCatalog } from "./build/catalog.ts"
 import { siteFacts } from "./build/facts.ts"
+import { kitAdd } from "./build/kit-add.ts"
+import { kitSources } from "./build/kit-sources.ts"
+import { kitProps } from "./build/props.ts"
 import { siteFiles } from "./build/site-files.ts"
+import { standaloneScripts } from "./build/standalone.ts"
 import { utilityMap } from "./build/utilities.ts"
 
 /** Where the build writes the site. */
@@ -22,16 +27,17 @@ const BASE = (process.env.BASE_PATH ?? "/").replace(/\/$/, "") as "" | `/${strin
  * before it, leaves them alone. */
 const MADE_AFTER_THE_PAGES = ["/agent/registry.json"]
 
-/** The pages another step of the port brings back (the docs, the Studio):
- * until they stand, a link to one is let through. Remove once they do. */
-const NOT_PORTED_YET = /^\/(docs|studio)(\/|$)/
-
 export default defineConfig({
   plugins: [
     siteFacts(),
     tailwindcss(),
     utilityMap(),
     siteFiles(),
+    kitSources(),
+    kitAdd(),
+    kitProps(),
+    exampleCatalog(),
+    standaloneScripts(),
     sveltekit({
       adapter: adapter({ pages: OUT, assets: OUT, strict: true }),
       files: {
@@ -41,11 +47,10 @@ export default defineConfig({
       },
       paths: { base: BASE, relative: false },
       prerender: {
-        // A link to nothing fails the build, save the files made after it
-        // and the pages not ported yet.
+        // A link to nothing fails the build, save the files made after it.
         handleHttpError: ({ status, path, message }) => {
           const at = path.slice(BASE.length)
-          if (status === 404 && (MADE_AFTER_THE_PAGES.includes(at) || NOT_PORTED_YET.test(at))) return
+          if (status === 404 && MADE_AFTER_THE_PAGES.includes(at)) return
           throw new Error(message)
         },
         handleMissingId: "fail",

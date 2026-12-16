@@ -15,7 +15,7 @@
   },
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build",
+    "build": "vite build && node build/postbuild.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "sync": "svelte-kit sync"

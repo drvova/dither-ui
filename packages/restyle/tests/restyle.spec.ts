@@ -1,6 +1,8 @@
 import { describe, expect, it } from "rstack/test"
 import UTILITIES from "virtual-dither-utilities"
-import { compileUtilities, restyle } from "../src/index"
+import { compileUtilities, restyle as restyleAny, restyleSvelte, type Styling } from "../src/index"
+
+const restyle = (code: string, system: Styling) => restyleAny(code, system, "jsx")
 
 const decls = (tokens: string[]) =>
   compileUtilities(tokens).chains.map((c) => [c.chain, Object.fromEntries(c.decl)] as const)
@@ -59,7 +61,7 @@ describe("compileUtilities", () => {
   })
 })
 
-describe("restyle", () => {
+describe("restyle, JSX", () => {
   it("leaves Tailwind, and code without utilities, alone", () => {
     expect(restyle(SNIPPET, "tailwind")).toBe(SNIPPET)
     const bare = `<DitherButton color="green">Ship</DitherButton>`
@@ -179,5 +181,101 @@ describe("restyle", () => {
   position: relative;
   height: 16rem;
 }`)
+  })
+})
+
+const SVELTE = `<script lang="ts">
+  import { DitherSwitch } from "@dither-kit"
+
+  let bloom = $state(true)
+</script>
+
+<label class="flex items-center justify-between gap-4">
+  <span class="text-[13px]">Bloom on hover</span>
+  <DitherSwitch bind:modelValue={bloom} label="Bloom on hover" color="blue" />
+</label>
+`
+
+describe("restyle, Svelte", () => {
+  it("leaves Tailwind, and markup without utilities, alone", () => {
+    expect(restyleAny(SVELTE, "tailwind")).toBe(SVELTE)
+    const bare = `<DitherButton color="green">Ship</DitherButton>`
+    for (const system of ["css", "modules"] as const) expect(restyleAny(bare, system)).toBe(bare)
+  })
+
+  it("writes vanilla CSS: the stylesheet imported in the instance script, its imports kept together", () => {
+    const { code, sheet } = restyleSvelte(SVELTE, "css", "Example")
+    expect(code).toContain(
+      `<script lang="ts">\n  import { DitherSwitch } from "@dither-kit"\n  import "./Example.css"\n\n  let bloom = $state(true)\n</script>`,
+    )
+    expect(code).toContain(`<label class="label">`)
+    expect(code).toContain(`<span class="text">Bloom on hover</span>`)
+    expect(sheet?.file).toBe("Example.css")
+    expect(sheet?.text).toContain(".label {\n  display: flex;")
+  })
+
+  it("writes CSS Modules as an expression, beside the classes it keeps", () => {
+    const out = restyleAny(SVELTE, "modules")
+    expect(out).toContain(`  import styles from "./styles.module.css"\n`)
+    expect(out).toContain(`<label class={styles.label}>`)
+    const kept = restyleAny(`<div class="flex items-center my-thing">x</div>`, "modules")
+    expect(kept).toContain(`<div class="{styles.row} my-thing">x</div>`)
+  })
+
+  it("reads the module as a name the file leaves free, whatever its comments say", () => {
+    const own = `<script lang="ts">\n  let styles = $state(["bold"])\n</script>\n\n<p class="flex">{styles.join()}</p>`
+    const out = restyleAny(own, "modules")
+    expect(out).toContain(`  import styles2 from "./styles.module.css"\n`)
+    expect(out).toContain(`<p class={styles2.p}>{styles.join()}</p>`)
+    const said = `<script lang="ts">\n  // each child styles itself\n</script>\n\n<!-- styles -->\n<p class="flex">x</p>`
+    expect(restyleAny(said, "modules")).toContain(`import styles from "./styles.module.css"`)
+  })
+
+  it("names the class strings of a quoted value's expressions and of a class expression", () => {
+    const code = `<button class="h-6 {on ? 'text-foreground' : 'text-muted-foreground'}">x</button>`
+    expect(restyleAny(code, "css")).toContain(
+      `<button class="button {on ? 'textForeground' : 'textMutedForeground'}">x</button>`,
+    )
+    expect(restyleAny(code, "modules")).toContain(
+      `<button class="{styles.button} {on ? styles.textForeground : styles.textMutedForeground}">x</button>`,
+    )
+    const list = restyleAny(`<p class={["p-4", active && "text-foreground"]}>x</p>`, "modules")
+    expect(list).toContain(`<p class={[styles.p4, active && styles.textForeground]}>x</p>`)
+  })
+
+  it("reads a template literal's text as classes and each of its holes as an expression", () => {
+    const code = '<span class={`h-2 rounded-sm ${wide ? "w-full" : "w-2/3"}`}>x</span>'
+    const out = restyleAny(code, "modules")
+    expect(out).toContain(`<span class="{styles.text} {wide ? styles.wFull : styles.w23}">x</span>`)
+    expect(out).not.toContain("rounded-sm")
+  })
+
+  it("reads no class inside a script, a style, a comment or an expression tag", () => {
+    const code = `<script module lang="ts">
+  const html = '<div class="p-4">'
+</script>
+
+<style>
+  .x { color: red }
+</style>
+
+<!-- <div class="p-4"> -->
+{#if a < b}<p class="text-[13px]">{"<span class='p-2'>"}</p>{/if}
+`
+    const out = restyleAny(code, "css")
+    expect(out).toContain(`const html = '<div class="p-4">'`)
+    expect(out).toContain(`<!-- <div class="p-4"> -->`)
+    expect(out).toContain(`<p class="p">{"<span class='p-2'>"}</p>`)
+    // a file with no instance script gets one for the import, the module script left alone
+    expect(out).toMatch(/^<script>\n {2}import "\.\/styles\.css"\n<\/script>\n\n<script module/)
+  })
+
+  it("folds a static style into the rule and leaves one with an expression", () => {
+    const out = restyleAny(
+      `<div class="flex flex-col" style="gap: 16px"><i class="p-2" style="width: {w}px"></i></div>`,
+      "css",
+    )
+    expect(out).toContain(`<div class="stack"><i class="i" style="width: {w}px"></i></div>`)
+    expect(out).toContain(".stack {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n}")
   })
 })

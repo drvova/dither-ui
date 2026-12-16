@@ -35,12 +35,25 @@ const ALLOWED: Record<string, string> = {
   "pages/landing/BrandGather.svelte":
     "the brand's cells, each on its own path choreographed from the field it is laid out in, stepped whole cells",
   "pages/landing/BrandBuild.svelte": "drives the kit's world (a canvas) from the scroll, read in the frame",
+  "pages/docs/animations/TransitionSection.svelte": "the docs' demo of the kit's own transition engine, its API",
   "pages/docs/": "a docs example: the code a reader copies, the kit's API at work",
+  "widgets/frame-renderer/ReelRenderer.svelte": "a reel's clips played on the kit clock: the Studio's film",
+  "widgets/frame-renderer/ReelClip.svelte": "a clip's camera on the kit clock: the Studio's film",
   // tools that draw on a canvas or read what moves
+  "widgets/workbench/model/measuring.ts": "the inspect tools' overlays, drawn on a canvas each frame they are open",
+  "widgets/workbench/model/recorder.ts": "waits for the preview's frames to paint before it captures them",
   "widgets/workbench/model/capture.ts": "records a preview into a canvas, frame by frame",
+  "widgets/workbench/ui/Loupe.svelte": "the loupe's magnified canvas",
+  "widgets/workbench/ui/Motion.svelte": "the motion inspector lists the page's animations; it plays none",
+  "widgets/workbench/ui/Responsive.svelte": "a preview scaled to fit its frame",
+  "widgets/source/SourcePanel.svelte":
+    "waits a frame to measure its tabs and to reveal an editor's line; moves nothing",
   // a file written, not a page moved
   "entities/artboard/css-svg.ts": "writes an exported SVG's static transform attributes; nothing on the page moves",
   // placements under the hand
+  "widgets/canvas/Canvas.svelte": "the canvas's pan and zoom, where the reader's hand put it",
+  "pages/studio/ui/StudioGuide.svelte": "places the tour by the part it explains; its travel is its CSS transition",
+  "pages/play/PlayPage.svelte": "scales a frame wider than the window down to fit it: a placement, nothing moves",
   // the one transition a control starts, its motion all the stylesheet's
   "shared/lib/theme.ts":
     "the theme toggle starts the one typed view transition (a whole page cannot transition its theme in CSS alone)",

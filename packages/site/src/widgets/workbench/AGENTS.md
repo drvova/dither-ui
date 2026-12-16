@@ -11,30 +11,36 @@ result to a coding agent, on the live preview — a real tool, never a mock.
 
 The components and the controller live in this folder; `model/` beside
 them holds the framework-free model (see `../../AGENTS.md`) and the
-controller's Solid-bound parts (below).
+controller's runes-bound parts (below). No `index.ts`: every part is
+Svelte-bound, so each is imported by its path.
 
-- `Workbench.tsx` — the root: creates the controller, provides it
-  (`context.ts` → `useBench()`), portals the overlay into the preview
-  frame (`host`) and renders the readout and panels under it.
-- `bench.ts` — the controller: tool state, the undoable workspace, the
+- `Workbench.svelte` — the root: creates the controller, provides it
+  (`context.ts` → `useBench()`), mounts `Stage.svelte` (the overlay, the
+  pointer surface, the note field, the comment keys, the loupe and the
+  tray) into the preview frame (`host`) with `mount()`, unmounted with
+  it, and renders the readout and panels under it. Its `ref` hands the
+  host a `WorkbenchApi` (`props.ts`: the controller).
+- `bench.svelte.ts` — the controller: tool state, the undoable workspace, the
   per-frame measuring loop, every pointer gesture, the keyboard, captures,
   the agent hand-off (the feedback as Markdown: copied for an agent, or,
   where the host passes `send` as the Studio does, sent to its agent
   panel with the selection; `feedbackVerb` names which on K's key and the
   readout's; the feedback cases of
-  `tests/site/workbench.spec.tsx`). Components render from it
-  and call into it. It is composed from its Solid-bound parts in
-  `model/`, each a `create*(state, deps)` over the one state: `state.ts`
-  (the options, settings, the tool in hand, the undoable workspace and its
-  saving, every overlay signal, and which preview holds the keys:
+  `tests/site/workbench.spec.ts`). Components render from it
+  and call into it. It is composed from its runes-bound parts in
+  `model/`, each a `create*(state, deps)` over the one state:
+  `state.svelte.ts` (the options, settings, the tool in hand, the undoable
+  workspace and its saving, every overlay value as a `cell` (a `$state`
+  read and written as a pair), `onChange` for what follows one, and which
+  preview holds the keys:
   `ownKeys`/`hasKeys`/`dropKeys`), `measuring.ts` (the per-frame loop),
   `selection.ts` (hit tests, the selection box, move / scale / rotate),
-  `notes.ts` (notes and comment threads), `pixels.ts` (the snapshot, the
+  `notes.ts` (notes and comment threads), `pixels.svelte.ts` (the snapshot, the
   loupe's and the sampler's pixels), `recorder.ts` (stills, recordings,
   video and GIF export; `GIF`), `gestures.ts` (every pointer gesture) and
   `keys.ts` (the keyboard and its listeners); a part names what it takes
   from another by that part's type (`Pick<Selection, …>`), never by an
-  import of `bench.ts`. `bench.ts` keeps the tool switch, the agent
+  import of `bench.svelte.ts`, which keeps the tool switch, the agent
   hand-off, the preview as SVG (`copyAsSvg`, `downloadSvg`, below) and
   start / stop, and returns the same surface.
 - The DOM readings live a layer down, in `shared/lib/inspect/` (the
@@ -65,17 +71,20 @@ controller's Solid-bound parts (below).
   selection chrome, `Rulers`; `Label` is its filled text box), `Tray`,
   `Notes` (the field a note is written in), `Comments` (the pins' keys
   and the thread), `Loupe`, `Readout`, `Motion`, `Responsive`,
-  `Settings`, `Icon`; `Keyed` is the list they share, its rows living as
-  long as their id (the workspace is replaced whole on every change).
+  `Settings`, `Icon`; their lists are keyed `{#each}` blocks, a row
+  living as long as its id (the workspace is replaced whole on every
+  change). `hold.ts` (`holdPress`) keeps a press on the tray or a thread
+  from reaching the surface under it: a native listener on the element,
+  since Svelte delegates `onpointerdown` to the mount's root.
 
 ## Local Contracts
 
-- Mounted by `pages/docs/DemoCard.tsx` through `lazy` when
+- Mounted by `pages/docs/DemoCard.svelte` through a dynamic import when
   its Inspect chip is pressed (one lazy chunk; ~300 cards cost nothing
   until used) with the frame (`host`), the demo's wrapper (`content`), the
   card, `benchKey` `<section>:<n>`, the section id, a title, the canonical
   URL and the demo itself (`render`, for Responsive). Calls `onExit`.
-  The Studio mounts it the same way (`pages/studio/StudioPage.tsx`, while
+  The Studio mounts it the same way (its page, while
   `editor.inspecting`): the canvas as the frame, its world layer as the
   content, the canvas shell as the card, `studio:<projectId>`, no
   `render`; its readout and panels fill the right column.
@@ -108,7 +117,7 @@ controller's Solid-bound parts (below).
   `document.elementsFromPoint`, skipping the overlay. Comments anchor to
   the nearest control (`controlOf`), by child path (re-found after
   re-renders) with the selector and box kept for the agent.
-- Everything the overlay draws is ONE SVG (`ui/Overlay.tsx`, z 4 over
+- Everything the overlay draws is ONE SVG (`ui/Overlay.svelte`, z 4 over
   the pointer surface): guides and grid, X-ray (one path per tone and
   depth), the box model, type lines, the Tab order, distances, labels,
   arrows, strokes, notes, comment pins, drafts, the selection and the
@@ -173,7 +182,9 @@ controller's Solid-bound parts (below).
   label widths, note wrapping and serialisation, the DOM readings
   (names, roles, states, Tab order, paths, selectors, controlOf, the
   audit's targets: labels, spacing, disabled, hidden).
-- `tests/site/workbench.spec.tsx` (Vitest): the workbench
+- `tests/site/workbench.spec.ts` (Vitest; `BenchProbe.svelte` reads it
+  with none around it, `bench-root.svelte.ts` runs the controller
+  outside a component): the workbench
   mounted on a preview, the controller's undoable workspace, its keys and
   its Escape ladder, the measuring loop, every layer of the overlay (one
   SVG) and panel under the frame, the feedback sent or copied, the

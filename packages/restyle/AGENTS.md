@@ -13,9 +13,15 @@ package's root.
 - `src/index.ts`: the rewriter, the package's entry (`@dither-ui/restyle`),
   framework free and safe in a browser. Two halves: what any markup shares
   (`compileUtilities`, naming the styles, a class binding's literals, the
-  emitted sheet) and the one markup reader it has, JSX tags (`class` and
-  `style`): `restyleJsx(code, system, name)` gives the code and the
-  stylesheet it imports, `restyle(code, system)` the two as one text. Also
+  emitted sheet, the rewrite over a markup's tags) and its two markup
+  readers, each one small `MarkupReader` (where tags are, how `class` is
+  read and written, where the import goes): Svelte files (`class="… {e}"`,
+  `class={e}`, a static `style`; scripts, styles, comments and expression
+  tags skipped; the import in the instance script) and JSX tags.
+  `restyleSvelte(code, system, name)` gives the code and the stylesheet it
+  imports, `restyle(code, system, markup = "svelte")` the two as one text
+  (`"jsx"` reads JSX tags, which only the spec's JSX fixtures still ask
+  for). Also
   the styling systems (`STYLINGS`: `tailwind`, `css`, `modules`), their
   labels, `isStyling`, and the `UtilityMap`, `UtilityRule`, `Sheet` types.
 - `src/utility-map.ts` (`@dither-ui/restyle/utility-map`), Node only:
@@ -31,9 +37,9 @@ package's root.
 
 ## Local Contracts
 
-- A markup reader is apart from the shared half: Svelte markup joins as a
-  reader beside `restyleJsx`, over the same compile, naming and sheet, and
-  `restyle` picks the reader; the shared half never learns a markup.
+- A markup reader is apart from the shared half: each reader is a
+  `MarkupReader` over the same compile, naming and sheet, and `restyle`
+  picks the reader; the shared half never learns a markup.
 - Depends on `@dither-ui/kit` only, for one file: the kit's token mapping and
   dark variant are read from `@dither-ui/kit/tailwind/kit.css`, found through
   the kit's `exports` (one source of truth). It never names the site
@@ -45,6 +51,9 @@ package's root.
   supplies the module, with `utilityMap` (Rsbuild, Rstest) or a plugin
   over `buildUtilityMap` (Vite). Config files load `utility-map.ts` under
   Node's own TypeScript, so its run-time imports carry `.ts`.
+- A CSS Module is read as `styles`, or, where the file's code already
+  names something so (its comments aside), the first of `styles2`,
+  `styles3`… it leaves free: the rewrite never shadows a reader's own name.
 - The theme is inlined (spacing, radii, breakpoints become values) while
   the kit's tokens stay `var(--foreground)`-style references: the contract
   an app themes through.
@@ -57,7 +66,7 @@ package's root.
 ## Verification
 
 - `npx rs test packages/restyle` at the root: `tests/restyle.spec.ts`
-  (the map's shape, each styling system on JSX markup). The spec reads
+  (the map's shape, each styling system on Svelte and on JSX markup). The spec reads
   the vocabulary the workspace's `rstack.config.ts` compiles: the site's
   folders and the class strings the spec itself writes.
 

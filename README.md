@@ -56,7 +56,7 @@ npm run lint       # rs lint (Rslint)
 npm run format     # rs fmt
 ```
 
-Everything runs from the root, on Node 24 (SolidStart needs it). `npm run build`
+Everything runs from the root, on Node 24. `npm run build`
 prerenders every page, then draws the share cards and reads the agent registry
 in headless Chromium; point `CHROME_PATH` at a Chromium binary if it is not in
 a standard place. The GitHub Pages deploy runs on Node 24.

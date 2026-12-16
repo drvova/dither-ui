@@ -179,7 +179,7 @@ Default section order:
   missing page (noindex, the landing's print). GitHub Pages deploys through
   `.github/workflows/pages.yml`: the type check, then the site's build,
   and `packages/site/.output/public` uploaded as it is (with a `.nojekyll`,
-  or Pages drops the build's `_build/` folder), so the live site paints
+  or Pages drops the build's `_app/` and `_build/` folders), so the live site paints
   from bytes and every sitemap URL is a real page. Default deploy base is
   `/` because `packages/site/public/CNAME` sets `dither-ui.com`. Set repo
   variable
@@ -450,8 +450,7 @@ Default section order:
   (`packages/dither-kit/tests/shared-rules.spec.ts`). The site is on
   SvelteKit only, SolidStart removed; its pages come back one by one,
   each held to the last Solid build (`packages/site/AGENTS.md`, The
-  port); until all stand, the site's build carries the pages ported so
-  far and the post-build waits for them.
+  port): every page stands, the post-build runs on them.
 - Motion in container units: `@dither-ui/kit/engine/keyframes.ts` (lengths as unit
   terms, interpolated with their units kept, resolved to px against a box)
   drives `DitherStage` (a size query container with one kit-clock) and

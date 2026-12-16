@@ -1,7 +1,1 @@
-export { assetPath, appPathname, routePath, safeUrl } from "@/shared/lib/routes"
 export { fromBase64Url, toBase64Url } from "@/shared/lib/base64"
-export { menuKeydown, focusFirstMenuItem } from "@/shared/lib/menu"
-export { focusBack, focusOnOpen } from "@/shared/lib/hand"
-export { installLongPress } from "@/shared/lib/long-press"
-export { modKey } from "@/shared/lib/keys"
-export { breakable } from "@/shared/lib/words"

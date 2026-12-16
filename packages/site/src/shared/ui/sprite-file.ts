@@ -4,6 +4,7 @@
 // their cell tables, each ink's cells merged into one path. Read by the
 // `siteFiles` plugin under Node, so its imports carry their extensions.
 import { iconSymbols } from "@dither-ui/kit/engine/icons.ts"
+import { SITE_HASHED } from "../config/hashed.ts"
 import { crc32 } from "@dither-ui/kit/engine/png.ts"
 import { MARK_CELLS } from "./brand-mark.ts"
 import { runPaths } from "./cells.ts"
@@ -74,5 +75,5 @@ export function spriteSvg(): string {
 export function spriteFile(): { path: string; svg: string } {
   const svg = spriteSvg()
   const hash = crc32(new TextEncoder().encode(svg)).toString(16).padStart(8, "0")
-  return { path: `_build/assets/sprite-${hash}.svg`, svg }
+  return { path: `${SITE_HASHED}sprite-${hash}.svg`, svg }
 }

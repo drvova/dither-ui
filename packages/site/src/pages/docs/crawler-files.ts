@@ -343,11 +343,11 @@ const LLMS_GROUPS: LlmsGroup[] = [
 const LLMS_CONTEXT =
   "dither-ui is not published to a package registry. Install by copying the `dither-kit` folder " +
   "from the GitHub repository into your project, installing " +
-  "four small runtime dependencies (d3-scale, d3-shape, clsx, tailwind-merge) beside solid-js, and aliasing " +
+  "four small runtime dependencies (d3-scale, d3-shape, clsx, tailwind-merge) beside svelte, and aliasing " +
   "the folder. Or add components one at a time: `" +
   addCommand(["DitherButton", "AreaChart", "Area"]) +
   "` copies each component with every kit file it imports into src/dither-kit, in the project's " +
-  "styling system (`--styling tailwind|css|modules|stylex`), refuses to replace a file the project " +
+  "styling system (`--styling tailwind|css|modules`), refuses to replace a file the project " +
   "changed (`--force` does, `diff` shows the difference, `--dry-run` writes nothing), and prints " +
   "the one alias to set, `@dither-kit`. The documentation site is served as prerendered static HTML, " +
   "so every page below can be fetched directly without a browser."

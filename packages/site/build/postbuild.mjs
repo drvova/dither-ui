@@ -5,7 +5,7 @@
 // its own lede, and the agent registry read off the mounted Studio
 // (agent/registry.json), then each page's kit canvases baked into it (the
 // frame the engine paints them, shown before any script). The pages
-// themselves are SolidStart's. It needs a
+// themselves are SvelteKit's. It needs a
 // Chromium (`CHROME_PATH` or a standard install) and fails loudly without
 // one, or when a card or the registry fails. Each card is kept in
 // `node_modules/.cache/dither-ui/og/` under a hash of what it is drawn from

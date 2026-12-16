@@ -87,14 +87,24 @@ are from the repository's.
   post-build reads it too.
 - The missing page is the route `routes/404.html/` (`trailingSlash =
   "never"`, so it is written as `404.html`, the file a static host serves
-  for any other address) and `routes/+error.svelte` (what dev and a
-  client-side miss show), both `pages/landing/MissingPage.svelte`:
-  noindex, its own `data-page="missing"`.
+  for any other address), its head and `pages/landing/MissingPage.svelte`:
+  noindex, its own `data-page="missing"`. `routes/+error.svelte` (what dev
+  and a client-side miss show) renders that route.
 - The prerender's crawl lets through, by name in `vite.config.ts`, the
-  files the post-build writes (`MADE_AFTER_THE_PAGES`) and, while the
-  port stands them up, links to the docs and the Studio
-  (`NOT_PORTED_YET`, removed once both pages build); every other 404 or
-  missing id fails the build.
+  files the post-build writes (`MADE_AFTER_THE_PAGES`); every other 404
+  or missing id fails the build.
+- The docs are `routes/docs/+page.svelte` (the front) and
+  `routes/docs/[section]/+page.svelte`, whose `+page.ts` lists every
+  section as an `entries` id and loads the section's pack
+  (`pages/docs/pack-loaders.ts`). An example is
+  `pages/docs/<pack>/examples/<id>.svelte`, the file a reader copies: it
+  imports `@dither-kit`; its `<script module lang="ts">` imports the
+  component its meta names and `defineExample`
+  (`@/shared/lib/example`) and holds `export const meta =
+  defineExample({...})`, its instance script imports only the kit's
+  other names. A pack imports each example twice, as a component and as
+  `?raw`, which `exampleCatalog` serves without its meta (`stripMeta`):
+  the code a card shows is the file a reader takes.
 - What the shared UI and stores look like in Svelte: a part's props type
   lives in its slice's `props.ts` (`shared/ui/props.ts`,
   `widgets/site-header/props.ts`), a field is `modelValue` with
@@ -124,9 +134,15 @@ are from the repository's.
   own source with `files.json`, by the one rule and the one path,
   `KIT_SRC`, in `@/shared/lib/kit-sources`), `site-files.ts` (the crawler
   files, the install files, the mascot capture and the bridge file, each
-  from its builder in `src/`). `vite.config.ts` runs `siteFacts`,
-  Tailwind, `utilityMap` and `siteFiles` today; the rest return with the
-  pages that need them.
+  from its builder in `src/`), `catalog.ts` (`exampleCatalog`: every
+  example's `?raw` without its meta, and the catalog the Studio reads),
+  `props.ts` (`kitProps`: `virtual:dither-props/<Component>`, each kit
+  component's API table off its props type; `kitPropRows(edits)` reads
+  the kit with a file's text replaced, for the docs-api spec),
+  `kit-add.ts` (`kitAdd`: the add command, its manifest and the kit
+  stylesheet) and `standalone.ts` (the worker and the single-file
+  player). `vite.config.ts` runs them all; the component specs
+  (`vitest.config.ts`) the ones a part imports from.
 - The post-build (`build/postbuild.mjs`: the share-card renderer over
   `og-page.ts` and `og-shell.html`, every card, each section's embed
   lede, the agent registry off the mounted Studio, the baked kit
@@ -144,10 +160,12 @@ missing page, the landing, the docs and their tooling (examples written
 once in Svelte, their API tables off the kit's props, the add command's
 manifest, Run on Svelte's compiler), the Studio (its stores on runes) and
 the player, the service worker. Each comes back with the specs that held
-its Solid page, read over the `.svelte` source and the built site, and
-the build regains each plugin and the post-build as its pages stand.
-Until the landing, the docs and the Studio stand, `npm run build` is
-`vite build` alone.
+its Solid page, read over the `.svelte` source and the built site. Every
+page stands and `npm run build` is `vite build` then the post-build. The
+specs still to come back are the docs packs' behaviour
+(`docs-page`, `docs-animations`, `docs-backgrounds`, `docs-components-a`
+and `-b`, `docs-examples`, `docs-forms`), the paint law, the Studio's
+written Svelte file and the paint budget.
 
 ## Work Guidance
 
