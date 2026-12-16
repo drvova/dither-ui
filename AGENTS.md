@@ -458,7 +458,7 @@ Default section order:
   (`packages/dither-kit/tests/wasm.spec.ts`; done: the image dither and
   the shader readback dither), a component to Svelte with a spec against
   its Solid twin (`packages/dither-kit-svelte/`; done: `DitherImage`,
-  `DitherScreen`), behaviour both layers need moved into the engine first
+  `DitherScreen`, 54 generative backgrounds over one spec binding), behaviour both layers need moved into the engine first
   (`@dither-ui/kit/engine/image.ts`). Until every component, the site and
   the Studio are ported and verified in a browser, Solid stays what the
   site ships and the product copy names; then Svelte becomes the default

@@ -16,8 +16,23 @@ root.
   `Classed<Options>`, `runtime/props.ts`) and the engine's public API
   handed on whole; `src/runtime/`: the layer's bindings
   (`screen.svelte.ts`: the print screen as context, `provideScreen`,
-  `useScreen`, `useDitherMatrix`, and `DitherScreenProps`).
-  Ported: `DitherImage`, `DitherScreen`.
+  `useScreen`, `useDitherMatrix`, and `DitherScreenProps`;
+  `surface.svelte.ts`: `useDitherBackground`, the engine's surface loop
+  bound to a component's life); `src/backgrounds/`: the generative
+  backgrounds, each a spec (`<name>.ts`: its props, defaults, cell, grid
+  cap, the params it derives, what restarts it and its paint) and a
+  one-line `<Name>.svelte` handing that spec to `Background.svelte`, the
+  one binding every background shares (`spec.ts` the contract).
+  Ported: `DitherImage`, `DitherScreen`, and 54 backgrounds (Aurora,
+  Balatro, Ballpit, Beams, Circuit, ColorBends, Cubes, DarkVeil, Dither,
+  DotField, DotGrid, EvilEye, FaultyTerminal, Ferrofluid, FloatingLines,
+  Galaxy, GradientBlinds, Grainient, GridDistortion, GridMotion, GridScan,
+  Hyperspeed, Iridescence, LaserFlow, LetterGlitch, LightPillar,
+  LightRays, Lightfall, Lightning, LineWaves, LiquidChrome, LiquidEther,
+  MetaBalls, MetallicPaint, Noise, Orb, Particles, PixelBlast, PixelSnow,
+  Plasma, PlasmaWave, Prism, PrismaticBurst, RadarSweep, Ribbons,
+  RippleGrid, ShapeBlur, ShapeGrid, SideRays, Silk, SoftAurora, Strands,
+  Threads, Waves).
 - `tests/svelte/`: the component specs (Vitest, jsdom), each with the
   Solid twin's cases and a case mounting both layers on the same input
   that must upload the same bytes.
@@ -40,6 +55,18 @@ root.
   (`@dither-ui/kit/solid/<Name>.tsx`) and the kit's test browser
   (`@dither-ui/kit/testing/<file>`) only in `tests/`
   (`tests/workspace.spec.ts` at the root reads `.svelte` files too).
+- A new background is a spec and a one-line component: what differs
+  between backgrounds (params, cell, restart keys, paint) lives in its
+  spec; how a background mounts, holds, reprints, pauses and restarts
+  lives once in `Background.svelte` and `useDitherBackground`. A spec
+  that follows the pointer says when (`pointer.follows`) and how slowly
+  (`pointer.dampening`); `Background.svelte` owns the window listener and
+  the easing. A background whose props name its pause, pixel ratio or
+  clock speed otherwise says so in its spec (`paused`, `dpr`,
+  `timeScale`, `staticClock`).
+- `useDitherBackground` restarts, repaints and pauses on a new VALUE, never
+  on a source merely told it changed (a list compared item for item), as
+  the Solid layer's signals do.
 - A props type a reader imports is exported from a `.ts` module, never
   from a `.svelte` file's module script: `tsc` reads a `.svelte` import
   as svelte's ambient module and sees no named exports.
@@ -49,6 +76,10 @@ root.
 ## Verification
 
 - `npm test -w @dither-ui/kit-svelte` (Vitest): the component specs,
-  parity with the Solid layer included.
+  parity with the Solid layer included (`backgrounds.spec.ts` plays each
+  background in both layers through the same scenarios: live frames,
+  seeded, a held frame reprinted on a new prop, paused and let go, a
+  moving pointer, the pointer turned off and on, a printer's screen,
+  stop-motion, a precompiled image).
 - `npm run typecheck` at the root: `tsc`, then `svelte-check` over the
   `.svelte` files.
