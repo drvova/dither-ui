@@ -198,7 +198,18 @@
       const area = panel.querySelector("[role=tabpanel] textarea")
       const mark = "walk" + Date.now() + "_" + arg.n
       const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set
-      set.call(area, area.value + "\n;(globalThis.__walkRan = " + JSON.stringify(mark) + ")\n")
+      // The mark runs where the example's code runs: its instance script
+      // (a Svelte file's markup is text), one written when it has none.
+      const marker = ";(globalThis.__walkRan = " + JSON.stringify(mark) + ")\n"
+      const instance = /<script(?![^>]*\bmodule\b)[^>]*>[\s\S]*?(?=<\/script>)/.exec(area.value)
+      set.call(
+        area,
+        instance
+          ? area.value.slice(0, instance.index + instance[0].length) +
+              marker +
+              area.value.slice(instance.index + instance[0].length)
+          : "<script>\n" + marker + "</script>\n" + area.value,
+      )
       area.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText" }))
       await W.frames(2)
       const edited = !!panel.querySelector(".src-tab .src-dot")

@@ -108,6 +108,10 @@ are from the repository's.
   other names. A pack imports each example twice, as a component and as
   `?raw`, which `exampleCatalog` serves without its meta (`stripMeta`):
   the code a card shows is the file a reader takes.
+- A stored choice (theme, sounds, styling) is read from `onMount` where
+  it shows, never while a part renders: the server prints the defaults,
+  and a part that reads a reader's choice while it hydrates writes other
+  markup than the page holds.
 - What the shared UI and stores look like in Svelte: a part's props type
   lives in its slice's `props.ts` (`shared/ui/props.ts`,
   `widgets/site-header/props.ts`), a field is `modelValue` with
@@ -187,9 +191,11 @@ page stands and `npm run build` is `vite build` then the post-build.
   its `fireEvent`); a snippet, a held value or two parts in one tree go
   through a small helper `.svelte` beside the specs (`Controlled.svelte`
   holds a `modelValue` as its page would). `heads.spec.ts`,
-  `page-reading.spec.ts` and `budget.spec.ts` (each page's first load
-  of script, gzipped, against its budget) also read the built pages when
-  a build stands;
+  `page-reading.spec.ts`, `budget.spec.ts` (each page's first load
+  of script, gzipped, against its budget) and `hydrate.spec.ts` (each
+  page hydrates over its bytes in Chromium with every choice a reader
+  keeps set away from its default) also read the built pages when a
+  build stands;
   the chart prints' move to files is checked once the post-build has
   drawn the cards (`og/home.png`).
 
