@@ -1,6 +1,6 @@
 import { createSignal, type JSX, mergeProps } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./TargetCursor.css"
+import "../engine/TargetCursor.css"
 
 export type TargetCursorProps = {
   /** @docs string (hex) */

@@ -48,7 +48,19 @@ generated twin. Inside the kit every import is relative
   paint and runtime, which every framework layer binds), `wasm.ts` (the
   door to the WebAssembly pixel routines, below), `theme.css`, `theme.ts` and `base.css` (the scoped
   box-model base every layer assumes), `tone.ts` and the stylesheet it
-  writes, `tones.css` (the dither as class names). It imports only `d3-*` and itself,
+  writes, `tones.css` (the dither as class names), and every component's
+  stylesheet (`<Name>.css`, `chart.css`, `fill-layers.css`: one copy each
+  layer imports, never a copy in a layer). The rules both framework
+  layers need are written here once: the text family's formatters and
+  motion (`text-format.ts`, `text-motion.ts`), the controls' paint and
+  input rules (`control-paint.ts`, `control-input.ts`), the surfaces'
+  paint (`surface-paint.ts`, `avatar.ts`, `console.ts`, `schedule.ts`,
+  with `gauge.ts`, `scope.ts`, `keyframes.ts`' stage clock, `wipe.ts`'
+  reveal timing), the charts' marks and spoken values (`chart-marks.ts`),
+  the effects' arithmetic (`effect-motion.ts`, `gesture.ts`' pulls and
+  swipes, `sequence.ts`' animation phase) and the keyboard paths
+  (`keys.ts`: traps, focus scopes, roving groups, tablists, toolbars);
+  `tests/shared-rules.spec.ts` holds them. It imports only `d3-*` and itself,
   never a framework or a styling layer (`tests/solid-kit.spec.ts`).
   Behaviour lives here: where a
   runtime must follow a component's lifecycle, a core holds the behaviour
@@ -105,8 +117,9 @@ generated twin. Inside the kit every import is relative
   where the component hands one down, and a named region is a prop of its
   name; what a component exposes goes to a `ref` callback, typed
   `<Name>Api`; an id is `createUniqueId()`, so a server render and the
-  browser agree; a component's own stylesheet is `<Name>.css` beside it,
-  its rules nested under a root hook class `dk-<name>` where a selector is
+  browser agree; a component's own stylesheet is the engine's
+  `engine/<Name>.css`, which every layer imports (the Solid layer as
+  `../engine/<Name>.css`), its rules nested under a root hook class `dk-<name>` where a selector is
   not already the component's own; a component's own listener on an
   element that also takes the caller's is a native `on:` listener, so both
   run, and so an overlay's keys stop at its portal. Held by
@@ -330,7 +343,7 @@ generated twin. Inside the kit every import is relative
   first frame (clock 0) whatever the moment, and prints the moment again
   when what its frame read changes (`holds()` is true while directed); a
   chart's entrance and sparkles are `dk-*` CSS animations
-  (`solid/chart.css`), directed like the rest below; spinner, skeleton, progress, avatar and `CurvedLoop` are pure functions
+  (`engine/chart.css`), directed like the rest below; spinner, skeleton, progress, avatar and `CurvedLoop` are pure functions
   of the moment. A canvas that changes on a cadence reads the moment from
   `src/solid/runtime/kit-time.ts` (`createKitTime(host, reduced)`: the
   run's own ms, advanced by frames while in view, a step at most 100ms, at
@@ -923,8 +936,10 @@ generated twin. Inside the kit every import is relative
   cell (2 = the eight-colour look), mono thresholds luminance into the tint
   with a `shade` floor, a `palette` ramp dithers luminance across its bands
   (`sampleRgbGradient` for the smooth end of `dither`); the shader's alpha
-  carries. The component owns one `gl.ts` context at the cell resolution
-  (released on unmount), feeds `SHADER_UNIFORMS` (the Shadertoy set, the
+  carries. `shader-pass.ts` is the component's work, shared by every
+  layer: its source (`createShaderLoader`: inline, the seed's sample, or a
+  fetched file) and its GPU half (`createShaderPass`): one `gl.ts` context
+  at the cell resolution (released on unmount), feeds `SHADER_UNIFORMS` (the Shadertoy set, the
   kit's, and the glslsandbox / Book-of-Shaders aliases), reads back and
   dithers each frame (running, through `readBehind`, a paint behind and
   never a stall; a paused surface's frame and a directed moment through
@@ -1085,6 +1100,19 @@ generated twin. Inside the kit every import is relative
   `DitherSidebar`'s and `DitherRail`'s item lists are navigation landmarks
   named by their `label`, as `DitherNavMenu` is by its own. Docs live in
   `packages/site/src/pages/docs/components/LayoutDocs.tsx`.
+- `navigation.ts` holds what the navigation family computes and paints
+  for every layer (`pageList` and `turnPage`, the sidebar item's rail,
+  the nav menu's underline, the preview rail's ticks); `player.ts` what
+  `DitherVideoPlayer` does to its media element (play, volume, seeking,
+  rates, fullscreen, the time label, `playerKey` for its keyboard).
+- The pickers' rules are the engine's, shared by every layer: `pick.ts`
+  (`filterByQuery`, the one filter every picker types into; the command
+  list's groups, a tag's commit, an @-mention's detection and insertion,
+  a scrubbed number's snap, a cascade's levels), `calendar.ts` (ISO days
+  and months in local time, the Monday-first grid, where each key moves
+  the day or the month), `color-pick.ts` (the colour picker's plane, strip
+  and keys over the palette's HSV) and `choices.ts` (the language and font
+  lists); `DitherSelect.css` and `FileInput.css` are their stylesheets.
 - `gesture.ts` owns swipe math (Apple-style `project`, `rubberband`,
   `velocityFrom`) — any swipeable surface (drawer, sheet, future carousels)
   uses these, never re-derives them. Gesture rules: 1:1 tracking with
@@ -1341,9 +1369,9 @@ generated twin. Inside the kit every import is relative
   series) shows its crosshair cells and its values under `:hover` or
   `data-marked` (`markerIndex`), none while a composed `<Tooltip>` shows
   them (`data-tooltip`), none on a chart that is not `interactive`. The
-  motion is `solid/chart.css`'s, every keyframe `dk-*` (the kit clock
+  motion is `engine/chart.css`'s, every keyframe `dk-*` (the kit clock
   holds it at a directed moment like the rest of the kit's CSS motion;
-  `tests/css-motion.spec.ts` reads every stylesheet of the Solid layer):
+  `tests/css-motion.spec.ts` reads every stylesheet of the Solid layer and the engine):
   the entrance (`data-enter`, timed by `--dk-chart-duration`/`-delay`/
   `-ease` from the root's props, `cssEasing`): a clip sweep (reversed
   where the seed reverses it), bars growing from their base in the

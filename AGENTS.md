@@ -458,11 +458,12 @@ Default section order:
   with a spec against the TypeScript it replaced
   (`packages/dither-kit/tests/wasm.spec.ts`; done: the image dither and
   the shader readback dither), a component to Svelte with a spec against
-  its Solid twin (`packages/dither-kit-svelte/`; done: `DitherImage`,
-  `DitherScreen`, 57 generative backgrounds, `DitherWorld` with its GPU
-  engine on Threlte), behaviour both layers need
-  moved into the engine first (`@dither-ui/kit/engine/image.ts`). Until every component, the site and
-  the Studio are ported and verified in a browser, Solid stays what the
+  its Solid twin (`packages/dither-kit-svelte/`; done: every component
+  the Solid index exports, `DitherWorld`'s GPU engine on Threlte), a rule
+  or stylesheet both layers need moved into the engine first, one copy
+  every layer imports (`packages/dither-kit/tests/shared-rules.spec.ts`).
+  Next: the site and the Studio. Until they are ported and verified in a
+  browser, Solid stays what the
   site ships and the product copy names; then Svelte becomes the default
   and the Solid layer is removed, no bridge kept.
 - Motion in container units: `@dither-ui/kit/engine/keyframes.ts` (lengths as unit

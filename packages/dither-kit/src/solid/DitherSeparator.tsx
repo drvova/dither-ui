@@ -1,33 +1,10 @@
 import { createEffect, mergeProps, on, onCleanup, onMount } from "solid-js"
-import { BAYER4, fillOf } from "../engine/pixel"
-import { cellCanvas } from "../engine/raster"
 import { cn } from "../tailwind/lib"
+import { paintSeparator } from "../engine/surface-paint"
 
 export type SeparatorOrientation = "horizontal" | "vertical"
 
 const CELL = 2
-const GREY = fillOf("grey")
-
-/** A one-cell line whose pixels drop out toward both ends through the Bayer
- * matrix — DitherImage's edge-dissolve recipe applied to a rule. */
-function paintSeparator(
-  ctx: CanvasRenderingContext2D,
-  cells: number,
-  vertical: boolean,
-  matrix: number[][] = BAYER4,
-): void {
-  const px = cellCanvas(ctx, vertical ? 1 : cells, vertical ? cells : 1)
-  const half = cells / 2
-  for (let i = 0; i < cells; i++) {
-    const e = 1 - Math.abs(i + 0.5 - half) / half // 1 at center, 0 at ends
-    const x = vertical ? 0 : i
-    const y = vertical ? i : 0
-    if (e < 1 && e * e <= matrix[y & 3][x & 3]) continue
-    px.cell(x, y, GREY, 0.35 + 0.45 * e)
-  }
-  px.flush()
-}
-
 export type DitherSeparatorProps = {
   orientation?: SeparatorOrientation
   class?: string

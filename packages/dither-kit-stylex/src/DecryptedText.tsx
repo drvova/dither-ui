@@ -2,9 +2,10 @@
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createMemo, createSignal, Index, mergeProps, onCleanup, onMount } from "solid-js"
 import { pixelPrefersReducedMotion } from "@dither-ui/kit/engine/pixel.ts"
+import { DECRYPT_CHARS, DECRYPT_FRAME, glyphColumn } from "@dither-ui/kit/engine/text-motion.ts"
 import { latestEntry } from "@dither-ui/kit/engine/visibility.ts"
 import { cn, type StyleProp } from "./lib"
-import "@dither-ui/kit/solid/DecryptedText.css"
+import "@dither-ui/kit/engine/DecryptedText.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
@@ -22,30 +23,13 @@ export type DecryptedTextProps = {
   xstyle?: StyleProp
 }
 
-const CHARS = "!<>-_\\/[]{}=+*^?#ABCDEF0123456789"
-/** The decrypt's frame, ms: a glyph a frame at 60 a second. */
-const FRAME = 1000 / 60
-
-/** The glyph at a frame of a slot: a hash, so every run prints the same. */
-const glyphAt = (chars: string, frame: number, i: number) =>
-  chars[((Math.imul(frame + 1, 2654435761) ^ Math.imul(i + 1, 40503)) >>> 0) % chars.length]
-
-/** A letter's column: "?" (the masked rest), a glyph every frame until it
- * settles, then the letter itself. */
-export function glyphColumn(chars: string, letter: string, i: number, frames: number): string {
-  const rows = ["?"]
-  for (let f = 1; f <= frames; f++) rows.push(glyphAt(chars, f, i) ?? "?")
-  rows.push(letter)
-  return rows.join("\n")
-}
-
 /** Letters that run through glyphs and settle left to right, in CSS: each
  * letter a column of its glyphs that steps up a row a frame
  * (`DecryptedText.css`), so the kit clock holds it when directed. On
  * `view` the text waits masked until it is seen; on `hover` it rests
  * whole and runs while the pointer is on it. Reduced motion shows it whole. */
 export default function DecryptedText(raw: DecryptedTextProps) {
-  const props = mergeProps({ text: "DECRYPTED", speed: 1, trigger: "view" as const, chars: CHARS }, raw)
+  const props = mergeProps({ text: "DECRYPTED", speed: 1, trigger: "view" as const, chars: DECRYPT_CHARS }, raw)
 
   const [state, setState] = createSignal<"masked" | "run">("masked")
   let el: HTMLSpanElement | undefined
@@ -83,7 +67,7 @@ export default function DecryptedText(raw: DecryptedTextProps) {
             <span
               aria-hidden="true"
               class="dk-decrypt-cell"
-              style={{ "--dk-rows": String(frames() + 1), "--dk-dur": `${(frames() + 1) * FRAME}ms` }}
+              style={{ "--dk-rows": String(frames() + 1), "--dk-dur": `${(frames() + 1) * DECRYPT_FRAME}ms` }}
             >
               <span class="dk-decrypt-column">{glyphColumn(props.chars, letter(), i, frames())}</span>
             </span>

@@ -6,7 +6,7 @@ import { focusablesIn, trapKeys } from "@dither-ui/kit/engine/keys.ts"
 import { CONTROL_BUTTON } from "./control"
 import { cn, type StyleProp } from "./lib"
 import { Presence } from "@dither-ui/kit/solid/runtime/presence.tsx"
-import "@dither-ui/kit/solid/DitherDialog.css"
+import "@dither-ui/kit/engine/DitherDialog.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({

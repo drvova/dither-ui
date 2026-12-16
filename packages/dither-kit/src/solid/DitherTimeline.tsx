@@ -1,7 +1,7 @@
 import { createEffect, For, mergeProps, onMount, Show } from "solid-js"
-import { BAYER4, fillOf, type PixelColor } from "../engine/pixel"
-import { cellCanvas } from "../engine/raster"
+import { type PixelColor } from "../engine/pixel"
 import { cn } from "../tailwind/lib"
+import { paintTimelineDot } from "../engine/surface-paint"
 
 export type TimelineItem = {
   title: string
@@ -11,22 +11,6 @@ export type TimelineItem = {
 }
 
 const CELL = 2
-
-/** A small dithered filled dot — dense core fading at the rim through Bayer. */
-function paintDot(ctx: CanvasRenderingContext2D, cells: number, color: PixelColor): void {
-  const px = cellCanvas(ctx, cells, cells)
-  const c = cells / 2
-  const fill = fillOf(color)
-  for (let y = 0; y < cells; y++) {
-    for (let x = 0; x < cells; x++) {
-      const r = Math.hypot(x + 0.5 - c, y + 0.5 - c) / c // 0 center → 1 rim
-      const density = 1 - r
-      if (density <= 0 || density <= BAYER4[y & 3][x & 3]) continue
-      px.cell(x, y, fill, 0.5 + 0.5 * density)
-    }
-  }
-  px.flush()
-}
 
 export type DitherTimelineProps = {
   /** @docs { title; time?; body?; color? }[] */
@@ -52,7 +36,7 @@ export default function DitherTimeline(raw: DitherTimelineProps) {
               const cells = Math.max(4, Math.round(props.dotSize / CELL))
               dot.width = cells
               dot.height = cells
-              paintDot(ctx, cells, it.color ?? "blue")
+              paintTimelineDot(ctx, cells, it.color ?? "blue")
             }),
           )
           return (

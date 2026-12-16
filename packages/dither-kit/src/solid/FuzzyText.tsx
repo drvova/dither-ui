@@ -1,7 +1,7 @@
 import { createUniqueId, mergeProps, onCleanup, onMount } from "solid-js"
 import { directSmil } from "../engine/clock"
 import { cn } from "../tailwind/lib"
-import "./FuzzyText.css"
+import "../engine/FuzzyText.css"
 
 export type FuzzyTextProps = {
   text?: string

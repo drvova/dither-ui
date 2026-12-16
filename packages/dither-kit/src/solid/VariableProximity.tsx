@@ -2,7 +2,7 @@ import { createMemo, For, mergeProps, onCleanup, onMount } from "solid-js"
 import { pixelPrefersReducedMotion } from "../engine/pixel"
 import { cn } from "../tailwind/lib"
 import { createInviewLoop } from "./runtime/in-view"
-import "./VariableProximity.css"
+import "../engine/VariableProximity.css"
 
 export type VariableProximityProps = {
   /** @default required */

@@ -1,6 +1,6 @@
 import { createEffect, type JSX, mergeProps, on, onCleanup, onMount } from "solid-js"
 import { Presence } from "./runtime/presence"
-import "./DitherPopover.css"
+import "../engine/DitherPopover.css"
 
 export type DitherPopoverProps = {
   open: boolean

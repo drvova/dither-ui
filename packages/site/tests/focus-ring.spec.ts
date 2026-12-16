@@ -7,7 +7,12 @@ import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "rstack/test"
 
-const ROOTS = ["packages/dither-kit/src/solid", "packages/dither-kit/src/tailwind", "packages/site/src"]
+const ROOTS = [
+  "packages/dither-kit/src/engine",
+  "packages/dither-kit/src/solid",
+  "packages/dither-kit/src/tailwind",
+  "packages/site/src",
+]
 const root = new URL("../../..", import.meta.url).pathname
 
 function* sources(dir: string, kinds = /\.tsx?$/): Generator<string> {

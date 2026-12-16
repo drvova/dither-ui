@@ -1,6 +1,7 @@
 // Generated from @dither-ui/kit/solid/DitherToolbar.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { type JSX, onMount } from "solid-js"
+import { toolbarKeys } from "@dither-ui/kit/engine/keys.ts"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
@@ -42,13 +43,8 @@ export default function DitherToolbar(props: DitherToolbarProps) {
   function onKeydown(e: KeyboardEvent) {
     const btns = buttons()
     if (!btns.length) return
-    const i = btns.indexOf(e.target as HTMLElement)
-    let next: number
-    if (e.key === "ArrowRight") next = (i + 1 + btns.length) % btns.length
-    else if (e.key === "ArrowLeft") next = (i - 1 + btns.length) % btns.length
-    else if (e.key === "Home") next = 0
-    else if (e.key === "End") next = btns.length - 1
-    else return
+    const next = toolbarKeys(e.key, btns.indexOf(e.target as HTMLElement), btns.length)
+    if (next === null) return
     e.preventDefault()
     e.stopPropagation()
     setStops(btns[next])

@@ -3,6 +3,7 @@ import { cn } from "../tailwind/lib"
 import DitherInput, { type DitherInputProps } from "./DitherInput"
 import Icon from "./Icon"
 import { sliderKeys } from "../engine/keys"
+import { showStepped, snapToStep } from "../engine/pick"
 
 /** Drag-to-scrub numeric field (the Figma-style gesture): the grip is a real
  * `role="slider"` — arrow keys, PageUp/Down and Home/End work without a
@@ -35,20 +36,8 @@ export default function ScrubInput(raw: ScrubInputProps) {
   const merged = mergeProps({ modelValue: 0, min: 0, max: 100, step: 1, disabled: false }, raw)
   const [props, rest] = splitProps(merged, OWN)
 
-  const decimals = createMemo(() => {
-    const s = String(props.step)
-    return s.includes(".") ? s.split(".")[1].length : 0
-  })
-  const display = createMemo(() =>
-    Number.isInteger(props.modelValue) ? String(props.modelValue) : props.modelValue.toFixed(decimals()),
-  )
-  const ariaValueText = createMemo(() => display())
-
-  function clampSnap(next: number): number {
-    const snapped = Math.round(next / props.step) * props.step
-    const rounded = Number(snapped.toFixed(decimals()))
-    return Math.min(props.max, Math.max(props.min, rounded))
-  }
+  const display = createMemo(() => showStepped(props.modelValue, props.step))
+  const clampSnap = (next: number) => snapToStep(next, props)
 
   let startX = 0
   let startVal = 0
@@ -98,7 +87,7 @@ export default function ScrubInput(raw: ScrubInputProps) {
         aria-valuemin={props.min}
         aria-valuemax={props.max}
         aria-valuenow={props.modelValue}
-        aria-valuetext={ariaValueText()}
+        aria-valuetext={display()}
         aria-disabled={props.disabled}
         disabled={props.disabled}
         class="grid w-7 shrink-0 cursor-ew-resize touch-none place-items-center rounded-md border border-border/60 text-muted-foreground transition-colors hover:text-foreground motion-reduce:transition-none"

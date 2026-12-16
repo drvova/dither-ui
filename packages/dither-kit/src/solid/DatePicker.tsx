@@ -1,4 +1,5 @@
 import { createMemo, createSignal, mergeProps, Show } from "solid-js"
+import { humanDate } from "../engine/calendar"
 import { cn } from "../tailwind/lib"
 import Calendar from "./Calendar"
 import ClickOutside from "./ClickOutside"
@@ -44,13 +45,7 @@ export default function DatePicker(raw: DatePickerProps) {
     if (back) trigger?.focus()
   }
 
-  const human = createMemo(() => {
-    if (!props.modelValue) return ""
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(props.modelValue)) return props.modelValue
-    return new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" }).format(
-      new Date(`${props.modelValue}T00:00:00`),
-    )
-  })
+  const human = createMemo(() => humanDate(props.modelValue ?? ""))
 
   function onSelect(value: string) {
     props.onSelect?.(value)

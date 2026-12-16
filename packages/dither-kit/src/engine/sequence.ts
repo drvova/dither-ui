@@ -205,3 +205,19 @@ export function sampleSequence(plan: SequencePlan, t: number): TrackSample[] {
     }
   })
 }
+
+/** Where a staggered child stands, read off its `animation` run (a seek
+ * back turns it too), or, where the browser keeps no animation list, off
+ * the event that came from `target`: "" when neither says. */
+export function animationPhase(
+  child: Element,
+  animation: string,
+  e: { target: EventTarget | null; type: string },
+): TrackState | "" {
+  const run = child.getAnimations?.().find((a) => (a as CSSAnimation).animationName === animation)
+  if (!run?.effect) return child === e.target ? (e.type === "animationstart" ? "active" : "done") : ""
+  const timing = run.effect.getComputedTiming()
+  const local = Number(timing.localTime)
+  const wait = Number(run.effect.getTiming().delay) || 0
+  return local < wait ? "before" : local >= Number(timing.endTime) ? "done" : "active"
+}

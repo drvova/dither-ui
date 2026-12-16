@@ -1,6 +1,7 @@
 // Generated from @dither-ui/kit/solid/PhoneInput.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { mergeProps, splitProps } from "solid-js"
+import { formatPhone } from "@dither-ui/kit/engine/control-input.ts"
 import { type StyleProp } from "./lib"
 import DitherInput, { type DitherInputProps } from "./DitherInput"
 
@@ -31,14 +32,6 @@ const OWN = [
 /** What it does not take itself reaches the input. */
 export type PhoneInputProps = Own & Omit<DitherInputProps, keyof Own>
 
-function format(raw: string): string {
-  const d = raw.replace(/\D/g, "").slice(0, 10)
-  if (d.length === 0) return ""
-  if (d.length <= 3) return `(${d}`
-  if (d.length <= 6) return `(${d.slice(0, 3)}) ${d.slice(3)}`
-  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`
-}
-
 export default function PhoneInput(raw: PhoneInputProps) {
   const merged = mergeProps({ placeholder: "(555) 123-4567", autocomplete: "tel" }, raw)
   const [props, rest] = splitProps(merged, OWN)
@@ -52,7 +45,7 @@ export default function PhoneInput(raw: PhoneInputProps) {
       autocomplete={props.autocomplete}
       disabled={props.disabled}
       xstyle={[props.xstyle, props.class]}
-      onUpdateModelValue={(v) => props.onUpdateModelValue?.(format(v))}
+      onUpdateModelValue={(v) => props.onUpdateModelValue?.(formatPhone(v))}
     />
   )
 }

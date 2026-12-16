@@ -2,12 +2,13 @@
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createMemo, createSignal, For, type JSX, mergeProps, Show } from "solid-js"
 import { Dynamic } from "solid-js/web"
+import { type NotificationStackVariant, stackCardStyle, stackHeight } from "@dither-ui/kit/engine/notification-stack.ts"
 import { cssColor } from "@dither-ui/kit/engine/palette.ts"
 import type { PixelColor } from "@dither-ui/kit/engine/pixel.ts"
 import { CONTROL_BUTTON } from "./control"
 import { cn, type StyleProp } from "./lib"
 import { Presence } from "@dither-ui/kit/solid/runtime/presence.tsx"
-import "@dither-ui/kit/solid/NotificationStack.css"
+import "@dither-ui/kit/engine/NotificationStack.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
@@ -134,20 +135,7 @@ export type NotificationItem = {
   color?: PixelColor
 }
 
-const CARD = 64
-const GAP = 8
-
-/** Collapsed silhouettes — one expansion mechanism, three summaries. */
-const VARIANTS = {
-  stack: { peek: 10, origin: "50% 0%", at: (i: number) => `translateY(${i * 10}px) scale(${1 - i * 0.04})` },
-  fan: {
-    peek: 7,
-    origin: "50% 130%",
-    at: (i: number) => `translateY(${i * 7}px) rotate(${(i % 2 ? -1 : 1) * i * 2.2}deg) scale(${1 - i * 0.03})`,
-  },
-  condensed: { peek: 4, origin: "50% 0%", at: (i: number) => `translateY(${i * 4}px) scale(${1 - i * 0.07})` },
-} as const
-export type NotificationStackVariant = keyof typeof VARIANTS
+export type { NotificationStackVariant }
 
 export type NotificationStackProps = {
   /** @docs { id, title, body?, time?, icon?, color? }[]
@@ -199,18 +187,8 @@ export default function NotificationStack(raw: NotificationStackProps) {
   const [focused, setFocused] = createSignal(false)
   const visible = createMemo(() => props.items.slice(0, Math.max(1, props.maxVisible)))
   const expanded = createMemo(() => props.modelValue || hovering() || focused())
-  const height = createMemo(() => {
-    const n = visible().length
-    if (!n) return CARD
-    return expanded() ? n * (CARD + GAP) - GAP : CARD + (n - 1) * VARIANTS[props.variant].peek
-  })
-  const cardStyle = (i: number): JSX.CSSProperties => ({
-    transform: expanded() ? `translateY(${i * (CARD + GAP)}px)` : VARIANTS[props.variant].at(i),
-    "transform-origin": expanded() ? "50% 0%" : VARIANTS[props.variant].origin,
-    opacity: expanded() ? 1 : String(Math.max(0.35, 1 - i * 0.25)),
-    "z-index": String(visible().length - i),
-    "transition-delay": `${(expanded() ? i : visible().length - 1 - i) * 40}ms`,
-  })
+  const height = createMemo(() => stackHeight(visible().length, expanded(), props.variant))
+  const cardStyle = (i: number): JSX.CSSProperties => stackCardStyle(i, visible().length, expanded(), props.variant)
 
   return (
     <div

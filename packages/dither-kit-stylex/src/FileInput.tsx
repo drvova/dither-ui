@@ -5,7 +5,7 @@ import { cn, type StyleProp } from "./lib"
 import DitherButton from "./DitherButton"
 import FileSizeText from "./FileSizeText"
 import Icon from "./Icon"
-import "@dither-ui/kit/solid/FileInput.css"
+import "@dither-ui/kit/engine/FileInput.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({

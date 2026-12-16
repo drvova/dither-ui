@@ -1,6 +1,7 @@
 // Generated from @dither-ui/kit/solid/DitherPagination.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createMemo, For, mergeProps, Show } from "solid-js"
+import { pageList, turnPage } from "@dither-ui/kit/engine/navigation.ts"
 import { cn, type StyleProp } from "./lib"
 import * as stylex from "@stylexjs/stylex"
 
@@ -53,20 +54,7 @@ const styles = stylex.create({
   },
 })
 
-/** Compact page list with ellipsis anchors — always shows first, last, the
- * current page and `siblings` on each side, collapsing the rest to "…". */
-export function pageList(page: number, total: number, siblings = 1): (number | "…")[] {
-  const range = (s: number, e: number) => Array.from({ length: e - s + 1 }, (_, i) => s + i)
-  const slots = siblings * 2 + 5
-  if (total <= slots) return range(1, total)
-  const left = Math.max(page - siblings, 1)
-  const right = Math.min(page + siblings, total)
-  const leftDots = left > 2
-  const rightDots = right < total - 1
-  if (!leftDots && rightDots) return [...range(1, 3 + siblings * 2), "…", total]
-  if (leftDots && !rightDots) return [1, "…", ...range(total - (2 + siblings * 2), total)]
-  return [1, "…", ...range(left, right), "…", total]
-}
+export { pageList }
 
 export type DitherPaginationProps = {
   /** @docs number (with onUpdatePage) */
@@ -87,8 +75,8 @@ export default function DitherPagination(raw: DitherPaginationProps) {
 
   const pages = createMemo(() => pageList(props.page, props.total, props.siblings))
   const go = (p: number) => {
-    const next = Math.min(Math.max(p, 1), props.total)
-    if (next !== props.page) props.onUpdatePage?.(next)
+    const next = turnPage(p, props.page, props.total)
+    if (next !== null) props.onUpdatePage?.(next)
   }
 
   return (

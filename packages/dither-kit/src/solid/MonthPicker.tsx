@@ -1,4 +1,5 @@
 import { createMemo, createSignal, For, mergeProps } from "solid-js"
+import { monthISO, MONTHS, monthStep, parseMonth } from "../engine/calendar"
 import { cn } from "../tailwind/lib"
 
 export type MonthPickerProps = {
@@ -9,26 +10,18 @@ export type MonthPickerProps = {
   class?: string
 }
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-
-function parse(v: string): { year: number; month: number } {
-  const m = /^(\d{4})-(\d{2})$/.exec(v)
-  const now = new Date()
-  return m ? { year: Number(m[1]), month: Number(m[2]) - 1 } : { year: now.getFullYear(), month: now.getMonth() }
-}
-
 /** Year + twelve-month grid: model is `YYYY-MM`, arrows roam the grid,
  * PageUp/PageDown shift the year, the current month gets a ring. */
 export default function MonthPicker(raw: MonthPickerProps) {
   const props = mergeProps({ modelValue: "", disabled: false }, raw)
 
-  const parsed = createMemo(() => parse(props.modelValue))
+  const parsed = createMemo(() => parseMonth(props.modelValue))
   const [year, setYear] = createSignal(parsed().year)
   const [active, setActive] = createSignal(parsed().month)
   const now = new Date()
 
   function iso(month: number, y = year()): string {
-    return `${y}-${String(month + 1).padStart(2, "0")}`
+    return monthISO(y, month)
   }
 
   function shiftYear(delta: number) {
@@ -41,13 +34,7 @@ export default function MonthPicker(raw: MonthPickerProps) {
   }
 
   function onKeydown(e: KeyboardEvent) {
-    let next: number
-    if (e.key === "ArrowLeft") next = (active() + 11) % 12
-    else if (e.key === "ArrowRight") next = (active() + 1) % 12
-    else if (e.key === "ArrowUp")
-      next = (active() + 9) % 12 // three columns
-    else if (e.key === "ArrowDown") next = (active() + 3) % 12
-    else if (e.key === "PageUp") {
+    if (e.key === "PageUp") {
       e.preventDefault()
       shiftYear(-1)
       return
@@ -59,7 +46,9 @@ export default function MonthPicker(raw: MonthPickerProps) {
       e.preventDefault()
       choose(active())
       return
-    } else return
+    }
+    const next = monthStep(e.key, active())
+    if (next === null) return
     e.preventDefault()
     setActive(next)
     props.onUpdateModelValue?.(iso(next))

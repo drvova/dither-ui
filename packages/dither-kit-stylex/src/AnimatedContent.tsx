@@ -3,7 +3,8 @@
 import { createMemo, createSignal, type JSX, mergeProps, onCleanup, onMount } from "solid-js"
 import { pixelPrefersReducedMotion } from "@dither-ui/kit/engine/pixel.ts"
 import { cn, type StyleProp } from "./lib"
-import "@dither-ui/kit/solid/AnimatedContent.css"
+import "@dither-ui/kit/engine/AnimatedContent.css"
+import { revealOffset } from "@dither-ui/kit/engine/text-motion.ts"
 import { latestEntry } from "@dither-ui/kit/engine/visibility.ts"
 
 export type AnimatedContentProps = {
@@ -32,17 +33,7 @@ export default function AnimatedContent(raw: AnimatedContentProps) {
   let el: HTMLDivElement | undefined
   const [shown, setShown] = createSignal(false)
 
-  /** Offsets are signed: numbers are px; strings pass through as CSS lengths
-   * with the sign flipped for `reverse` (`"4cqh"` → `"-4cqh"`). */
-  function offset(): string {
-    const distance = props.distance
-    if (typeof distance === "number") {
-      return `${distance * (props.reverse ? -1 : 1)}px`
-    }
-    const negative = distance.startsWith("-") !== props.reverse
-    const body = distance.startsWith("-") ? distance.slice(1) : distance
-    return negative ? `-${body}` : body
-  }
+  const offset = () => revealOffset(props.distance, props.reverse)
 
   const hidden = createMemo(() =>
     props.direction === "horizontal" ? `translateX(${offset()})` : `translateY(${offset()})`,

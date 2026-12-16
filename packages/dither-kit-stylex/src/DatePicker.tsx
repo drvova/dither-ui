@@ -1,6 +1,7 @@
 // Generated from @dither-ui/kit/solid/DatePicker.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createMemo, createSignal, mergeProps, Show } from "solid-js"
+import { humanDate } from "@dither-ui/kit/engine/calendar.ts"
 import { cn, type StyleProp } from "./lib"
 import Calendar from "./Calendar"
 import ClickOutside from "./ClickOutside"
@@ -95,13 +96,7 @@ export default function DatePicker(raw: DatePickerProps) {
     if (back) trigger?.focus()
   }
 
-  const human = createMemo(() => {
-    if (!props.modelValue) return ""
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(props.modelValue)) return props.modelValue
-    return new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" }).format(
-      new Date(`${props.modelValue}T00:00:00`),
-    )
-  })
+  const human = createMemo(() => humanDate(props.modelValue ?? ""))
 
   function onSelect(value: string) {
     props.onSelect?.(value)

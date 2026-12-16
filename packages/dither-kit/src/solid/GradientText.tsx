@@ -1,6 +1,6 @@
 import { createMemo, type JSX, mergeProps } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./GradientText.css"
+import "../engine/GradientText.css"
 
 export type GradientTextProps = {
   /** @docs string[] (hex)

@@ -8,13 +8,13 @@ import {
   compileTrack,
   type KeyEasing,
   type Keyframe,
-  keyframeTransform,
+  layerStyle,
   resolveSample,
   sampleKeyframes,
 } from "../engine/keyframes"
 import { cn } from "../tailwind/lib"
 import { STAGE } from "./DitherStage"
-import "./DitherLayer.css"
+import "../engine/DitherLayer.css"
 
 /** What the slot receives: every property resolved to px / degrees, then the moment's shape. */
 export type LayerSlot = {
@@ -80,18 +80,7 @@ export default function DitherLayer(raw: DitherLayerProps) {
   )
   const sample = createMemo(() => sampleKeyframes(track(), time()))
   const resolved = createMemo(() => resolveSample(sample(), box()))
-  const fmt = (n: number) => String(Math.round(n * 1000) / 1000)
-  const style = createMemo(() => {
-    const s: Record<string, string> = {
-      transform: keyframeTransform(sample()),
-      "transform-origin": props.origin,
-      "--layer-p": fmt(sample().progress),
-    }
-    if (sample().numbers.opacity !== undefined) s.opacity = fmt(sample().numbers.opacity)
-    for (const [name, value] of Object.entries(resolved()))
-      s[`--layer-${name}`] = name in sample().lengths ? `${fmt(value)}px` : fmt(value)
-    return s
-  })
+  const style = createMemo(() => layerStyle(sample(), resolved(), props.origin))
   const slotProps = createMemo<LayerSlot>(() => ({
     ...resolved(),
     progress: sample().progress,

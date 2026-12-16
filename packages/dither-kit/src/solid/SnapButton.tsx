@@ -1,5 +1,5 @@
 import { createMemo, createSignal, type JSX, mergeProps, onMount, Show, splitProps } from "solid-js"
-import { rubberband } from "../engine/gesture"
+import { axisPull, type PullAxis, softPull } from "../engine/gesture"
 import { cssColor } from "../engine/palette"
 import { pixelPrefersReducedMotion } from "../engine/pixel"
 import type { PixelColor } from "../engine/pixel"
@@ -10,7 +10,7 @@ type Own = {
   /** Displacement that arms the snap, px.
    * @docs number (px): displacement that arms the snap */
   threshold?: number
-  axis?: "x" | "y" | "both"
+  axis?: PullAxis
   /** @docs PixelColor: armed accent */
   color?: PixelColor
   disabled?: boolean
@@ -47,15 +47,6 @@ export default function SnapButton(raw: SnapButtonProps) {
   const dist = createMemo(() => Math.hypot(dx(), dy()))
   const armed = createMemo(() => dist() >= props.threshold)
 
-  function clampAxis(x: number, y: number): [number, number] {
-    if (props.axis === "x") return [x, 0]
-    if (props.axis === "y") return [0, y]
-    return [x, y]
-  }
-  function soft(v: number) {
-    const limit = props.threshold * 1.5
-    return Math.abs(v) > limit ? Math.sign(v) * (limit + rubberband(Math.abs(v) - limit, limit)) : v
-  }
   function down(e: PointerEvent & { currentTarget: HTMLButtonElement }) {
     if (props.disabled) return
     setDragging(true)
@@ -66,9 +57,9 @@ export default function SnapButton(raw: SnapButtonProps) {
   }
   function move(e: PointerEvent) {
     if (!dragging() || e.pointerId !== pointerId) return
-    const [x, y] = clampAxis(e.clientX - sx, e.clientY - sy)
-    setDx(soft(x))
-    setDy(soft(y))
+    const [x, y] = axisPull(e.clientX - sx, e.clientY - sy, props.axis)
+    setDx(softPull(x, props.threshold))
+    setDy(softPull(y, props.threshold))
   }
   function up(e: PointerEvent) {
     if (!dragging() || e.pointerId !== pointerId) return

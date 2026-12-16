@@ -1,6 +1,7 @@
 // Generated from @dither-ui/kit/solid/LanguageSelect.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createMemo, For, type JSX, mergeProps, splitProps } from "solid-js"
+import { LANGUAGES } from "@dither-ui/kit/engine/choices.ts"
 import { cn, type StyleProp } from "./lib"
 import * as stylex from "@stylexjs/stylex"
 
@@ -37,44 +38,6 @@ const styles = stylex.create({
 /** Language picker over a curated BCP 47 list — native select semantics,
  * label is the human name, value is the tag. An optional "System default"
  * first entry keeps the opt-out one option away. */
-const LANGUAGES: Array<{ code: string; label: string }> = [
-  { code: "en", label: "English" },
-  { code: "en-GB", label: "English (United Kingdom)" },
-  { code: "es", label: "Español" },
-  { code: "fr", label: "Français" },
-  { code: "de", label: "Deutsch" },
-  { code: "it", label: "Italiano" },
-  { code: "pt-BR", label: "Português (Brasil)" },
-  { code: "nl", label: "Nederlands" },
-  { code: "sv", label: "Svenska" },
-  { code: "no", label: "Norsk" },
-  { code: "da", label: "Dansk" },
-  { code: "fi", label: "Suomi" },
-  { code: "pl", label: "Polski" },
-  { code: "cs", label: "Čeština" },
-  { code: "sk", label: "Slovenčina" },
-  { code: "hu", label: "Magyar" },
-  { code: "ro", label: "Română" },
-  { code: "bg", label: "Български" },
-  { code: "el", label: "Ελληνικά" },
-  { code: "tr", label: "Türkçe" },
-  { code: "ru", label: "Русский" },
-  { code: "uk", label: "Українська" },
-  { code: "ar", label: "العربية" },
-  { code: "he", label: "עברית" },
-  { code: "fa", label: "فارسی" },
-  { code: "hi", label: "हिन्दी" },
-  { code: "bn", label: "বাংলা" },
-  { code: "th", label: "ไทย" },
-  { code: "vi", label: "Tiếng Việt" },
-  { code: "id", label: "Bahasa Indonesia" },
-  { code: "ms", label: "Bahasa Melayu" },
-  { code: "ja", label: "日本語" },
-  { code: "ko", label: "한국어" },
-  { code: "zh-CN", label: "中文 (简体)" },
-  { code: "zh-TW", label: "中文 (繁體)" },
-]
-
 type Own = {
   /** @docs string (BCP 47 tag) */
   modelValue?: string

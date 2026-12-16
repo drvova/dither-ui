@@ -1,6 +1,6 @@
 import { createMemo, For, mergeProps } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./TrueFocus.css"
+import "../engine/TrueFocus.css"
 
 export type TrueFocusProps = {
   text?: string

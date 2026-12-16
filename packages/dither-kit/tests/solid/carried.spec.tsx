@@ -40,7 +40,7 @@ import { createCanvasVisibility } from "../../src/solid/runtime/visibility"
 import { world } from "../support/world"
 
 /** A kit file as written (the specs run from the package). */
-const kitFile = (name: string) => readFileSync(join(process.cwd(), "src/solid", name), "utf8")
+const engineFile = (name: string) => readFileSync(join(process.cwd(), "src/engine", name), "utf8")
 
 let w: ReturnType<typeof world>
 beforeEach(() => {
@@ -248,7 +248,7 @@ describe("DitherThumbnail", () => {
   // recessed cover image that wakes on the link's hover (in its stylesheet:
   // a descendant of the hover, which no element's own classes can say), and
   // the Bayer veil that dissolves.
-  const sheet = kitFile("Thumbnail.css")
+  const sheet = engineFile("Thumbnail.css")
   const hover = sheet.slice(sheet.indexOf("@media (hover: hover)"))
   const thumb = (veilCell?: number) => {
     const { container } = render(() => (
@@ -346,7 +346,7 @@ describe("container units in transforms", () => {
   })
 
   it("DitherContainer ships container-relative keyframes with no viewport units", () => {
-    const sheet = kitFile("DitherContainer.css")
+    const sheet = engineFile("DitherContainer.css")
     const start = sheet.indexOf("@keyframes dither-cq-traverse")
     expect(start).toBeGreaterThan(-1)
     const keyframes = sheet.slice(start)

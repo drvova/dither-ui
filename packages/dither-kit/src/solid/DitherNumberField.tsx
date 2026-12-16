@@ -1,4 +1,5 @@
 import { createEffect, createMemo, createSignal, mergeProps, on, onMount } from "solid-js"
+import { snapStep } from "../engine/control-input"
 import { CONTROL, CONTROL_BUTTON } from "../tailwind/control"
 import { cn } from "../tailwind/lib"
 
@@ -31,11 +32,7 @@ export default function DitherNumberField(raw: DitherNumberFieldProps) {
   const atMax = createMemo(() => props.max !== undefined && props.modelValue >= props.max)
 
   function clampStep(raw: number): number {
-    const base = props.min ?? 0
-    let v = base + Math.round((raw - base) / props.step) * props.step
-    if (props.min !== undefined) v = Math.max(props.min, v)
-    if (props.max !== undefined) v = Math.min(props.max, v)
-    return v
+    return snapStep(raw, props.step, props.min ?? 0, props.min, props.max)
   }
 
   function set(raw: number) {

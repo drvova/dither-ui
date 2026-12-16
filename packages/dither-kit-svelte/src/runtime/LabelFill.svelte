@@ -81,12 +81,8 @@
   data-edge={rest.over ? "over" : "replace"}
   data-states={states.length > 1 ? "" : undefined}
   style={css(vars)}
->
-  {#each rest.layers as layer, i (i)}
-    <span
+  >{#each rest.layers as layer, i (i)}<span
       class={cn("dk-label-layer", layer.names)}
       style={css(Object.assign({}, ...states.map((p, n) => layerVars(p.layers[i]!, n))))}
-    ></span>
-  {/each}
-  <span class="dk-label-edge"></span>
-</span>
+    ></span>{/each}<span class="dk-label-edge"></span></span
+>

@@ -1,8 +1,9 @@
 // Generated from @dither-ui/kit/solid/TextType.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createMemo, For, Index, mergeProps, Show } from "solid-js"
+import { TYPE_LEAD, typedLetters } from "@dither-ui/kit/engine/text-motion.ts"
 import { cn, type StyleProp } from "./lib"
-import "@dither-ui/kit/solid/TextType.css"
+import "@dither-ui/kit/engine/TextType.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
@@ -22,41 +23,6 @@ export type TextTypeProps = {
   cursor?: boolean
   class?: string
   xstyle?: StyleProp
-}
-
-/** The wait before the first letter, ms. */
-export const TYPE_LEAD = 300
-/** The wait between a line deleted and the next one's first letter, ms. */
-export const TYPE_GAP = 220
-
-export type Typing = { texts: string[]; typingSpeed: number; deletingSpeed: number; pause: number; loop: boolean }
-
-/** A letter's time on the page, ms into the run after the lead: shown from
- * `from` until `to`. */
-export type TypedLetter = { char: string; from: number; to: number }
-
-/** Every letter of every line with its time on the page, and the run's
- * period: a letter every `typingSpeed`, the line held `pause`, a letter
- * gone every `deletingSpeed` from the end, `TYPE_GAP`, the next line;
- * without a loop the last line stays. */
-export function typedLetters(t: Typing): { lines: TypedLetter[][]; period: number } {
-  const type = Math.max(1, t.typingSpeed)
-  const del = Math.max(1, t.deletingSpeed)
-  const pause = Math.max(0, t.pause)
-  let start = 0
-  const lines = t.texts.map((s, k) => {
-    const chars = [...s]
-    const stays = !t.loop && k === t.texts.length - 1
-    const typed = chars.length * type + pause
-    const line = chars.map((char, j) => ({
-      char,
-      from: start + j * type,
-      to: stays ? Number.POSITIVE_INFINITY : start + typed + (chars.length - 1 - j) * del,
-    }))
-    start += stays ? chars.length * type : chars.length * (type + del) + pause + TYPE_GAP
-    return line
-  })
-  return { lines, period: Math.max(1, start) }
 }
 
 /** Lines typed out, held, deleted and the next typed, in CSS: one clock on

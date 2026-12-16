@@ -2,12 +2,19 @@
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createEffect, createMemo, createSignal, For, mergeProps, on, onCleanup, onMount, Show } from "solid-js"
 import { copyText } from "@dither-ui/kit/engine/copy-text.ts"
+import {
+  balanceKeys,
+  CHANGE_TINT,
+  shortAddress,
+  WALLET_ACTIONS,
+  type WalletAction,
+} from "@dither-ui/kit/engine/wallet.ts"
 import { cssColor } from "@dither-ui/kit/engine/palette.ts"
 import type { PixelColor } from "@dither-ui/kit/engine/pixel.ts"
 import { CONTROL_BUTTON } from "./control"
 import { cn, type StyleProp } from "./lib"
 import { Presence } from "@dither-ui/kit/solid/runtime/presence.tsx"
-import "@dither-ui/kit/solid/WalletCard.css"
+import "@dither-ui/kit/engine/WalletCard.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
@@ -351,10 +358,8 @@ const styles = stylex.create({
   },
 })
 
-/** The change pill's ground: its own colour at this share over the card,
- * light enough that the change, printed in that colour, reads at 4.5:1 in
- * the light theme's deeper swatches. */
-export const CHANGE_TINT = 0.1
+export { CHANGE_TINT }
+export type { WalletAction }
 
 export type WalletAccount = {
   value: string
@@ -365,16 +370,6 @@ export type WalletAccount = {
   change?: number
   color?: PixelColor
 }
-export type WalletAction = "send" | "deposit" | "swap" | "buy"
-
-const ACTIONS: { name: WalletAction; glyph: string; label: string }[] = [
-  { name: "send", glyph: "↑", label: "Send" },
-  { name: "deposit", glyph: "↓", label: "Deposit" },
-  { name: "swap", glyph: "⇄", label: "Swap" },
-  { name: "buy", glyph: "+", label: "Buy" },
-]
-const FMT = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const MASK = "*******"
 
 /** Wallet overview card — the account switcher and search morph open from
  * their triggers (the search panel lists recent queries), the balance
@@ -451,18 +446,12 @@ export default function WalletCard(raw: WalletCardProps) {
 
   const shownBalance = createMemo(() => props.balance ?? account()?.balance ?? 0)
   const change = createMemo(() => props.change ?? account()?.change ?? 0)
-  const digits = createMemo(() =>
-    hidden() ? MASK.split("") : `${props.currency}${FMT.format(shownBalance())}`.split(""),
-  )
-  /** One key a digit: a place whose figure, account or masking changed is a
-   * new element, so it rises in again; the rest stay. Its last character is
-   * the digit. */
-  const digitKeys = createMemo(() => digits().map((c, i) => `${account()?.value}-${hidden()}-${i}-${c}`))
+  /** One key a printed place: a place whose figure, account or masking
+   * changed is a new element, so it rises in again; the rest stay. Its last
+   * character is the figure. */
+  const digitKeys = createMemo(() => balanceKeys(account()?.value, hidden(), props.currency, shownBalance()))
   const changeColor = createMemo(() => cssColor(change() < 0 ? "red" : "green"))
-  const shortAddress = createMemo(() => {
-    const a = account()?.address ?? ""
-    return a.length > 12 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a
-  })
+  const short = createMemo(() => shortAddress(account()?.address ?? ""))
 
   function onOutside(e: PointerEvent) {
     if (root?.contains(e.target as Node)) return
@@ -700,7 +689,7 @@ export default function WalletCard(raw: WalletCardProps) {
           class={cn(CONTROL_BUTTON, styles.button7)}
           onClick={copy}
         >
-          <span>{shortAddress()}</span>
+          <span>{short()}</span>
           <span aria-hidden="true" style={copied() ? { color: cssColor(props.color) } : undefined}>
             {copied() ? "✓" : "⧉"}
           </span>
@@ -708,7 +697,7 @@ export default function WalletCard(raw: WalletCardProps) {
       </div>
 
       <div {...stylex.props(styles.grid)}>
-        <For each={ACTIONS}>
+        <For each={WALLET_ACTIONS}>
           {(a) => (
             <button type="button" class={cn(CONTROL_BUTTON, styles.button8)} onClick={() => props.onAction?.(a.name)}>
               <span aria-hidden="true" {...stylex.props(styles.text11)} style={{ color: cssColor(props.color) }}>

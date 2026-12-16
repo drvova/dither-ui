@@ -1,6 +1,6 @@
 import { createMemo, type JSX, mergeProps } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./StarBorder.css"
+import "../engine/StarBorder.css"
 
 export type StarBorderProps = {
   /** @docs string (hex) */

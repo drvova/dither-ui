@@ -11,21 +11,19 @@ import {
   useContext,
 } from "solid-js"
 import { Portal } from "solid-js/web"
-import { project, velocityFrom, type VelocitySample } from "../engine/gesture"
+import type { VelocitySample } from "../engine/gesture"
+import { drawerAxis, drawerPanelStyle, drawerRelease, type DrawerSide } from "../engine/drawer"
 import { cn } from "../tailwind/lib"
 import FocusScope from "./FocusScope"
 import { Presence } from "./runtime/presence"
-import "./DitherDrawer.css"
+import "../engine/DitherDrawer.css"
 
-export type DrawerSide = "right" | "left" | "bottom"
+export type { DrawerSide }
 
 /** Nested-drawer channel: a child drawer tells its parent (or an app-level
  * DitherDrawerIndent) to push back while it is open. */
 export type DrawerChannel = { notify: (delta: number) => void }
 export const DRAWER_CHANNEL = createContext<DrawerChannel>()
-
-/** Snap points: 0..1 = fraction of viewport height, >1 = px. */
-const resolveSnap = (s: number) => (s <= 1 ? s * window.innerHeight : s)
 
 export type DitherDrawerProps = {
   open: boolean
@@ -90,24 +88,17 @@ export default function DitherDrawer(raw: DitherDrawerProps) {
       { defer: true },
     ),
   )
-  const maxSnapPx = createMemo(() => (hasSnaps() ? Math.max(...props.snapPoints!.map(resolveSnap)) : 0))
-  const activeSnapPx = createMemo(() => (hasSnaps() ? resolveSnap(activeSnap()) : 0))
-  /** Resting translateY for the current snap: hide everything below it. */
-  const snapBase = createMemo(() => (hasSnaps() ? maxSnapPx() - activeSnapPx() : 0))
-
   function setSnap(s: number) {
     setInternalSnap(s)
     props.onUpdateSnapPoint?.(s)
   }
 
   // --- swipe: read as it is let go, momentum projected -----------------------
-  const axis = createMemo(() => (props.side === "bottom" ? "y" : "x"))
-  const dismissSign = createMemo(() => (props.side === "left" ? -1 : 1))
   let swiping = false
   let start = 0
   let samples: VelocitySample[] = []
 
-  const pos = (e: PointerEvent) => (axis() === "y" ? e.clientY : e.clientX)
+  const pos = (e: PointerEvent) => (drawerAxis(props.side) === "y" ? e.clientY : e.clientX)
 
   function onDown(e: PointerEvent) {
     if (!props.swipe || childOpen() > 0) return
@@ -129,27 +120,18 @@ export default function DitherDrawer(raw: DitherDrawerProps) {
     if (!swiping) return
     swiping = false
     const panel = panelRef
-    const size = panel ? (axis() === "y" ? panel.offsetHeight : panel.offsetWidth) : 320
-    const v = velocityFrom(samples) * dismissSign()
-    // how far toward dismissal it went, and where its momentum carries it
-    const travelled = (pos(e) - start) * dismissSign()
-    const projected = travelled + project(v)
-
-    if (hasSnaps()) {
-      // Projected visible height picks the snap; below half the smallest = dismiss.
-      const projectedVisible = activeSnapPx() - projected
-      const snaps = props.snapPoints!
-      const smallest = Math.min(...snaps.map(resolveSnap))
-      if (projectedVisible < smallest * 0.5) return props.onClose?.()
-      setSnap(
-        snaps.reduce((a, b) =>
-          Math.abs(resolveSnap(b) - projectedVisible) < Math.abs(resolveSnap(a) - projectedVisible) ? b : a,
-        ),
-      )
-      return
-    }
-    // Velocity sign decides on a flick; projection decides on a slow swipe.
-    if (travelled > 0 && (v > 500 || (projected > size * 0.5 && v > -100))) props.onClose?.()
+    const size = panel ? (drawerAxis(props.side) === "y" ? panel.offsetHeight : panel.offsetWidth) : 320
+    const end = drawerRelease({
+      side: props.side,
+      start,
+      end: pos(e),
+      samples,
+      size,
+      snaps: hasSnaps() ? props.snapPoints! : null,
+      snap: activeSnap(),
+    })
+    if (end === "close") props.onClose?.()
+    else if (end !== "stay") setSnap(end.snap)
   }
   function onKeyDown(e: KeyboardEvent) {
     if (e.key !== "Escape" && e.key !== "Esc") return
@@ -157,16 +139,14 @@ export default function DitherDrawer(raw: DitherDrawerProps) {
     props.onClose?.()
   }
 
-  const panelStyle = createMemo<JSX.CSSProperties>(() => {
-    if (childOpen() > 0) {
-      const push = props.side === "bottom" ? "translateY(10px)" : `translateX(${12 * dismissSign()}px)`
-      return { transform: `${push} scale(0.97)`, filter: "brightness(0.75)" }
-    }
-    if (!hasSnaps()) return {}
-    // the resting snap: everything below it hidden, moved there by the
-    // panel's transition
-    return { height: `${maxSnapPx()}px`, transform: snapBase() ? `translateY(${snapBase()}px)` : undefined }
-  })
+  const panelStyle = createMemo<JSX.CSSProperties>(() =>
+    drawerPanelStyle({
+      side: props.side,
+      pushed: childOpen() > 0,
+      snaps: hasSnaps() ? props.snapPoints! : null,
+      snap: activeSnap(),
+    }),
+  )
 
   /** The panel hears its keys and pointers on itself, never through Solid's
    * delegation, which carries an event out of a portal into the tree that

@@ -106,7 +106,3 @@ export function PlotFrame(props: { chart: Plotted; children: JSX.Element; marks?
     </g>
   )
 }
-
-/** A value as a mark shows it. */
-export const spokenValue = (v: unknown) =>
-  typeof v === "number" ? v.toLocaleString("en-US", { maximumFractionDigits: 2 }) : String(v ?? "")

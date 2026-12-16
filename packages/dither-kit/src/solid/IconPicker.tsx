@@ -1,5 +1,6 @@
 import { createMemo, createSignal, For, mergeProps, Show } from "solid-js"
 import { ICONS } from "../engine/icons"
+import { filterByQuery } from "../engine/pick"
 import { cn } from "../tailwind/lib"
 import Icon from "./Icon"
 
@@ -26,10 +27,7 @@ export default function IconPicker(raw: IconPickerProps) {
 
   const [query, setQuery] = createSignal("")
 
-  const filtered = createMemo(() => {
-    const q = query().trim().toLowerCase()
-    return q === "" ? names : names.filter((n) => n.toLowerCase().includes(q))
-  })
+  const filtered = createMemo(() => filterByQuery(names, query(), (n) => n))
 
   return (
     <div

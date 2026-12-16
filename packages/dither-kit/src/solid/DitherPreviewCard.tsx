@@ -1,6 +1,6 @@
 import { createSignal, type JSX, mergeProps, onCleanup } from "solid-js"
 import { Presence } from "./runtime/presence"
-import "./DitherPreviewCard.css"
+import "../engine/DitherPreviewCard.css"
 
 export type DitherPreviewCardProps = {
   delay?: number

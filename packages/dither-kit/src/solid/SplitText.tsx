@@ -1,6 +1,6 @@
 import { createMemo, For, mergeProps } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./SplitText.css"
+import "../engine/SplitText.css"
 
 export type SplitTextProps = {
   text?: string

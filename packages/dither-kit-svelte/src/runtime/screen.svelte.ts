@@ -4,6 +4,7 @@
 // the Bayer matrix.
 
 import { getContext, setContext, type Snippet } from "svelte"
+import { resolveMatrix, type DitherMatrix, type VariantInput } from "@dither-ui/kit/engine/dither-paint.ts"
 import { screenMatrix, type ScreenKind } from "@dither-ui/kit/engine/pixel.ts"
 
 /** What `DitherScreen` takes. */
@@ -34,4 +35,21 @@ export function useDitherMatrix(seed: () => number | undefined): () => number[][
   const screen = useScreen()
   const matrix = $derived(screenMatrix(screen?.() ?? "bayer", seed()))
   return () => matrix
+}
+
+/** A fill that carries a label (button, badge, toggle) keeps the Bayer
+ * matrix under any screen: its label's ink is chosen for that even spread
+ * (`labelFill`, read over the Bayer cells), which a coarse screen breaks
+ * into stripes or dots under the letters. Seeded as ever. */
+export function useLabelMatrix(seed: () => number | undefined): () => number[][] {
+  const matrix = $derived(screenMatrix("bayer", seed()))
+  return () => matrix
+}
+
+/** A chart's: a series' matrix from its variant. Under a screen, the screen
+ * seeded by a numeric variant; else the variant's own (`resolveMatrix`). */
+export function useVariantMatrix(): (variant: VariantInput) => DitherMatrix {
+  const screen = useScreen()
+  return (variant) =>
+    screen ? screenMatrix(screen(), typeof variant === "number" ? variant : undefined) : resolveMatrix(variant)
 }

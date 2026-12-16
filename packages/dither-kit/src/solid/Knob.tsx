@@ -1,5 +1,6 @@
 import { createMemo, mergeProps, onCleanup } from "solid-js"
 import { cn } from "../tailwind/lib"
+import { snapStep } from "../engine/control-input"
 import { sliderKeys } from "../engine/keys"
 
 export type KnobProps = {
@@ -26,8 +27,7 @@ export default function Knob(raw: KnobProps) {
   const props = mergeProps({ modelValue: 50, min: 0, max: 100, step: 1, size: 72, disabled: false, label: "Knob" }, raw)
 
   function clampSnap(next: number): number {
-    const snapped = Math.round(next / props.step) * props.step
-    return Math.min(props.max, Math.max(props.min, snapped))
+    return snapStep(next, props.step, undefined, props.min, props.max)
   }
 
   const ratio = createMemo(() => {

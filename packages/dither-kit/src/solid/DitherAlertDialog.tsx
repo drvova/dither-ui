@@ -5,7 +5,7 @@ import { CONTROL_BUTTON } from "../tailwind/control"
 import { cn } from "../tailwind/lib"
 import DitherButton from "./DitherButton"
 import { Presence } from "./runtime/presence"
-import "./DitherAlertDialog.css"
+import "../engine/DitherAlertDialog.css"
 
 export type DitherAlertDialogProps = {
   open: boolean

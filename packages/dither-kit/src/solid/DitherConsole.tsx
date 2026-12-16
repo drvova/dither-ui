@@ -1,8 +1,8 @@
 import { children, createEffect, createMemo, Index, type JSX, mergeProps, on, onMount, Show } from "solid-js"
+import { CONSOLE_INK, type ConsoleLevel, type ConsoleLine } from "../engine/console"
 import { cn } from "../tailwind/lib"
 
-export type ConsoleLevel = "info" | "success" | "warn" | "error"
-export type ConsoleLine = { text: string; level?: ConsoleLevel; at?: string }
+export type { ConsoleLevel, ConsoleLine }
 
 /** Monospace log surface — level-tinted lines, an optional blinking caret,
  * and follow mode that keeps the newest line in view. */
@@ -22,13 +22,6 @@ export type DitherConsoleProps = {
   /** Controls at the end of the title bar.
    * @docs JSX.Element (right side of the header) */
   actions?: JSX.Element
-}
-
-const LEVEL_VAR: Record<ConsoleLevel, string> = {
-  info: "var(--muted-foreground)",
-  success: "var(--swatch-green, currentColor)",
-  warn: "var(--swatch-orange, currentColor)",
-  error: "var(--swatch-red, currentColor)",
 }
 
 const NO_LINES: (string | ConsoleLine)[] = []
@@ -81,7 +74,7 @@ export default function DitherConsole(raw: DitherConsoleProps) {
               <Show when={l().at}>
                 <span class="shrink-0 text-muted-foreground tabular-nums">{l().at}</span>
               </Show>
-              <span style={{ color: LEVEL_VAR[l().level ?? "info"] }}>{l().text}</span>
+              <span style={{ color: CONSOLE_INK[l().level ?? "info"] }}>{l().text}</span>
             </p>
           )}
         </Index>

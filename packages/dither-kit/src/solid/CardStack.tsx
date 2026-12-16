@@ -1,8 +1,8 @@
 import { createMemo, createSignal, For, type JSX, mergeProps } from "solid-js"
-import { project, velocityFrom, type VelocitySample } from "../engine/gesture"
+import { pushSample, swipeAway, type VelocitySample } from "../engine/gesture"
 import { pixelPrefersReducedMotion } from "../engine/pixel"
 import { cn } from "../tailwind/lib"
-import "./CardStack.css"
+import "../engine/CardStack.css"
 
 export type CardStackProps<T> = {
   /** @docs T[]: cycled forever
@@ -51,18 +51,17 @@ export default function CardStack<T>(raw: CardStackProps<T>) {
   }
   function move(e: PointerEvent) {
     if (e.pointerId !== pointerId) return
-    samples.push({ t: e.timeStamp, p: e.clientX })
-    if (samples.length > 6) samples.shift()
+    pushSample(samples, e.timeStamp, e.clientX)
   }
   /** Let go: where the swipe would carry the card decides whether it flies. */
   function up(e: PointerEvent) {
     if (e.pointerId !== pointerId) return
     pointerId = -1
     const w = el?.offsetWidth ?? 300
-    const destination = e.clientX - startX + project(velocityFrom(samples))
-    if (Math.abs(destination) <= w * 0.5) return
+    const way = swipeAway(e.clientX - startX, samples, w)
+    if (!way) return
     if (pixelPrefersReducedMotion()) return advance()
-    setFlying(destination < 0 ? "left" : "right")
+    setFlying(way)
   }
   function advance() {
     setIndex((index() + 1) % props.items.length)

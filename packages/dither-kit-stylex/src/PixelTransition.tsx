@@ -1,8 +1,9 @@
 // Generated from @dither-ui/kit/solid/PixelTransition.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createMemo, Index, type JSX, mergeProps } from "solid-js"
+import { dissolveDelays } from "@dither-ui/kit/engine/effect-motion.ts"
 import { cn, type StyleProp } from "./lib"
-import "@dither-ui/kit/solid/PixelTransition.css"
+import "@dither-ui/kit/engine/PixelTransition.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
@@ -21,17 +22,9 @@ export type PixelTransitionProps = {
   children?: JSX.Element
 }
 
-// Deterministic per-cell delay so the dissolve order is stable.
-function seeded(i: number) {
-  const s = Math.sin(i * 43.21) * 1000
-  return s - Math.floor(s)
-}
-
 export default function PixelTransition(raw: PixelTransitionProps) {
   const props = mergeProps({ rows: 6, cols: 10, color: "#111318" }, raw)
-  const cells = createMemo(() =>
-    Array.from({ length: Math.max(1, props.rows * props.cols) }, (_, i) => seeded(i) * 300),
-  )
+  const cells = createMemo(() => dissolveDelays(props.rows * props.cols))
 
   return (
     <div class={cn([styles.frame, "dither-pixeltrans"], props.xstyle, props.class)}>

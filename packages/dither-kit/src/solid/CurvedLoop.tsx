@@ -3,7 +3,7 @@ import { directedTime, isDirected, onSeek } from "../engine/clock"
 import { pixelPrefersReducedMotion } from "../engine/pixel"
 import { cn } from "../tailwind/lib"
 import { createInviewLoop } from "./runtime/in-view"
-import "./CurvedLoop.css"
+import "../engine/CurvedLoop.css"
 
 export type CurvedLoopProps = {
   /** @default "DITHER UI · CANVAS + BAYER ·" */

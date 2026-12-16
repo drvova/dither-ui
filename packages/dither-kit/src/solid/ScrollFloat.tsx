@@ -1,6 +1,6 @@
 import { createMemo, Index, mergeProps } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./ScrollFloat.css"
+import "../engine/ScrollFloat.css"
 
 export type ScrollFloatProps = {
   /** @default required */

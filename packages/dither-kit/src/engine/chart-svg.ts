@@ -7,7 +7,7 @@
 // draw in a viewBox of the raster's cells, scaled to the plot the way the
 // canvas was (`preserveAspectRatio="none"`, crisp), so a server render
 // shows the chart with no script and no canvas. Motion is
-// the stylesheet's (`solid/chart.css`): the entrance, the hover lift, the
+// the stylesheet's (`engine/chart.css`): the entrance, the hover lift, the
 // pie's pop, the sparkles' twinkle; `cssEasing` writes the chart's easing
 // for it.
 

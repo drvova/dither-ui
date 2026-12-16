@@ -17,7 +17,7 @@ import {
 import { ChartLayers } from "./runtime/chart-layer"
 import { CommonChartContext } from "@dither-ui/kit/solid/runtime/common-context.ts"
 import { useChartDimensions } from "@dither-ui/kit/solid/runtime/use-chart-dimensions.ts"
-import "@dither-ui/kit/solid/chart.css"
+import "@dither-ui/kit/engine/chart.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({

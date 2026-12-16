@@ -4,7 +4,7 @@ import { createMemo, Index, mergeProps, onCleanup, onMount } from "solid-js"
 import { pixelPrefersReducedMotion } from "@dither-ui/kit/engine/pixel.ts"
 import { cn, type StyleProp } from "./lib"
 import { createInviewLoop } from "@dither-ui/kit/solid/runtime/in-view.ts"
-import "@dither-ui/kit/solid/TextPressure.css"
+import "@dither-ui/kit/engine/TextPressure.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({

@@ -2,7 +2,7 @@ import { createUniqueId, For, type JSX, mergeProps, Show } from "solid-js"
 import { cssColor } from "../engine/palette"
 import type { PixelColor } from "../engine/pixel"
 import { cn } from "../tailwind/lib"
-import "./BouncyAccordion.css"
+import "../engine/BouncyAccordion.css"
 
 export type BouncyItem = {
   value: string

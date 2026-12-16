@@ -1,10 +1,11 @@
 // Generated from @dither-ui/kit/solid/WheelPicker.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createEffect, createMemo, createSignal, For, mergeProps, on, onCleanup, onMount } from "solid-js"
+import { WHEEL_ITEM, wheelIndex, wheelKey } from "@dither-ui/kit/engine/effect-motion.ts"
 import { cssColor } from "@dither-ui/kit/engine/palette.ts"
 import type { PixelColor } from "@dither-ui/kit/engine/pixel.ts"
 import { cn, type StyleProp } from "./lib"
-import "@dither-ui/kit/solid/WheelPicker.css"
+import "@dither-ui/kit/engine/WheelPicker.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
@@ -48,8 +49,6 @@ const styles = stylex.create({
 
 export type WheelOption = string | { value: string; label: string }
 
-const ITEM = 28
-
 export type WheelPickerProps = {
   /** @docs (string | { value, label })[] */
   options: WheelOption[]
@@ -85,14 +84,13 @@ export default function WheelPicker(raw: WheelPickerProps) {
 
   const opts = createMemo(() => props.options.map((o) => (typeof o === "string" ? { value: o, label: o } : o)))
   const rowCount = createMemo(() => Math.max(3, props.rows | 1))
-  const clampIndex = (i: number) => Math.max(0, Math.min(opts().length - 1, i))
-  const index = createMemo(() => clampIndex(Math.round(st() / ITEM)))
+  const index = createMemo(() => wheelIndex(st(), opts().length))
 
   function commit() {
     const el = scroller
     if (!el) return
-    const i = clampIndex(Math.round(el.scrollTop / ITEM))
-    if (Math.abs(el.scrollTop - i * ITEM) > 1) el.scrollTo({ top: i * ITEM })
+    const i = wheelIndex(el.scrollTop, opts().length)
+    if (Math.abs(el.scrollTop - i * WHEEL_ITEM) > 1) el.scrollTo({ top: i * WHEEL_ITEM })
     const v = opts()[i]?.value
     if (v !== undefined && v !== props.modelValue) props.onUpdateModelValue?.(v)
   }
@@ -106,25 +104,16 @@ export default function WheelPicker(raw: WheelPickerProps) {
   function go(i: number) {
     const el = scroller
     if (!el) return
-    const j = clampIndex(i)
-    el.scrollTo({ top: j * ITEM })
+    const j = Math.max(0, Math.min(opts().length - 1, i))
+    el.scrollTo({ top: j * WHEEL_ITEM })
     const v = opts()[j]?.value
     if (v !== undefined && v !== props.modelValue) props.onUpdateModelValue?.(v)
   }
   function onKeydown(e: KeyboardEvent) {
-    const step = ({ ArrowUp: -1, ArrowDown: 1, PageUp: -5, PageDown: 5 } as Record<string, number>)[e.key]
-    if (step !== undefined) {
-      e.preventDefault()
-      go(index() + step)
-      return
-    }
-    if (e.key === "Home") {
-      e.preventDefault()
-      go(0)
-    } else if (e.key === "End") {
-      e.preventDefault()
-      go(opts().length - 1)
-    }
+    const next = wheelKey(e.key, index(), opts().length)
+    if (next === null) return
+    e.preventDefault()
+    go(next)
   }
   const indexOfValue = (v: string | undefined) => opts().findIndex((o) => o.value === v)
   onMount(() => {
@@ -133,7 +122,7 @@ export default function WheelPicker(raw: WheelPickerProps) {
       on(
         () => indexOfValue(props.modelValue),
         (i) => {
-          if (i >= 0 && i !== index()) scroller?.scrollTo({ top: i * ITEM })
+          if (i >= 0 && i !== index()) scroller?.scrollTo({ top: i * WHEEL_ITEM })
         },
         { defer: true },
       ),
@@ -141,7 +130,7 @@ export default function WheelPicker(raw: WheelPickerProps) {
     const el = scroller
     if (!el) return
     // where the value stands, at once: the wheel glides only to a new notch
-    el.scrollTop = Math.max(0, indexOfValue(props.modelValue)) * ITEM
+    el.scrollTop = Math.max(0, indexOfValue(props.modelValue)) * WHEEL_ITEM
     setSt(el.scrollTop)
     setReady(true)
   })
@@ -161,8 +150,8 @@ export default function WheelPicker(raw: WheelPickerProps) {
         aria-valuetext={opts()[index()]?.label}
         class={cn(styles.box, "dk-wheel")}
         style={{
-          height: `${rowCount() * ITEM}px`,
-          "padding-block": `${((rowCount() - 1) / 2) * ITEM}px`,
+          height: `${rowCount() * WHEEL_ITEM}px`,
+          "padding-block": `${((rowCount() - 1) / 2) * WHEEL_ITEM}px`,
           "--dk-wheel-d": String((rowCount() + 1) / 2),
         }}
         onScroll={onScroll}

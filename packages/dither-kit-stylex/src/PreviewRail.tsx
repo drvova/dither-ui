@@ -1,6 +1,7 @@
 // Generated from @dither-ui/kit/solid/PreviewRail.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createMemo, createSignal, For, type JSX, mergeProps, Show } from "solid-js"
+import { nearestTick, railTickWidth } from "@dither-ui/kit/engine/navigation.ts"
 import { cssColor } from "@dither-ui/kit/engine/palette.ts"
 import { type PixelColor, pixelPrefersReducedMotion } from "@dither-ui/kit/engine/pixel.ts"
 import { POPOVER } from "./control"
@@ -108,30 +109,21 @@ export default function PreviewRail(raw: PreviewRailProps) {
     return b ? b.offsetTop + b.offsetHeight / 2 : null
   }
   const widthOf = (i: number) => {
-    const rest = props.items[i]?.value === props.modelValue ? 16 : 10
     const at = py()
-    if (at === null || (still ??= pixelPrefersReducedMotion())) return rest
-    const c = centerOf(i)
-    const w = c === null ? 0 : Math.max(0, 1 - Math.abs(at - c) / props.range)
-    return rest + 16 * w
+    return railTickWidth(
+      props.items[i]?.value === props.modelValue,
+      at === null || (still ??= pixelPrefersReducedMotion()) ? null : { at, center: centerOf(i), range: props.range },
+    )
   }
   const previewIndex = createMemo(() => {
     const focused = focusIndex()
     if (focused !== null) return focused
     const at = py()
     if (at === null) return null
-    let best: number | null = null
-    let bd = Infinity
-    for (let i = 0; i < props.items.length; i++) {
-      const c = centerOf(i)
-      if (c === null) continue
-      const d = Math.abs(at - c)
-      if (d < bd) {
-        bd = d
-        best = i
-      }
-    }
-    return best
+    return nearestTick(
+      at,
+      props.items.map((_, i) => centerOf(i)),
+    )
   })
   const preview = createMemo(() => {
     const i = previewIndex()

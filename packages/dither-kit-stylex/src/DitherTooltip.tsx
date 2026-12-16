@@ -2,7 +2,7 @@
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createSignal, type JSX, mergeProps, onCleanup } from "solid-js"
 import { Presence } from "@dither-ui/kit/solid/runtime/presence.tsx"
-import "@dither-ui/kit/solid/DitherTooltip.css"
+import "@dither-ui/kit/engine/DitherTooltip.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({

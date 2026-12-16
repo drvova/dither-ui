@@ -1,34 +1,8 @@
 import { createEffect, createSignal, For, mergeProps, on, onCleanup, onMount } from "solid-js"
-import { BAYER4, fillOf, type PixelColor } from "../engine/pixel"
-import { cellCanvas } from "../engine/raster"
+import { paintNavUnderline } from "../engine/navigation"
+import type { PixelColor } from "../engine/pixel"
 
 export type NavMenuItem = { label: string; href?: string }
-
-const CELL = 2
-
-/** Paint the 2px underline — the same horizontal dither ramp as DitherTabs. */
-function paintUnderline(
-  canvas: HTMLCanvasElement,
-  width: number,
-  color: PixelColor,
-  matrix: number[][] = BAYER4,
-): void {
-  const ctx = canvas.getContext("2d", { willReadFrequently: true })
-  if (!ctx || width <= 0) return
-  const cols = Math.max(4, Math.round(width / CELL))
-  canvas.width = cols
-  canvas.height = 1
-  const fill = fillOf(color)
-  const px = cellCanvas(ctx, cols, 1)
-  for (let x = 0; x < cols; x++) {
-    const density = (x + 0.5) / cols
-    const lit = density > matrix[0][x & 3]
-    const alpha = lit ? 0.35 + 0.65 * density : 0.12 * density
-    if (alpha <= 0.004) continue
-    px.cell(x, 0, fill, alpha)
-  }
-  px.flush()
-}
 
 export type DitherNavMenuProps = {
   /** @docs { label: string; href?: string }[] */
@@ -52,7 +26,7 @@ export default function DitherNavMenu(raw: DitherNavMenuProps) {
     const active = itemRefs[props.items.findIndex((it) => it.label === props.modelValue)]
     if (!active) return
     setUnderline({ left: active.offsetLeft, width: active.offsetWidth })
-    if (canvas) paintUnderline(canvas, active.offsetWidth, props.color)
+    if (canvas) paintNavUnderline(canvas, active.offsetWidth, props.color)
   }
 
   let ro: ResizeObserver | null = null

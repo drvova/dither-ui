@@ -1,8 +1,9 @@
 // Generated from @dither-ui/kit/solid/Shuffle.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createMemo, For, mergeProps, Show } from "solid-js"
+import { shuffleSeed } from "@dither-ui/kit/engine/text-motion.ts"
 import { cn, type StyleProp } from "./lib"
-import "@dither-ui/kit/solid/Shuffle.css"
+import "@dither-ui/kit/engine/Shuffle.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
@@ -21,21 +22,15 @@ export type ShuffleProps = {
   xstyle?: StyleProp
 }
 
-// Deterministic per-character random offset so the shuffle is stable per render.
-function seeded(i: number, salt: number) {
-  const s = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453
-  return s - Math.floor(s)
-}
-
 export default function Shuffle(raw: ShuffleProps) {
   const props = mergeProps({ text: "Shuffle in", stagger: 55, duration: 650 }, raw)
 
   const chars = createMemo(() =>
     [...props.text].map((ch, i) => ({
       ch: ch === " " ? " " : ch,
-      dx: (seeded(i, 1) - 0.5) * 2, // -1..1 em
-      dy: (seeded(i, 2) - 0.5) * 1.4,
-      rot: (seeded(i, 3) - 0.5) * 40,
+      dx: (shuffleSeed(i, 1) - 0.5) * 2, // -1..1 em
+      dy: (shuffleSeed(i, 2) - 0.5) * 1.4,
+      rot: (shuffleSeed(i, 3) - 0.5) * 40,
     })),
   )
   const runKey = createMemo(() => `${props.text}-${props.replayToken ?? 0}`)

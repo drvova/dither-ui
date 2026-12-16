@@ -1,6 +1,6 @@
 import { createSignal, type JSX, mergeProps, onCleanup } from "solid-js"
 import { Presence } from "./runtime/presence"
-import "./DitherTooltip.css"
+import "../engine/DitherTooltip.css"
 
 export type DitherTooltipProps = {
   text: string

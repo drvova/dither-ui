@@ -25,7 +25,7 @@ function same(a: unknown, b: unknown): boolean {
 
 /** Runs `fn` when what `track` reads comes to a new value, never on the
  * first run: a source told it changed to the value it had is no change. */
-function onChange(track: () => unknown, fn: () => void): void {
+export function onChange(track: () => unknown, fn: () => void): void {
   let first = true
   let last: unknown
   $effect(() => {

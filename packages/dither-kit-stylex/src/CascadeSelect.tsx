@@ -1,6 +1,7 @@
 // Generated from @dither-ui/kit/solid/CascadeSelect.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createEffect, createMemo, createSignal, For, mergeProps, on, Show } from "solid-js"
+import { type CascadeNode, cascadeDepth, cascadeLevel, cascadePick } from "@dither-ui/kit/engine/pick.ts"
 import { cn, type StyleProp } from "./lib"
 import * as stylex from "@stylexjs/stylex"
 
@@ -40,10 +41,6 @@ const styles = stylex.create({
  * options come from the tree under the current path. Changing a parent
  * truncates the deeper segments (the classic cascade rule). The model is the
  * chosen path — one string per level, deeper entries cleared on change. */
-interface CascadeNode {
-  value: string
-  children?: CascadeNode[]
-}
 
 export type CascadeSelectProps = {
   /** @docs { value, children? }[] */
@@ -75,28 +72,13 @@ export default function CascadeSelect(raw: CascadeSelectProps) {
     ),
   )
 
-  function nodesAt(depth: number): CascadeNode[] {
-    let level = props.tree
-    for (let d = 0; d < depth; d++) {
-      const chosen = path()[d]
-      const node = level.find((n) => n.value === chosen)
-      if (!node?.children) return []
-      level = node.children
-    }
-    return level
-  }
-
-  const activeDepth = createMemo(() => {
-    let depth = 0
-    while (nodesAt(depth).length > 0 && depth < 12) depth++
-    return depth
-  })
+  const nodesAt = (depth: number) => cascadeLevel(props.tree, path(), depth)
+  const activeDepth = createMemo(() => cascadeDepth(props.tree, path()))
   /** The levels on show, counted from one as the labels count them. */
   const depths = createMemo(() => Array.from({ length: activeDepth() }, (_, i) => i + 1))
 
   function onChange(depth: number, chosen: string) {
-    const next = path().slice(0, depth)
-    next[depth] = chosen
+    const next = cascadePick(path(), depth, chosen)
     setPath(next)
     props.onUpdateModelValue?.(next)
   }

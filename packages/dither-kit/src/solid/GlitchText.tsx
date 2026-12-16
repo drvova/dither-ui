@@ -1,6 +1,6 @@
 import { createMemo, mergeProps } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./GlitchText.css"
+import "../engine/GlitchText.css"
 
 export type GlitchTextProps = {
   text?: string

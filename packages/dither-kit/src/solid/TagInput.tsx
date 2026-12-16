@@ -1,4 +1,5 @@
 import { createSignal, Index, mergeProps, Show } from "solid-js"
+import { commitTag } from "../engine/pick"
 import { cn } from "../tailwind/lib"
 import Icon from "./Icon"
 
@@ -22,15 +23,10 @@ export default function TagInput(raw: TagInputProps) {
   const [draft, setDraft] = createSignal("")
 
   function add(text: string) {
-    const tag = text.trim()
-    if (!tag || props.disabled) return
-    const current = props.modelValue ?? []
-    if (current.length >= props.max) return
-    if (current.some((t) => t.toLowerCase() === tag.toLowerCase())) {
-      setDraft("")
-      return
-    }
-    props.onUpdateModelValue?.([...current, tag])
+    if (props.disabled) return
+    const next = commitTag(props.modelValue ?? [], text, props.max)
+    if (next === null) return
+    if (next !== "clear") props.onUpdateModelValue?.(next)
     setDraft("")
   }
 

@@ -1,6 +1,6 @@
 import { createMemo, Index, mergeProps } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./ScrollReveal.css"
+import "../engine/ScrollReveal.css"
 
 export type ScrollRevealProps = {
   /** @default required */

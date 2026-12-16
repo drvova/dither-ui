@@ -1,6 +1,7 @@
 // Generated from @dither-ui/kit/solid/GooeyMenu.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createUniqueId, For, mergeProps } from "solid-js"
+import { type GooDirection, gooOffset } from "@dither-ui/kit/engine/effect-motion.ts"
 import { cssColor } from "@dither-ui/kit/engine/palette.ts"
 import type { PixelColor } from "@dither-ui/kit/engine/pixel.ts"
 import { CONTROL_BUTTON } from "./control"
@@ -66,7 +67,7 @@ export type GooeyMenuProps = {
    * @docs boolean (with onUpdateModelValue): expanded */
   modelValue?: boolean
   onUpdateModelValue?: (open: boolean) => void
-  direction?: "up" | "down" | "left" | "right"
+  direction?: GooDirection
   /** Gap between item centers, px.
    * @docs number (px): gap between item centers */
   spacing?: number
@@ -75,13 +76,6 @@ export type GooeyMenuProps = {
   label?: string
   class?: string
   xstyle?: StyleProp
-}
-
-const VEC: Record<"up" | "down" | "left" | "right", [number, number]> = {
-  up: [0, -1],
-  down: [0, 1],
-  left: [-1, 0],
-  right: [1, 0],
 }
 
 /** The matrix's `mode`, carried beside it (the element's own
@@ -96,12 +90,7 @@ export default function GooeyMenu(raw: GooeyMenuProps) {
 
   // The filter's id, one a menu: the same on the server and in the page.
   const id = `dk-goo-${createUniqueId()}`
-  const offset = (i: number) => {
-    if (!props.modelValue) return "translate(0px, 0px)"
-    const [vx, vy] = VEC[props.direction]
-    const d = props.spacing * (i + 1)
-    return `translate(${vx * d}px, ${vy * d}px)`
-  }
+  const offset = (i: number) => gooOffset(i, props.modelValue, props.direction, props.spacing)
   function pick(value: string) {
     props.onSelect?.(value)
     props.onUpdateModelValue?.(false)

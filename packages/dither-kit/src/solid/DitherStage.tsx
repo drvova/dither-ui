@@ -17,12 +17,11 @@ import {
 } from "solid-js"
 import { Dynamic } from "solid-js/web"
 import { directedTime, isDirected, onSeek } from "../engine/clock"
-import type { CqBox } from "../engine/keyframes"
+import { type CqBox, stageFrame, stageState, stageStep, stageTime } from "../engine/keyframes"
 import { pixelPrefersReducedMotion } from "../engine/pixel"
-import { frameIndex } from "../engine/timing"
 import { cn } from "../tailwind/lib"
 import { createInviewLoop } from "./runtime/in-view"
-import "./DitherStage.css"
+import "../engine/DitherStage.css"
 
 /** What layers read from their stage: the moment, the measured box, and
  * whether motion is reduced (every layer then sits at its settled end). */
@@ -73,23 +72,17 @@ export default function DitherStage(raw: DitherStageProps) {
   let lastFrame = -1
   let ro: ResizeObserver | null = null
 
-  const wrap = (t: number): number =>
-    props.duration && props.duration > 0 ? ((t % props.duration) + props.duration) % props.duration : t
-  const time = createMemo(() => {
-    const ms = moment()
-    return wrap(ms === null ? own() : (ms / 1000) * props.speed)
-  })
+  const time = createMemo(() => stageTime(own(), moment(), props.speed, props.duration))
 
   function frame(now: number): void {
     raf = 0
     if (props.paused || isDirected()) return
     const fps = props.frameRate
-    const cap = fps > 0 ? Math.max(0.1, 2 / fps) : 0.1
-    const dt = last ? Math.min(cap, (now - last) / 1000) : 0
+    const dt = stageStep(now, last, fps)
     last = now
     elapsed += dt * props.speed
     // Stop-motion holds the written moment between boundaries; the clock keeps counting.
-    const idx = fps > 0 ? frameIndex(elapsed * 1000, fps) : -1
+    const idx = stageFrame(elapsed, fps)
     if (fps <= 0 || idx !== lastFrame) {
       lastFrame = idx
       setOwn(elapsed)
@@ -158,9 +151,7 @@ export default function DitherStage(raw: DitherStageProps) {
     })
   })
 
-  const state = createMemo(() =>
-    reduced() ? "still" : props.paused ? "paused" : moment() !== null ? "directed" : "playing",
-  )
+  const state = createMemo(() => stageState(reduced(), props.paused, moment() !== null))
   const style = createMemo<JSX.CSSProperties>(() => ({
     "container-type": "size",
     "container-name": "stage",

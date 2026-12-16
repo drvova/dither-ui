@@ -1,6 +1,6 @@
 import { createMemo, For, mergeProps, Show } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./FallingText.css"
+import "../engine/FallingText.css"
 
 export type FallingTextProps = {
   text?: string

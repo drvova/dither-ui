@@ -1,7 +1,7 @@
 // Generated from @dither-ui/kit/solid/HotkeyInput.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { mergeProps, splitProps } from "solid-js"
-import { isTab } from "@dither-ui/kit/engine/keys.ts"
+import { readHotkey } from "@dither-ui/kit/engine/control-input.ts"
 import { type StyleProp } from "./lib"
 import DitherInput, { type DitherInputProps } from "./DitherInput"
 import * as stylex from "@stylexjs/stylex"
@@ -37,38 +37,17 @@ const OWN = [
 /** What it does not take itself reaches the input. */
 export type HotkeyInputProps = Own & Omit<DitherInputProps, keyof Own>
 
-const MODIFIERS = new Set(["Control", "Shift", "Alt", "Meta", "CapsLock", "OS"])
-
-function normalizeKey(key: string): string {
-  if (key === " ") return "Space"
-  if (key.length === 1) return key.toUpperCase()
-  return key
-}
-
 export default function HotkeyInput(raw: HotkeyInputProps) {
   const merged = mergeProps({ placeholder: "Press a shortcut…" }, raw)
   const [props, rest] = splitProps(merged, OWN)
 
   function onKeydown(e: KeyboardEvent) {
     if (props.disabled) return
-    if (isTab(e) && !e.ctrlKey && !e.altKey && !e.metaKey) return
-    if (e.key === "Escape") {
-      e.preventDefault()
-      props.onUpdateModelValue?.("")
-      return
-    }
-    if (MODIFIERS.has(e.key) || e.repeat) {
-      e.preventDefault()
-      return
-    }
+    const press = readHotkey(e)
+    if (press.kind === "pass") return
     e.preventDefault()
-    const parts: string[] = []
-    if (e.ctrlKey) parts.push("Ctrl")
-    if (e.altKey) parts.push("Alt")
-    if (e.shiftKey) parts.push("Shift")
-    if (e.metaKey) parts.push("Meta")
-    parts.push(normalizeKey(e.key))
-    props.onUpdateModelValue?.(parts.join("+"))
+    if (press.kind === "clear") props.onUpdateModelValue?.("")
+    else if (press.kind === "combo") props.onUpdateModelValue?.(press.combo)
   }
 
   return (

@@ -1,9 +1,16 @@
-import { createEffect, createMemo, createSignal, type JSX, mergeProps, on, onCleanup, onMount, Show } from "solid-js"
+import { createEffect, createMemo, createSignal, mergeProps, on, onCleanup, onMount, Show } from "solid-js"
 import { type Assembly, type AssemblyState, createAssembly } from "../engine/assemble"
 import { directedTime, isDirected } from "../engine/clock"
 import { type ChannelInput, createGl, type GlHandle, rasterOf } from "../engine/gl"
 import { externalResources, formatOf, parseWorld, type ModelFormat } from "../engine/models"
-import { clamp01, fillOf, type PixelBloomInput, type PixelColor, pixelBloomStyle } from "../engine/pixel"
+import {
+  clamp01,
+  fillOf,
+  type PixelBloomInput,
+  type PixelColor,
+  bloomLayerStyle,
+  pixelBloomStyle,
+} from "../engine/pixel"
 import type { DitherRenderMode } from "../engine/precompile"
 import type { RasterBuffer } from "../engine/raster"
 import {
@@ -616,13 +623,6 @@ export default function DitherWorld(raw: DitherWorldProps) {
 
   props.ref?.({ surface })
 
-  const glowStyle = (bloom: NonNullable<ReturnType<typeof pixelBloomStyle>>): JSX.CSSProperties => ({
-    filter: bloom.filter,
-    opacity: bloom.opacity,
-    "mix-blend-mode": bloom.mixBlendMode,
-    "image-rendering": bloom.imageRendering,
-  })
-
   return (
     <div
       ref={(el) => (wrap = el)}
@@ -657,7 +657,7 @@ export default function DitherWorld(raw: DitherWorldProps) {
             ref={(el) => (glow = el)}
             aria-hidden="true"
             class="pointer-events-none absolute inset-0 h-full w-full"
-            style={glowStyle(bloom())}
+            style={bloomLayerStyle(bloom())}
           />
         )}
       </Show>

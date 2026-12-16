@@ -1,7 +1,7 @@
 import { createMemo, createUniqueId, type JSX, mergeProps, onCleanup, onMount } from "solid-js"
 import { directSmil } from "../engine/clock"
 import { cn } from "../tailwind/lib"
-import "./ElectricBorder.css"
+import "../engine/ElectricBorder.css"
 
 export type ElectricBorderProps = {
   /** @docs string (hex) */

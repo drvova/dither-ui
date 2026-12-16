@@ -1,6 +1,6 @@
 import { createEffect, createMemo, createSignal, For, mergeProps, on, onCleanup, onMount, Show } from "solid-js"
 import { isDirected, onSeek } from "../engine/clock"
-import { gaugeAngle, gaugePoint, gaugeTicks, paintGauge } from "../engine/gauge"
+import { gaugeMinor, gaugeNeedle, gaugeNumerals, gaugeScale, paintGauge } from "../engine/gauge"
 import { clamp01, fillOf, pixelPrefersReducedMotion, type PixelColor } from "../engine/pixel"
 import { spring } from "../engine/spring"
 import { cn } from "../tailwind/lib"
@@ -126,36 +126,11 @@ export default function DitherGauge(raw: DitherGaugeProps) {
 
   const format = (n: number) => n.toFixed(props.decimals)
   const reading = createMemo(() => format(props.value))
-  /** Past six intervals a numeral goes on every other major, the ends always. */
-  const named = (i: number) => Math.round(props.ticks) <= 6 || i % 2 === 0
-  const scale = createMemo(() =>
-    gaugeTicks(props.ticks).map((t, i) => {
-      const a = gaugeAngle(t)
-      const [x1, y1] = gaugePoint(a, 0.6)
-      const [x2, y2] = gaugePoint(a, 0.69)
-      const [nx, ny] = gaugePoint(a, 0.47)
-      const n = props.min + (props.max - props.min) * t
-      return { t, x1, y1, x2, y2, nx, ny, text: Number.isInteger(n) ? String(n) : n.toFixed(1), named: named(i) }
-    }),
-  )
-  /** A minor tick halfway between each pair of majors. */
-  const minor = createMemo(() => {
-    const n = Math.max(1, Math.round(props.ticks))
-    return Array.from({ length: n }, (_, i) => {
-      const a = gaugeAngle((i + 0.5) / n)
-      const [x1, y1] = gaugePoint(a, 0.64)
-      const [x2, y2] = gaugePoint(a, 0.69)
-      return { x1, y1, x2, y2 }
-    })
-  })
-  const needle = createMemo(() => {
-    const a = gaugeAngle(shown())
-    const [x1, y1] = gaugePoint(a + 180, 0.12)
-    const [x2, y2] = gaugePoint(a, 0.84)
-    return { x1, y1, x2, y2 }
-  })
+  const scale = createMemo(() => gaugeScale(props.ticks, props.min, props.max))
+  const minor = createMemo(() => gaugeMinor(props.ticks))
+  const needle = createMemo(() => gaugeNeedle(shown()))
   const hub = createMemo(() => `rgb(${fillOf(props.warnColor).join(" ")})`)
-  const numerals = createMemo(() => Math.round(props.ticks) <= 12)
+  const numerals = createMemo(() => gaugeNumerals(props.ticks))
 
   return (
     <div

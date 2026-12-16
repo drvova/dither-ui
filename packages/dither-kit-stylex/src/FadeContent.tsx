@@ -3,7 +3,7 @@
 import { createSignal, type JSX, mergeProps, onCleanup, onMount } from "solid-js"
 import { pixelPrefersReducedMotion } from "@dither-ui/kit/engine/pixel.ts"
 import { cn, type StyleProp } from "./lib"
-import "@dither-ui/kit/solid/FadeContent.css"
+import "@dither-ui/kit/engine/FadeContent.css"
 import { latestEntry } from "@dither-ui/kit/engine/visibility.ts"
 
 export type FadeContentProps = {

@@ -1,6 +1,7 @@
 // Generated from @dither-ui/kit/solid/DitherNumberField.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createEffect, createMemo, createSignal, mergeProps, on, onMount } from "solid-js"
+import { snapStep } from "@dither-ui/kit/engine/control-input.ts"
 import { CONTROL, CONTROL_BUTTON } from "./control"
 import { cn } from "./lib"
 import * as stylex from "@stylexjs/stylex"
@@ -55,11 +56,7 @@ export default function DitherNumberField(raw: DitherNumberFieldProps) {
   const atMax = createMemo(() => props.max !== undefined && props.modelValue >= props.max)
 
   function clampStep(raw: number): number {
-    const base = props.min ?? 0
-    let v = base + Math.round((raw - base) / props.step) * props.step
-    if (props.min !== undefined) v = Math.max(props.min, v)
-    if (props.max !== undefined) v = Math.min(props.max, v)
-    return v
+    return snapStep(raw, props.step, props.min ?? 0, props.min, props.max)
   }
 
   function set(raw: number) {

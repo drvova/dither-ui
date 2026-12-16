@@ -3,7 +3,7 @@
 import { createEffect, createMemo, For, mergeProps, on, onCleanup, onMount, Show } from "solid-js"
 import { directedTime, isDirected, onSeek } from "@dither-ui/kit/engine/clock.ts"
 import { fillOf, pixelPrefersReducedMotion, type PixelColor } from "@dither-ui/kit/engine/pixel.ts"
-import { paintScope, SCOPE_DIVISIONS, type ScopeSignal } from "@dither-ui/kit/engine/scope.ts"
+import { paintScope, SCOPE_GRATICULE, type ScopeSignal, scopeRows } from "@dither-ui/kit/engine/scope.ts"
 import { cn, type StyleProp } from "./lib"
 import { useDitherMatrix } from "@dither-ui/kit/solid/runtime/screen.ts"
 import { createCanvasVisibility } from "@dither-ui/kit/solid/runtime/visibility.ts"
@@ -55,7 +55,6 @@ export type DitherScopeProps = {
 
 const CELL = 2
 const FRAME_MS = 33
-const [ACROSS, UP] = SCOPE_DIVISIONS
 
 /** Scope: an oscilloscope screen tracing a signal (`role="img"`). A named
  * wave (`sine`, `square`, `triangle`, `saw`) drifts at `speed` cycles a
@@ -101,7 +100,7 @@ export default function DitherScope(raw: DitherScopeProps) {
   function resize() {
     if (!root || !canvas) return
     w = Math.max(20, Math.round(root.getBoundingClientRect().width / CELL))
-    h = Math.round((w * UP) / ACROSS)
+    h = scopeRows(w)
     canvas.width = w
     canvas.height = h
     paint()
@@ -163,13 +162,7 @@ export default function DitherScope(raw: DitherScopeProps) {
     })
   })
 
-  /** The graticule: a line on each division, the centre axes ticked in fifths. */
-  const lines = {
-    across: Array.from({ length: ACROSS - 1 }, (_, i) => (i + 1) * 10).filter((x) => x !== 50),
-    up: Array.from({ length: UP - 1 }, (_, i) => (i + 1) * 10).filter((y) => y !== 40),
-    ticksX: Array.from({ length: ACROSS * 5 - 1 }, (_, i) => (i + 1) * 2),
-    ticksY: Array.from({ length: UP * 5 - 1 }, (_, i) => (i + 1) * 2),
-  }
+  const lines = SCOPE_GRATICULE
   const name = createMemo(() => props.label ?? (typeof props.signal === "string" ? `${props.signal} wave` : "Signal"))
 
   return (

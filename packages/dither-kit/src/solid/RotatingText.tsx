@@ -1,6 +1,6 @@
 import { createMemo, Index, mergeProps } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./RotatingText.css"
+import "../engine/RotatingText.css"
 
 export type RotatingTextProps = {
   /** @default ['Solid', 'canvas', 'dither'] */

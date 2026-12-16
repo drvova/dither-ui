@@ -1,4 +1,5 @@
 import { createUniqueId, For, mergeProps } from "solid-js"
+import { type GooDirection, gooOffset } from "../engine/effect-motion"
 import { cssColor } from "../engine/palette"
 import type { PixelColor } from "../engine/pixel"
 import { CONTROL_BUTTON } from "../tailwind/control"
@@ -14,7 +15,7 @@ export type GooeyMenuProps = {
    * @docs boolean (with onUpdateModelValue): expanded */
   modelValue?: boolean
   onUpdateModelValue?: (open: boolean) => void
-  direction?: "up" | "down" | "left" | "right"
+  direction?: GooDirection
   /** Gap between item centers, px.
    * @docs number (px): gap between item centers */
   spacing?: number
@@ -22,13 +23,6 @@ export type GooeyMenuProps = {
   onSelect?: (value: string) => void
   label?: string
   class?: string
-}
-
-const VEC: Record<"up" | "down" | "left" | "right", [number, number]> = {
-  up: [0, -1],
-  down: [0, 1],
-  left: [-1, 0],
-  right: [1, 0],
 }
 
 /** The matrix's `mode`, carried beside it (the element's own
@@ -43,12 +37,7 @@ export default function GooeyMenu(raw: GooeyMenuProps) {
 
   // The filter's id, one a menu: the same on the server and in the page.
   const id = `dk-goo-${createUniqueId()}`
-  const offset = (i: number) => {
-    if (!props.modelValue) return "translate(0px, 0px)"
-    const [vx, vy] = VEC[props.direction]
-    const d = props.spacing * (i + 1)
-    return `translate(${vx * d}px, ${vy * d}px)`
-  }
+  const offset = (i: number) => gooOffset(i, props.modelValue, props.direction, props.spacing)
   function pick(value: string) {
     props.onSelect?.(value)
     props.onUpdateModelValue?.(false)

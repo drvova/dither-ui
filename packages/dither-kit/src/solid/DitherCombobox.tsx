@@ -4,6 +4,7 @@ import type { PixelColor } from "../engine/pixel"
 import { cn } from "../tailwind/lib"
 import type { Option } from "./DitherSelect"
 import { nextEnabled } from "../engine/keys"
+import { filterByQuery } from "../engine/pick"
 
 export type DitherComboboxProps = {
   options: Option[]
@@ -35,11 +36,7 @@ export default function DitherCombobox(raw: DitherComboboxProps) {
     )
   })
 
-  const filtered = createMemo(() => {
-    const q = query().trim().toLowerCase()
-    if (!q) return props.options
-    return props.options.filter((o) => o.label.toLowerCase().includes(q))
-  })
+  const filtered = createMemo(() => filterByQuery(props.options, query(), (o) => o.label))
 
   function openPanel() {
     setOpen(true)

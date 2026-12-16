@@ -2,9 +2,9 @@
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createMemo, type JSX, mergeProps, Show, splitProps } from "solid-js"
 import { kitFromSeed } from "@dither-ui/kit/engine/dither-paint.ts"
-import { labelFill, labelPaint, type LabelPaint } from "@dither-ui/kit/engine/label-fill.ts"
-import type { Rgb } from "@dither-ui/kit/engine/palette.ts"
-import { BAYER4, fillOf, type PixelColor } from "@dither-ui/kit/engine/pixel.ts"
+import { TOGGLE_HEIGHT, togglePaint } from "@dither-ui/kit/engine/control-paint.ts"
+import { labelFill } from "@dither-ui/kit/engine/label-fill.ts"
+import { fillOf, type PixelColor } from "@dither-ui/kit/engine/pixel.ts"
 import { cn, type StyleProp } from "./lib"
 import { LabelFill } from "./runtime/fill-layers"
 import { useLabelMatrix } from "@dither-ui/kit/solid/runtime/screen.ts"
@@ -41,18 +41,6 @@ const styles = stylex.create({
     },
   },
 })
-
-/** A toggle's fill inside its 1px border: its 18px line and 6px above and
- * below it. */
-export const TOGGLE_HEIGHT = 30
-
-/** DitherBadge's rest gradient fill behind the pressed label (the engine's
- * `labelPaint` at its `labelFill` tone): the hue laid over the page with the
- * density as alpha (a pastel on light, a glow on dark), so the theme's own
- * ink reads on it. Shared with DitherToggleGroup. */
-export const togglePaint =
-  (fill: Rgb, matrix: number[][] = BAYER4) =>
-  (rows: number): LabelPaint[] => [labelPaint(fill, "gradient", "straight", matrix, rows)]
 
 type Own = {
   modelValue: boolean

@@ -1,7 +1,7 @@
 import { type JSX, mergeProps, Show } from "solid-js"
 import { cn } from "../tailwind/lib"
 import DitherCheckbox from "./DitherCheckbox"
-import "./CheckboxCard.css"
+import "../engine/CheckboxCard.css"
 
 export type CheckboxCardProps = {
   /** @docs boolean (with onUpdateModelValue)

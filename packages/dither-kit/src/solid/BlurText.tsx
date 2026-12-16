@@ -1,7 +1,7 @@
 import { createMemo, createSignal, Index, mergeProps, onCleanup, onMount } from "solid-js"
 import { pixelPrefersReducedMotion } from "../engine/pixel"
 import { cn } from "../tailwind/lib"
-import "./BlurText.css"
+import "../engine/BlurText.css"
 import { latestEntry } from "../engine/visibility"
 
 export type BlurTextProps = {

@@ -1,4 +1,5 @@
 import { createMemo, createSignal, mergeProps, onCleanup, onMount } from "solid-js"
+import { formatRelative } from "../engine/text-format"
 import { cn } from "../tailwind/lib"
 
 export type RelativeTimeProps = {
@@ -38,30 +39,7 @@ export default function RelativeTime(raw: RelativeTimeProps) {
 
   const text = createMemo(() => {
     void tick() // timer ticks re-run the format
-    const target = new Date(props.date).getTime()
-    const now = props.now ?? Date.now()
-    const diffMs = target - now // negative = past, positive = future
-    const sgn = Math.sign(diffMs)
-    const abs = Math.abs(diffMs)
-    const sec = abs / 1000
-    const min = sec / 60
-    const hr = min / 60
-    const day = hr / 24
-    const week = day / 7
-    const month = day / 30.44
-    const year = day / 365.25
-
-    let value: number
-    let unit: Intl.RelativeTimeFormatUnit
-    if (sec < 45) [value, unit] = [Math.round(sgn * sec), "second"]
-    else if (min < 45) [value, unit] = [Math.round(sgn * min), "minute"]
-    else if (hr < 22) [value, unit] = [Math.round(sgn * hr), "hour"]
-    else if (day < 6) [value, unit] = [Math.round(sgn * day), "day"]
-    else if (week < 4) [value, unit] = [Math.round(sgn * week), "week"]
-    else if (month < 11) [value, unit] = [Math.round(sgn * month), "month"]
-    else [value, unit] = [Math.round(sgn * year), "year"]
-
-    return new Intl.RelativeTimeFormat(props.locale, { numeric: "auto" }).format(value, unit)
+    return formatRelative(props.date, props.now ?? Date.now(), props.locale)
   })
 
   return <time class={cn(props.class)}>{text()}</time>

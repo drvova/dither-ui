@@ -1,5 +1,15 @@
 import { createMemo, createSignal, mergeProps, onMount, Show } from "solid-js"
 import type { PixelColor } from "../engine/pixel"
+import {
+  enterFullscreen,
+  nextRate,
+  playerKey,
+  playerTimeLabel,
+  seekBy,
+  togglePlayback,
+  volumeWritable,
+  writeVolume,
+} from "../engine/player"
 import { CONTROL_BUTTON } from "../tailwind/control"
 import { cn } from "../tailwind/lib"
 import DitherSlider from "./DitherSlider"
@@ -17,13 +27,6 @@ export type DitherVideoPlayerProps = {
   class?: string
 }
 
-const RATES = [1, 1.25, 1.5, 2]
-
-const fmt = (s: number) => {
-  const m = Math.floor(s / 60)
-  const sec = Math.floor(s % 60)
-  return `${m}:${String(sec).padStart(2, "0")}`
-}
 const btn = [
   "grid size-8 place-items-center rounded-md text-[12px] text-muted-foreground transition-colors hover:bg-card hover:text-foreground",
   CONTROL_BUTTON,
@@ -46,29 +49,13 @@ export default function DitherVideoPlayer(raw: DitherVideoPlayerProps) {
   const [duration, setDuration] = createSignal(0)
   const [volume, setVolume] = createSignal(1)
   const [rate, setRate] = createSignal(1)
-  // iOS ties a media element's volume to the hardware buttons and ignores a
-  // write, so the volume slider shows only where a write sticks. Probed once
-  // in the page (a server render has no element to ask, and shows it).
-  const [volumeWritable, setVolumeWritable] = createSignal(true)
-  onMount(() => {
-    const probe = document.createElement("video")
-    try {
-      // WebKit says so where it knows (a write there can read back, then revert).
-      if (probe.matches(":volume-locked")) return setVolumeWritable(false)
-    } catch {
-      // an engine without the selector: the write below tells
-    }
-    probe.volume = 0.5
-    setVolumeWritable(probe.volume === 0.5)
-  })
+  const [volumeOk, setVolumeOk] = createSignal(true)
+  // Probed once in the page (a server render has no element to ask, and shows it).
+  onMount(() => setVolumeOk(volumeWritable()))
 
   function toggle() {
     const v = video()
-    if (!v) return
-    // a source this browser cannot play, or a play it refuses (autoplay
-    // rules), leaves it paused: the element's own events say so, nothing throws
-    if (v.paused) v.play().catch(() => {})
-    else v.pause()
+    if (v) togglePlayback(v)
   }
   function seek(t: number | [number, number]) {
     const v = video()
@@ -80,51 +67,32 @@ export default function DitherVideoPlayer(raw: DitherVideoPlayerProps) {
     v.muted = !v.muted
     setMuted(v.muted)
   }
-  function writeVolume(v: number | [number, number]) {
+  function volumeTo(v: number | [number, number]) {
     const el = video()
-    if (!el || typeof v !== "number") return
-    el.volume = Math.min(1, Math.max(0, v))
-    el.muted = el.volume === 0
+    if (el && typeof v === "number") writeVolume(el, v)
   }
   function cycleRate() {
     const el = video()
     if (!el) return
-    const next = RATES[(RATES.indexOf(rate()) + 1) % RATES.length]
+    const next = nextRate(rate())
     el.playbackRate = next
     setRate(next)
   }
-  function bump(delta: number) {
-    const el = video()
-    if (el) writeVolume(el.volume + delta)
-  }
-  function nudge(delta: number) {
-    const el = video()
-    if (el) el.currentTime = Math.min(duration(), Math.max(0, el.currentTime + delta))
-  }
-  /** Player keyboard — skipped while a control inside owns the key. */
   function onKey(e: KeyboardEvent) {
-    if (!props.src || !video()) return
-    const tag = (e.target as HTMLElement).tagName
-    if (tag === "BUTTON" && (e.key === " " || e.key === "Enter")) return
-    if (tag === "INPUT" || (e.target as HTMLElement).getAttribute("role") === "slider") return
-    const k = e.key.toLowerCase()
-    if (e.key === " " || k === "k") (e.preventDefault(), toggle())
-    else if (e.key === "ArrowLeft") (e.preventDefault(), nudge(-5))
-    else if (e.key === "ArrowRight") (e.preventDefault(), nudge(5))
-    else if (e.key === "ArrowUp") (e.preventDefault(), bump(0.1))
-    else if (e.key === "ArrowDown") (e.preventDefault(), bump(-0.1))
-    else if (k === "m") toggleMute()
-    else if (k === "f") fullscreen()
+    const el = props.src ? video() : undefined
+    if (!el) return
+    const action = playerKey(e)
+    if (action?.kind === "toggle") toggle()
+    else if (action?.kind === "seek") seekBy(el, action.by, duration())
+    else if (action?.kind === "volume") writeVolume(el, el.volume + action.by)
+    else if (action?.kind === "mute") toggleMute()
+    else if (action?.kind === "fullscreen") fullscreen()
   }
   function fullscreen() {
-    // An iPhone has no element fullscreen; its video takes the system's own.
-    // A request the browser refuses (a window without focus, a frame not
-    // allowed it) leaves the player as it stands.
-    if (host?.requestFullscreen) host.requestFullscreen().catch(() => {})
-    else (video() as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | undefined)?.webkitEnterFullscreen?.()
+    enterFullscreen(host, video())
   }
 
-  const timeLabel = createMemo(() => `${fmt(time())} / ${fmt(duration())}`)
+  const timeLabel = createMemo(() => playerTimeLabel(time(), duration()))
 
   return (
     <div
@@ -198,7 +166,7 @@ export default function DitherVideoPlayer(raw: DitherVideoPlayerProps) {
           >
             <span aria-hidden="true">{muted() ? "○" : "●"}</span>
           </button>
-          <Show when={volumeWritable()}>
+          <Show when={volumeOk()}>
             <DitherSlider
               modelValue={muted() ? 0 : volume()}
               min={0}
@@ -208,7 +176,7 @@ export default function DitherVideoPlayer(raw: DitherVideoPlayerProps) {
               color={props.color}
               disabled={!props.src}
               class="w-20"
-              onUpdateModelValue={writeVolume}
+              onUpdateModelValue={volumeTo}
             />
           </Show>
           <button

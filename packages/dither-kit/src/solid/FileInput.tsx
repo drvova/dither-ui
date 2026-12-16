@@ -3,7 +3,7 @@ import { cn } from "../tailwind/lib"
 import DitherButton from "./DitherButton"
 import FileSizeText from "./FileSizeText"
 import Icon from "./Icon"
-import "./FileInput.css"
+import "../engine/FileInput.css"
 
 /** File picker with a visible selection: a hidden native input (label
  * driven, so it's keyboard-reachable), the chosen files listed with sizes,

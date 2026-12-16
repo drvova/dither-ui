@@ -1,6 +1,6 @@
 import { createUniqueId, mergeProps } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./CircularText.css"
+import "../engine/CircularText.css"
 
 export type CircularTextProps = {
   /** @default "DITHER · UI · TOOLKIT ·" */

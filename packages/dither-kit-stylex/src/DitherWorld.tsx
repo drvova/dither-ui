@@ -1,11 +1,18 @@
 // Generated from @dither-ui/kit/solid/DitherWorld.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
-import { createEffect, createMemo, createSignal, type JSX, mergeProps, on, onCleanup, onMount, Show } from "solid-js"
+import { createEffect, createMemo, createSignal, mergeProps, on, onCleanup, onMount, Show } from "solid-js"
 import { type Assembly, type AssemblyState, createAssembly } from "@dither-ui/kit/engine/assemble.ts"
 import { directedTime, isDirected } from "@dither-ui/kit/engine/clock.ts"
 import { type ChannelInput, createGl, type GlHandle, rasterOf } from "@dither-ui/kit/engine/gl.ts"
 import { externalResources, formatOf, parseWorld, type ModelFormat } from "@dither-ui/kit/engine/models.ts"
-import { clamp01, fillOf, type PixelBloomInput, type PixelColor, pixelBloomStyle } from "@dither-ui/kit/engine/pixel.ts"
+import {
+  clamp01,
+  fillOf,
+  type PixelBloomInput,
+  type PixelColor,
+  bloomLayerStyle,
+  pixelBloomStyle,
+} from "@dither-ui/kit/engine/pixel.ts"
 import type { DitherRenderMode } from "@dither-ui/kit/engine/precompile.ts"
 import type { RasterBuffer } from "@dither-ui/kit/engine/raster.ts"
 import {
@@ -657,13 +664,6 @@ export default function DitherWorld(raw: DitherWorldProps) {
 
   props.ref?.({ surface })
 
-  const glowStyle = (bloom: NonNullable<ReturnType<typeof pixelBloomStyle>>): JSX.CSSProperties => ({
-    filter: bloom.filter,
-    opacity: bloom.opacity,
-    "mix-blend-mode": bloom.mixBlendMode,
-    "image-rendering": bloom.imageRendering,
-  })
-
   return (
     <div
       ref={(el) => (wrap = el)}
@@ -690,7 +690,7 @@ export default function DitherWorld(raw: DitherWorldProps) {
             ref={(el) => (glow = el)}
             aria-hidden="true"
             {...stylex.props(styles.canvas2)}
-            style={glowStyle(bloom())}
+            style={bloomLayerStyle(bloom())}
           />
         )}
       </Show>

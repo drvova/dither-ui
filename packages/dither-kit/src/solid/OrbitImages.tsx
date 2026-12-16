@@ -1,6 +1,6 @@
 import { createMemo, For, type JSX, mergeProps } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./OrbitImages.css"
+import "../engine/OrbitImages.css"
 
 export type OrbitImagesProps = {
   /** @default ['A', 'B', 'C', 'D', 'E'] */

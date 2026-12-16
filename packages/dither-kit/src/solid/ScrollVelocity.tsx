@@ -1,6 +1,6 @@
 import { createEffect, createMemo, For, mergeProps, on, onCleanup, onMount } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./ScrollVelocity.css"
+import "../engine/ScrollVelocity.css"
 
 export type ScrollVelocityProps = {
   /** @default "DITHER · UI · TOOLKIT ·" */

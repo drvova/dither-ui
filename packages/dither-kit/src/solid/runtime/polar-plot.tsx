@@ -7,7 +7,8 @@ import { type Component, createMemo, createUniqueId, Index } from "solid-js"
 import { blankPrint, paintPie, paintRadar, printMarkup, radarVertices, slicePath } from "../../engine/chart-svg"
 import { backingSize } from "../../engine/dither-paint"
 import { polarX, polarY } from "../../engine/polar"
-import { Cells, PlotFrame, Print, spokenValue } from "./chart-plot"
+import { spokenValue } from "../../engine/chart-marks"
+import { Cells, PlotFrame, Print } from "./chart-plot"
 import { usePolarChart } from "./polar-context"
 
 const TAU = Math.PI * 2

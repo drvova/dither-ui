@@ -12,6 +12,7 @@ import {
 } from "solid-js"
 import { Portal } from "solid-js/web"
 import { isTab } from "../engine/keys"
+import { filterByQuery, groupItems } from "../engine/pick"
 import { CONTROL_BUTTON, POPOVER } from "../tailwind/control"
 import { cn } from "../tailwind/lib"
 
@@ -47,20 +48,7 @@ export default function DitherCommand(raw: DitherCommandProps) {
   let input: HTMLInputElement | undefined
   let previousFocus: HTMLElement | null = null
 
-  const filtered = createMemo(() => {
-    const q = query().trim().toLowerCase()
-    return q ? props.items.filter((i) => i.label.toLowerCase().includes(q)) : props.items
-  })
-  /** Group order follows first appearance; ungrouped items fall under "". */
-  const groups = createMemo(() => {
-    const out = new Map<string, CommandItem[]>()
-    for (const item of filtered()) {
-      const g = item.group ?? ""
-      if (!out.has(g)) out.set(g, [])
-      out.get(g)!.push(item)
-    }
-    return out
-  })
+  const groups = createMemo(() => groupItems(filterByQuery(props.items, query(), (i) => i.label)))
   const flat = createMemo(() => [...groups().values()].flat())
 
   onMount(() => {

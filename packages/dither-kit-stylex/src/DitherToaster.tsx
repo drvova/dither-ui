@@ -5,7 +5,7 @@ import { Portal } from "solid-js/web"
 import type { PixelColor } from "@dither-ui/kit/engine/pixel.ts"
 import { paintRail } from "@dither-ui/kit/engine/rail.ts"
 import { dismiss, toasts } from "@dither-ui/kit/solid/runtime/toast.ts"
-import "@dither-ui/kit/solid/DitherToaster.css"
+import "@dither-ui/kit/engine/DitherToaster.css"
 import { cn } from "./lib"
 
 import * as stylex from "@stylexjs/stylex"

@@ -1,11 +1,11 @@
 // Generated from @dither-ui/kit/solid/DitherToggleGroup.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createMemo, For, mergeProps, Show } from "solid-js"
+import { TOGGLE_HEIGHT, togglePaint } from "@dither-ui/kit/engine/control-paint.ts"
 import { labelFill } from "@dither-ui/kit/engine/label-fill.ts"
 import { fillOf, type PixelColor } from "@dither-ui/kit/engine/pixel.ts"
 import { cn, type StyleProp } from "./lib"
 import type { Option } from "./DitherSelect"
-import { TOGGLE_HEIGHT, togglePaint } from "./DitherToggle"
 import { rovingKeys } from "@dither-ui/kit/engine/keys.ts"
 import { LabelFill } from "./runtime/fill-layers"
 import * as stylex from "@stylexjs/stylex"

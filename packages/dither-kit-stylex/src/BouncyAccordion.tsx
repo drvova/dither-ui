@@ -4,7 +4,7 @@ import { createUniqueId, For, type JSX, mergeProps, Show } from "solid-js"
 import { cssColor } from "@dither-ui/kit/engine/palette.ts"
 import type { PixelColor } from "@dither-ui/kit/engine/pixel.ts"
 import { cn, type StyleProp } from "./lib"
-import "@dither-ui/kit/solid/BouncyAccordion.css"
+import "@dither-ui/kit/engine/BouncyAccordion.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({

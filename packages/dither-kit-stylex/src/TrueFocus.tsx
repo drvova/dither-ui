@@ -2,7 +2,7 @@
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createMemo, For, mergeProps } from "solid-js"
 import { cn, type StyleProp } from "./lib"
-import "@dither-ui/kit/solid/TrueFocus.css"
+import "@dither-ui/kit/engine/TrueFocus.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({

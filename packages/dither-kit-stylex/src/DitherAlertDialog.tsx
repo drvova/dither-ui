@@ -7,7 +7,7 @@ import { CONTROL_BUTTON } from "./control"
 import { cn } from "./lib"
 import DitherButton from "./DitherButton"
 import { Presence } from "@dither-ui/kit/solid/runtime/presence.tsx"
-import "@dither-ui/kit/solid/DitherAlertDialog.css"
+import "@dither-ui/kit/engine/DitherAlertDialog.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({

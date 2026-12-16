@@ -5,7 +5,7 @@ import { Dynamic } from "solid-js/web"
 import { CONTAINER_SCALE, quantize, resolveCq, type CqScale, type CqState } from "@dither-ui/kit/engine/containers.ts"
 import { watchSize } from "@dither-ui/kit/engine/size-watch.ts"
 import { cn, type StyleProp } from "./lib"
-import "@dither-ui/kit/solid/DitherContainer.css"
+import "@dither-ui/kit/engine/DitherContainer.css"
 
 /** What children receive: the resolution plus the measured content box.
  * Each member reads the container as it is now, so a child that reads one

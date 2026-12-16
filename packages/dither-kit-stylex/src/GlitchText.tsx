@@ -2,7 +2,7 @@
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createMemo, mergeProps } from "solid-js"
 import { cn, type StyleProp } from "./lib"
-import "@dither-ui/kit/solid/GlitchText.css"
+import "@dither-ui/kit/engine/GlitchText.css"
 
 export type GlitchTextProps = {
   text?: string

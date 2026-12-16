@@ -1,6 +1,7 @@
 // Generated from @dither-ui/kit/solid/MultiSelect.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createMemo, createSignal, For, mergeProps, Show } from "solid-js"
+import { filterByQuery } from "@dither-ui/kit/engine/pick.ts"
 import { cn, type StyleProp } from "./lib"
 import DitherInput from "./DitherInput"
 import Icon from "./Icon"
@@ -105,11 +106,7 @@ export default function MultiSelect(raw: MultiSelectProps) {
 
   const [query, setQuery] = createSignal("")
 
-  const filtered = createMemo(() => {
-    const q = query().trim().toLowerCase()
-    const pool = props.options ?? []
-    return q === "" ? pool : pool.filter((o) => o.toLowerCase().includes(q))
-  })
+  const filtered = createMemo(() => filterByQuery(props.options ?? [], query(), (o) => o))
   const selected = createMemo(() => props.value ?? [])
 
   function isChecked(option: string): boolean {

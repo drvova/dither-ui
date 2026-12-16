@@ -1,6 +1,6 @@
 import { createMemo, Index, mergeProps } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./LogoLoop.css"
+import "../engine/LogoLoop.css"
 
 export type LogoLoopProps = {
   /** @default ['DITHER', 'BAYER', ...] */

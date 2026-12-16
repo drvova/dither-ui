@@ -2,6 +2,7 @@
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createMemo, createSignal, For, mergeProps, Show } from "solid-js"
 import { ICONS } from "@dither-ui/kit/engine/icons.ts"
+import { filterByQuery } from "@dither-ui/kit/engine/pick.ts"
 import { cn, type StyleProp } from "./lib"
 import Icon from "./Icon"
 import * as stylex from "@stylexjs/stylex"
@@ -121,10 +122,7 @@ export default function IconPicker(raw: IconPickerProps) {
 
   const [query, setQuery] = createSignal("")
 
-  const filtered = createMemo(() => {
-    const q = query().trim().toLowerCase()
-    return q === "" ? names : names.filter((n) => n.toLowerCase().includes(q))
-  })
+  const filtered = createMemo(() => filterByQuery(names, query(), (n) => n))
 
   return (
     <div class={cn(styles.grid2, props.disabled && styles.pointerEventsNone, props.xstyle, props.class)}>

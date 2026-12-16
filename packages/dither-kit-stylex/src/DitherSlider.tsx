@@ -1,10 +1,10 @@
 // Generated from @dither-ui/kit/solid/DitherSlider.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createEffect, createMemo, createSignal, Index, mergeProps, on, onCleanup, onMount, Show } from "solid-js"
+import { paintSliderTrack, type SliderVariant } from "@dither-ui/kit/engine/control-paint.ts"
+import { snapStep } from "@dither-ui/kit/engine/control-input.ts"
 import { kitFromSeed } from "@dither-ui/kit/engine/dither-paint.ts"
-import { type Rgb } from "@dither-ui/kit/engine/palette.ts"
-import { BAYER4, clamp01, fillOf, type PixelColor } from "@dither-ui/kit/engine/pixel.ts"
-import { cellCanvas } from "@dither-ui/kit/engine/raster.ts"
+import { clamp01, fillOf, type PixelColor } from "@dither-ui/kit/engine/pixel.ts"
 import { cn, type StyleProp } from "./lib"
 import { useDitherMatrix } from "@dither-ui/kit/solid/runtime/screen.ts"
 import * as stylex from "@stylexjs/stylex"
@@ -61,54 +61,7 @@ const styles = stylex.create({
   cursorPointer: { cursor: "pointer" },
 })
 
-export type SliderVariant = "gradient" | "dotted" | "hatched" | "solid"
-
-/** Paint the track: the span between lo..hi dithers in the chosen texture,
- * the rest reads as a muted rail; optional tick columns mark divisions. */
-function paintTrack(
-  ctx: CanvasRenderingContext2D,
-  cols: number,
-  rows: number,
-  fill: Rgb,
-  muted: Rgb,
-  lo: number,
-  hi: number,
-  variant: SliderVariant,
-  ticks: number[],
-  matrix: number[][] = BAYER4,
-): void {
-  const px = cellCanvas(ctx, cols, rows)
-  const a = Math.round(cols * clamp01(lo))
-  const b = Math.round(cols * clamp01(hi))
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      if (x >= a && x < b) {
-        const t = (x - a + 0.5) / Math.max(1, b - a)
-        const density = variant === "gradient" ? 0.35 + 0.65 * t : variant === "dotted" ? 0.5 : 0.75
-        if (variant === "hatched" && ((x + y) & 3) >= 2) {
-          px.cell(x, y, fill, 0.12)
-        } else {
-          const lit = variant === "solid" || density > matrix[y & 3][x & 3] - (variant === "dotted" ? 0.12 : 0)
-          if (variant === "dotted" && !lit) {
-            px.cell(x, y, fill, 0.1)
-          } else {
-            const k = 0.3 + density * 0.7
-            px.cell(x, y, fill, clamp01(lit ? k : k * 0.4))
-          }
-        }
-      } else {
-        const lit = 0.25 > matrix[y & 3][x & 3]
-        px.cell(x, y, muted, lit ? 0.2 : 0.06)
-      }
-    }
-  }
-  for (const t of ticks) {
-    const x = Math.min(cols - 1, Math.round(cols * t))
-    const inFill = x >= a && x < b
-    px.rect(x, 0, 1, rows, muted, inFill ? 0.9 : 0.45, 2)
-  }
-  px.flush()
-}
+export type { SliderVariant }
 
 const CELL = 2
 
@@ -174,7 +127,7 @@ export default function DitherSlider(raw: DitherSliderProps) {
     const rows = 3
     canvas.width = cols
     canvas.height = rows
-    paintTrack(
+    paintSliderTrack(
       ctx,
       cols,
       rows,
@@ -189,8 +142,7 @@ export default function DitherSlider(raw: DitherSliderProps) {
   }
 
   function clampStep(value: number): number {
-    const stepped = props.min + Math.round((value - props.min) / props.step) * props.step
-    return Math.min(props.max, Math.max(props.min, stepped))
+    return snapStep(value, props.step, props.min, props.min, props.max)
   }
 
   function setThumb(which: 0 | 1, value: number) {

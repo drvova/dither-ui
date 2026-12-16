@@ -10,6 +10,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "rstack/test"
 
 const SOLID = new URL("../src/solid/", import.meta.url)
+const ENGINE = new URL("../src/engine/", import.meta.url)
 
 /** A frame loop, a Web Animation made in script, a cadence on the kit clock, an interval. */
 const DRIVES = /requestAnimationFrame|\.animate\(|createKitTime\(|setInterval\(/
@@ -96,9 +97,12 @@ describe("the kit's UI motion", () => {
   })
 
   it("names every keyframe dk-*, so the kit clock holds it", () => {
-    // every stylesheet of the Solid layer, a component's or a family's (the charts' `chart.css`)
-    const named = cssFiles(SOLID).flatMap((f) =>
-      [...readFileSync(new URL(f, SOLID), "utf8").matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]),
+    // every stylesheet of the kit, a component's or a family's (the charts' `chart.css`), in the
+    // engine every layer shares or the Solid layer's own
+    const named = [SOLID, ENGINE].flatMap((dir) =>
+      cssFiles(dir).flatMap((f) =>
+        [...readFileSync(new URL(f, dir), "utf8").matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]),
+      ),
     )
     // the container's two are the docs' demo of a stylesheet that reads it
     expect(named.filter((n) => !/^dk-/.test(n!) && !/^dither-cq-/.test(n!))).toEqual([])

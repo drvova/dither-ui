@@ -1,7 +1,7 @@
 // Generated from @dither-ui/kit/solid/FocusScope.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { type JSX, mergeProps, onCleanup, onMount, splitProps } from "solid-js"
-import { FOCUSABLE, isTab } from "@dither-ui/kit/engine/keys.ts"
+import { reachableIn, scopeTab } from "@dither-ui/kit/engine/keys.ts"
 import { cn, type StyleProp } from "./lib"
 
 type Own = {
@@ -13,17 +13,6 @@ type Own = {
 }
 
 export type FocusScopeProps = Own & Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof Own>
-
-/** Rendered, so focus can land on it: neither it nor an ancestor inside the
- * scope is `display: none`, and it is not `visibility: hidden`. A control
- * hidden by CSS can never be a Tab endpoint, or Tab from the last visible
- * one would leave the scope. */
-function rendered(el: HTMLElement, scope: HTMLElement): boolean {
-  if (getComputedStyle(el).visibility === "hidden") return false
-  for (let n: HTMLElement | null = el; n && n !== scope; n = n.parentElement)
-    if (getComputedStyle(n).display === "none") return false
-  return true
-}
 
 /** Focus management for overlays and popovers:
  * `autofocus` moves focus into the scope on mount (first focusable, else the
@@ -37,32 +26,8 @@ export default function FocusScope(raw: FocusScopeProps) {
   let root: HTMLDivElement | undefined
   let previous: HTMLElement | null = null
 
-  function focusables(): HTMLElement[] {
-    const scope = root
-    if (!scope) return []
-    return [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-      (el) => !el.closest("[hidden]") && el.getAttribute("aria-hidden") !== "true" && rendered(el, scope),
-    )
-  }
-
   function onKeyDown(event: KeyboardEvent) {
-    if (!props.trapped || !isTab(event) || !root) return
-    const items = focusables()
-    if (items.length === 0) return
-    const first = items[0]
-    const last = items[items.length - 1]
-    const active = document.activeElement as HTMLElement | null
-    const inside = active instanceof HTMLElement && root.contains(active)
-
-    if (event.shiftKey) {
-      if (!inside || active === first) {
-        event.preventDefault()
-        last.focus()
-      }
-    } else if (!inside || active === last) {
-      event.preventDefault()
-      first.focus()
-    }
+    if (props.trapped && root) scopeTab(event, root)
   }
 
   onMount(() => {
@@ -74,7 +39,7 @@ export default function FocusScope(raw: FocusScopeProps) {
     scope?.addEventListener("keydown", onKeyDown)
     if (props.autofocus) {
       queueMicrotask(() => {
-        const items = focusables()
+        const items = root ? reachableIn(root) : []
         if (items.length > 0) items[0].focus()
         else root?.focus()
       })

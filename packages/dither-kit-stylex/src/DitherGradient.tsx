@@ -1,8 +1,8 @@
 // Generated from @dither-ui/kit/solid/DitherGradient.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
-import { createEffect, createMemo, type JSX, mergeProps, on, onCleanup, onMount, Show } from "solid-js"
+import { createEffect, createMemo, mergeProps, on, onCleanup, onMount, Show } from "solid-js"
 import { kitFromSeed } from "@dither-ui/kit/engine/dither-paint.ts"
-import { pixelBloomStyle, type PixelBloomInput, type PixelColor } from "@dither-ui/kit/engine/pixel.ts"
+import { bloomLayerStyle, pixelBloomStyle, type PixelBloomInput, type PixelColor } from "@dither-ui/kit/engine/pixel.ts"
 import {
   DEFAULT_MAX_COLS,
   DEFAULT_MAX_ROWS,
@@ -198,13 +198,6 @@ export default function DitherGradient(raw: DitherGradientProps) {
     stopRuntime()
   })
 
-  const glowStyle = (style: NonNullable<ReturnType<typeof pixelBloomStyle>>): JSX.CSSProperties => ({
-    filter: style.filter,
-    opacity: style.opacity,
-    "mix-blend-mode": style.mixBlendMode,
-    "image-rendering": style.imageRendering,
-  })
-
   return (
     <div ref={(el) => (wrapEl = el)} aria-hidden="true" class={cn(styles.layer, props.xstyle, props.class)}>
       <Show
@@ -218,7 +211,11 @@ export default function DitherGradient(raw: DitherGradientProps) {
             />
             <Show when={bloomStyle()}>
               {(style) => (
-                <canvas ref={(el) => (bloomEl = el)} {...stylex.props(styles.canvas)} style={glowStyle(style())} />
+                <canvas
+                  ref={(el) => (bloomEl = el)}
+                  {...stylex.props(styles.canvas)}
+                  style={bloomLayerStyle(style())}
+                />
               )}
             </Show>
           </>
@@ -228,7 +225,7 @@ export default function DitherGradient(raw: DitherGradientProps) {
           <>
             <img src={src()} alt="" {...stylex.props(styles.img)} style={{ "image-rendering": "pixelated" }} />
             <Show when={bloomStyle()}>
-              {(style) => <img src={src()} alt="" {...stylex.props(styles.img)} style={glowStyle(style())} />}
+              {(style) => <img src={src()} alt="" {...stylex.props(styles.img)} style={bloomLayerStyle(style())} />}
             </Show>
           </>
         )}

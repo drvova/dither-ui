@@ -1,6 +1,6 @@
-import { createEffect, createMemo, type JSX, mergeProps, on, onCleanup, onMount, Show } from "solid-js"
+import { createEffect, createMemo, mergeProps, on, onCleanup, onMount, Show } from "solid-js"
 import { kitFromSeed } from "../engine/dither-paint"
-import { pixelBloomStyle, type PixelBloomInput, type PixelColor } from "../engine/pixel"
+import { bloomLayerStyle, pixelBloomStyle, type PixelBloomInput, type PixelColor } from "../engine/pixel"
 import {
   DEFAULT_MAX_COLS,
   DEFAULT_MAX_ROWS,
@@ -188,13 +188,6 @@ export default function DitherGradient(raw: DitherGradientProps) {
     stopRuntime()
   })
 
-  const glowStyle = (style: NonNullable<ReturnType<typeof pixelBloomStyle>>): JSX.CSSProperties => ({
-    filter: style.filter,
-    opacity: style.opacity,
-    "mix-blend-mode": style.mixBlendMode,
-    "image-rendering": style.imageRendering,
-  })
-
   return (
     <div
       ref={(el) => (wrapEl = el)}
@@ -215,7 +208,7 @@ export default function DitherGradient(raw: DitherGradientProps) {
                 <canvas
                   ref={(el) => (bloomEl = el)}
                   class="absolute inset-0 h-full w-full"
-                  style={glowStyle(style())}
+                  style={bloomLayerStyle(style())}
                 />
               )}
             </Show>
@@ -232,7 +225,12 @@ export default function DitherGradient(raw: DitherGradientProps) {
             />
             <Show when={bloomStyle()}>
               {(style) => (
-                <img src={src()} alt="" class="absolute inset-0 h-full w-full object-fill" style={glowStyle(style())} />
+                <img
+                  src={src()}
+                  alt=""
+                  class="absolute inset-0 h-full w-full object-fill"
+                  style={bloomLayerStyle(style())}
+                />
               )}
             </Show>
           </>

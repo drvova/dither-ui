@@ -1,6 +1,7 @@
 // Generated from @dither-ui/kit/solid/DitherConsole.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { children, createEffect, createMemo, Index, type JSX, mergeProps, on, onMount, Show } from "solid-js"
+import { CONSOLE_INK, type ConsoleLevel, type ConsoleLine } from "@dither-ui/kit/engine/console.ts"
 import { cn, type StyleProp } from "./lib"
 import * as stylex from "@stylexjs/stylex"
 
@@ -65,8 +66,7 @@ const styles = stylex.create({
   },
 })
 
-export type ConsoleLevel = "info" | "success" | "warn" | "error"
-export type ConsoleLine = { text: string; level?: ConsoleLevel; at?: string }
+export type { ConsoleLevel, ConsoleLine }
 
 /** Monospace log surface — level-tinted lines, an optional blinking caret,
  * and follow mode that keeps the newest line in view. */
@@ -87,13 +87,6 @@ export type DitherConsoleProps = {
   /** Controls at the end of the title bar.
    * @docs JSX.Element (right side of the header) */
   actions?: JSX.Element
-}
-
-const LEVEL_VAR: Record<ConsoleLevel, string> = {
-  info: "var(--muted-foreground)",
-  success: "var(--swatch-green, currentColor)",
-  warn: "var(--swatch-orange, currentColor)",
-  error: "var(--swatch-red, currentColor)",
 }
 
 const NO_LINES: (string | ConsoleLine)[] = []
@@ -136,7 +129,7 @@ export default function DitherConsole(raw: DitherConsoleProps) {
               <Show when={l().at}>
                 <span {...stylex.props(styles.text3)}>{l().at}</span>
               </Show>
-              <span style={{ color: LEVEL_VAR[l().level ?? "info"] }}>{l().text}</span>
+              <span style={{ color: CONSOLE_INK[l().level ?? "info"] }}>{l().text}</span>
             </p>
           )}
         </Index>

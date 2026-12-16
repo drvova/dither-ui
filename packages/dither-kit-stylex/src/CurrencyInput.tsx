@@ -1,6 +1,7 @@
 // Generated from @dither-ui/kit/solid/CurrencyInput.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createMemo, createSignal, mergeProps, Show, splitProps } from "solid-js"
+import { currencyDisplay, sanitizeCurrency } from "@dither-ui/kit/engine/control-input.ts"
 import { type StyleProp } from "./lib"
 import DitherInput, { type DitherInputProps } from "./DitherInput"
 import * as stylex from "@stylexjs/stylex"
@@ -51,12 +52,6 @@ const OWN = [
 /** What it does not take itself reaches the input. */
 export type CurrencyInputProps = Own & Omit<DitherInputProps, keyof Own>
 
-function sanitize(raw: string): string {
-  const oneDot = raw.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1")
-  const [whole = "", ...rest] = oneDot.split(".")
-  return rest.length > 0 ? `${whole}.${rest.join("").slice(0, 2)}` : whole
-}
-
 export default function CurrencyInput(raw: CurrencyInputProps) {
   const merged = mergeProps({ placeholder: "0.00", prefix: "$", locale: "en-US" }, raw)
   const [props, rest] = splitProps(merged, OWN)
@@ -65,14 +60,7 @@ export default function CurrencyInput(raw: CurrencyInputProps) {
 
   const display = createMemo(() => {
     if (focused()) return props.modelValue ?? ""
-    const value = props.modelValue ?? ""
-    if (value === "") return ""
-    const n = Number(value)
-    if (Number.isNaN(n)) return value
-    return new Intl.NumberFormat(props.locale, {
-      minimumFractionDigits: value.includes(".") ? Math.min(value.split(".")[1].length, 2) : 0,
-      maximumFractionDigits: 2,
-    }).format(n)
+    return currencyDisplay(props.modelValue ?? "", props.locale)
   })
 
   return (
@@ -92,7 +80,7 @@ export default function CurrencyInput(raw: CurrencyInputProps) {
         xstyle={[styles.input, props.prefix && styles.pl7, props.xstyle, props.class]}
         on:focus={() => setFocused(true)}
         on:blur={() => setFocused(false)}
-        onUpdateModelValue={(v) => props.onUpdateModelValue?.(sanitize(v))}
+        onUpdateModelValue={(v) => props.onUpdateModelValue?.(sanitizeCurrency(v))}
       />
     </div>
   )

@@ -3,7 +3,7 @@ import { cssColor } from "../engine/palette"
 import type { PixelColor } from "../engine/pixel"
 import { CONTROL_BUTTON } from "../tailwind/control"
 import { cn } from "../tailwind/lib"
-import "./ExpandingArrow.css"
+import "../engine/ExpandingArrow.css"
 
 /** An accent tile that expands into a dotted-arrow trail on hover or focus —
  * the trail is stamped by a repeating radial gradient in the accent hue and

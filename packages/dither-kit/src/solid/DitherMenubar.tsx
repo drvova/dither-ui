@@ -1,7 +1,7 @@
 import { createEffect, createSignal, For, on, onCleanup, onMount, Show } from "solid-js"
 import { Presence } from "./runtime/presence"
-import "./DitherMenubar.css"
-import { menuKeys } from "../engine/keys"
+import "../engine/DitherMenubar.css"
+import { menuKeys, stepIndex } from "../engine/keys"
 
 export type MenubarItem = {
   label?: string
@@ -51,7 +51,7 @@ export default function DitherMenubar(props: DitherMenubarProps) {
     const n = props.menus.length
     if (!n) return
     const cur = openIndex() ?? topRefs.indexOf(document.activeElement as HTMLButtonElement)
-    const next = cur === -1 ? (dir > 0 ? 0 : n - 1) : (cur + dir + n) % n
+    const next = stepIndex(cur, dir, n)
     topRefs[next]?.focus()
     if (openIndex() !== null) open(next)
   }

@@ -1,23 +1,11 @@
 import { createMemo, type JSX, mergeProps, Show, splitProps } from "solid-js"
 import { kitFromSeed } from "../engine/dither-paint"
-import { labelFill, labelPaint, type LabelPaint } from "../engine/label-fill"
-import type { Rgb } from "../engine/palette"
-import { BAYER4, fillOf, type PixelColor } from "../engine/pixel"
+import { TOGGLE_HEIGHT, togglePaint } from "../engine/control-paint"
+import { labelFill } from "../engine/label-fill"
+import { fillOf, type PixelColor } from "../engine/pixel"
 import { cn } from "../tailwind/lib"
 import { LabelFill } from "./runtime/fill-layers"
 import { useLabelMatrix } from "./runtime/screen"
-
-/** A toggle's fill inside its 1px border: its 18px line and 6px above and
- * below it. */
-export const TOGGLE_HEIGHT = 30
-
-/** DitherBadge's rest gradient fill behind the pressed label (the engine's
- * `labelPaint` at its `labelFill` tone): the hue laid over the page with the
- * density as alpha (a pastel on light, a glow on dark), so the theme's own
- * ink reads on it. Shared with DitherToggleGroup. */
-export const togglePaint =
-  (fill: Rgb, matrix: number[][] = BAYER4) =>
-  (rows: number): LabelPaint[] => [labelPaint(fill, "gradient", "straight", matrix, rows)]
 
 type Own = {
   modelValue: boolean

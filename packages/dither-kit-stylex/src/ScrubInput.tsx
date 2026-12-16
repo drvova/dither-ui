@@ -5,6 +5,7 @@ import { cn, type StyleProp } from "./lib"
 import DitherInput, { type DitherInputProps } from "./DitherInput"
 import Icon from "./Icon"
 import { sliderKeys } from "@dither-ui/kit/engine/keys.ts"
+import { showStepped, snapToStep } from "@dither-ui/kit/engine/pick.ts"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
@@ -67,20 +68,8 @@ export default function ScrubInput(raw: ScrubInputProps) {
   const merged = mergeProps({ modelValue: 0, min: 0, max: 100, step: 1, disabled: false }, raw)
   const [props, rest] = splitProps(merged, OWN)
 
-  const decimals = createMemo(() => {
-    const s = String(props.step)
-    return s.includes(".") ? s.split(".")[1].length : 0
-  })
-  const display = createMemo(() =>
-    Number.isInteger(props.modelValue) ? String(props.modelValue) : props.modelValue.toFixed(decimals()),
-  )
-  const ariaValueText = createMemo(() => display())
-
-  function clampSnap(next: number): number {
-    const snapped = Math.round(next / props.step) * props.step
-    const rounded = Number(snapped.toFixed(decimals()))
-    return Math.min(props.max, Math.max(props.min, rounded))
-  }
+  const display = createMemo(() => showStepped(props.modelValue, props.step))
+  const clampSnap = (next: number) => snapToStep(next, props)
 
   let startX = 0
   let startVal = 0
@@ -124,7 +113,7 @@ export default function ScrubInput(raw: ScrubInputProps) {
         aria-valuemin={props.min}
         aria-valuemax={props.max}
         aria-valuenow={props.modelValue}
-        aria-valuetext={ariaValueText()}
+        aria-valuetext={display()}
         aria-disabled={props.disabled}
         disabled={props.disabled}
         {...stylex.props(styles.button)}

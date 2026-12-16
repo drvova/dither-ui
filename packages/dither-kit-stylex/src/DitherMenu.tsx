@@ -2,7 +2,7 @@
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createEffect, createSignal, For, type JSX, on, onCleanup, onMount, Show } from "solid-js"
 import { Presence } from "@dither-ui/kit/solid/runtime/presence.tsx"
-import "@dither-ui/kit/solid/DitherMenu.css"
+import "@dither-ui/kit/engine/DitherMenu.css"
 import { menuKeys } from "@dither-ui/kit/engine/keys.ts"
 import { cn } from "./lib"
 

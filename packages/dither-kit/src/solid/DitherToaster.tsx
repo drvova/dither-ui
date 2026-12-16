@@ -3,7 +3,7 @@ import { Portal } from "solid-js/web"
 import type { PixelColor } from "../engine/pixel"
 import { paintRail } from "../engine/rail"
 import { dismiss, toasts } from "./runtime/toast"
-import "./DitherToaster.css"
+import "../engine/DitherToaster.css"
 
 export type DitherToasterProps = Record<never, never>
 

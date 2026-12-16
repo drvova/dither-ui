@@ -3,7 +3,7 @@ import { cssColor } from "../engine/palette"
 import type { PixelColor } from "../engine/pixel"
 import { CONTROL_BUTTON } from "../tailwind/control"
 import { cn } from "../tailwind/lib"
-import "./HoldAction.css"
+import "../engine/HoldAction.css"
 
 /** Hold-to-complete — press and hold while a liquid fill with a dotted crest
  * rises (or slides) toward full; release early and it drains back. Works with

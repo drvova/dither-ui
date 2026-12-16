@@ -4,7 +4,7 @@ import { cn } from "../tailwind/lib"
 import { chartLayer } from "./runtime/chart-layer"
 import { useCommonChart } from "./runtime/common-context"
 import { Presence } from "./runtime/presence"
-import "./Tooltip.css"
+import "../engine/Tooltip.css"
 
 export type TooltipVariant = "default" | "frosted-glass"
 

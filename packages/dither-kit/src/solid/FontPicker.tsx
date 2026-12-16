@@ -1,21 +1,10 @@
 import { For, mergeProps } from "solid-js"
+import { FONT_STACKS } from "../engine/choices"
 import { cn } from "../tailwind/lib"
 
 /** Font stack picker: each option renders its own name in its own family so
  * the preview IS the choice — no separate swatch to drift. Value = the CSS
  * font stack string. */
-const FONT_STACKS: Array<{ label: string; stack: string }> = [
-  { label: "System UI", stack: "system-ui, -apple-system, 'Segoe UI', sans-serif" },
-  { label: "Geometric sans", stack: "'Futura', 'Century Gothic', 'Avenir', sans-serif" },
-  { label: "Humanist sans", stack: "'Segoe UI', 'Frutiger', 'Helvetica Neue', sans-serif" },
-  { label: "Old-style serif", stack: "'Charter', 'Georgia', 'Times New Roman', serif" },
-  { label: "Transitional serif", stack: "'Libre Baskerville', 'Georgia', serif" },
-  { label: "Monospace", stack: "'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace" },
-  { label: "Console", stack: "'Lucida Console', 'Menlo', 'DejaVu Sans Mono', monospace" },
-  { label: "Display", stack: "'Impact', 'Haettenschweiler', 'Arial Narrow Bold', sans-serif" },
-  { label: "Rounded", stack: "'Nunito', 'Segoe UI', system-ui, sans-serif" },
-  { label: "Handwriting", stack: "'Segoe Script', 'Comic Sans MS', cursive" },
-]
 
 export type FontPickerProps = {
   /** @docs string (CSS font stack)

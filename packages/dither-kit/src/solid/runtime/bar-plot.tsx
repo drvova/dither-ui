@@ -7,7 +7,8 @@ import { barTargets, blankPrint, headingOf, paintBars, printMarkup } from "../..
 import { backingSize, prefersReducedMotion } from "../../engine/dither-paint"
 import { clamp01 } from "../../engine/pixel"
 import { useChart } from "./chart-context"
-import { Cells, PlotFrame, Print, spokenValue } from "./chart-plot"
+import { spokenValue } from "../../engine/chart-marks"
+import { Cells, PlotFrame, Print } from "./chart-plot"
 
 /**
  * The bar chart's print. Each category owns a band; grouped series split it

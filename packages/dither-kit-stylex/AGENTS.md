@@ -12,8 +12,8 @@ with no Tailwind. Paths here are from this package's root.
   layer (`@dither-ui/kit/solid/`), the index among them, plus
   the runtime files that write classes (`runtime/chart-layer.tsx`,
   `runtime/fill-layers.tsx`, and the charts' prints: `chart-plot.tsx`,
-  `cartesian-plot.tsx`, `bar-plot.tsx`, `polar-plot.tsx`; a runtime file's
-  stylesheet stays the kit's, `@dither-ui/kit/solid/runtime/<name>.css`) and
+  `cartesian-plot.tsx`, `bar-plot.tsx`, `polar-plot.tsx`; their
+  stylesheets stay the engine's) and
   `control.ts` (from `@dither-ui/kit/tailwind/control.ts`). Only `src/lib.ts`
   (`cn` over `stylex.props`, `StyleProp`) is written by hand.
 - `tests/stylex-layer-solid.spec.ts`: writes the source and fails on any
@@ -34,8 +34,8 @@ with no Tailwind. Paths here are from this package's root.
   components hand each other styles through it.
 - The engine, the Solid layer's runtime and the components' stylesheets
   are the kit's, imported by its name and never copied
-  (`@dither-ui/kit/engine/<file>.ts`, `@dither-ui/kit/solid/runtime/<file>`,
-  `@dither-ui/kit/solid/<Name>.css`).
+  (`@dither-ui/kit/engine/<file>.ts`, `@dither-ui/kit/engine/<Name>.css`,
+  `@dither-ui/kit/solid/runtime/<file>`).
 - Depends on `@dither-ui/kit` (and `@stylexjs/stylex`, `solid-js` as peers).
   `@dither-ui/restyle` is a development dependency, for the spec alone: no file of
   `src/` imports it (`tests/workspace.spec.ts` at the root).

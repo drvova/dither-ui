@@ -4,7 +4,7 @@ import { focusablesIn, trapKeys } from "../engine/keys"
 import { CONTROL_BUTTON } from "../tailwind/control"
 import { cn } from "../tailwind/lib"
 import { Presence } from "./runtime/presence"
-import "./CenterMorphModal.css"
+import "../engine/CenterMorphModal.css"
 
 export type CenterMorphModalProps = {
   open: boolean

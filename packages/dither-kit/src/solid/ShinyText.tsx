@@ -1,6 +1,6 @@
 import { createMemo, type JSX, mergeProps } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./ShinyText.css"
+import "../engine/ShinyText.css"
 
 export type ShinyTextProps = {
   speed?: number

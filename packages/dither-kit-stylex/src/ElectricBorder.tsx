@@ -3,7 +3,7 @@
 import { createMemo, createUniqueId, type JSX, mergeProps, onCleanup, onMount } from "solid-js"
 import { directSmil } from "@dither-ui/kit/engine/clock.ts"
 import { cn, type StyleProp } from "./lib"
-import "@dither-ui/kit/solid/ElectricBorder.css"
+import "@dither-ui/kit/engine/ElectricBorder.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({

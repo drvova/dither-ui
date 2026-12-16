@@ -1,6 +1,6 @@
 import { createMemo, For, type JSX, mergeProps } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./MagicRings.css"
+import "../engine/MagicRings.css"
 
 export type MagicRingsProps = {
   /** @docs string (hex) */

@@ -3,6 +3,7 @@
 import { createMemo, For, mergeProps, Show } from "solid-js"
 import { cssColor } from "@dither-ui/kit/engine/palette.ts"
 import type { PixelColor } from "@dither-ui/kit/engine/pixel.ts"
+import { scheduleAt, scheduleHours, scheduleNow, scheduleSpan, scheduleTime } from "@dither-ui/kit/engine/schedule.ts"
 import { cn, type StyleProp } from "./lib"
 import * as stylex from "@stylexjs/stylex"
 
@@ -111,15 +112,9 @@ export type DitherScheduleProps = {
 export default function DitherSchedule(raw: DitherScheduleProps) {
   const props = mergeProps({ from: 8, to: 18 }, raw)
 
-  const span = createMemo(() => Math.max(1, props.to - props.from))
-  const pct = (h: number) => `${((Math.min(Math.max(h, props.from), props.to) - props.from) / span()) * 100}%`
-  const hours = createMemo(() =>
-    Array.from({ length: Math.floor(props.to) - Math.ceil(props.from) + 1 }, (_, i) => Math.ceil(props.from) + i),
-  )
-  const fmt = (h: number) =>
-    `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.round((h % 1) * 60)).padStart(2, "0")}`
-  const now = () =>
-    props.now !== undefined && props.now >= props.from && props.now <= props.to ? props.now : undefined
+  const pct = (h: number) => scheduleAt(h, props.from, props.to)
+  const hours = createMemo(() => scheduleHours(props.from, props.to))
+  const now = () => scheduleNow(props.now, props.from, props.to)
 
   return (
     <div class={cn(styles.row, props.xstyle, props.class)} role="group" aria-label="Day schedule">
@@ -142,7 +137,7 @@ export default function DitherSchedule(raw: DitherScheduleProps) {
               {...stylex.props(styles.layer3)}
               style={{
                 top: pct(e.start),
-                height: `calc(${((Math.min(e.end, props.to) - Math.max(e.start, props.from)) / span()) * 100}% - 2px)`,
+                height: `calc(${scheduleSpan(e.start, e.end, props.from, props.to)} - 2px)`,
               }}
             >
               <span
@@ -152,7 +147,7 @@ export default function DitherSchedule(raw: DitherScheduleProps) {
               />
               <p {...stylex.props(styles.p)}>{e.label}</p>
               <p {...stylex.props(styles.p2)}>
-                {fmt(e.start)}–{fmt(e.end)}
+                {scheduleTime(e.start)}–{scheduleTime(e.end)}
               </p>
             </div>
           )}
@@ -161,7 +156,7 @@ export default function DitherSchedule(raw: DitherScheduleProps) {
           <div {...stylex.props(styles.layer5)} style={{ top: pct(now()!) }} role="presentation">
             <span {...stylex.props(styles.layer6)} style={{ background: cssColor("red") }} aria-hidden="true" />
             <span {...stylex.props(styles.text)} style={{ background: cssColor("red") }} aria-hidden="true" />
-            <span {...stylex.props(styles.text2)}>Current time {fmt(now()!)}</span>
+            <span {...stylex.props(styles.text2)}>Current time {scheduleTime(now()!)}</span>
           </div>
         </Show>
       </div>

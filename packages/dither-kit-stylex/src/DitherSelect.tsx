@@ -13,13 +13,14 @@ import {
   splitProps,
 } from "solid-js"
 import { isTab, nextEnabled } from "@dither-ui/kit/engine/keys.ts"
+import { edgeEnabled } from "@dither-ui/kit/engine/pick.ts"
 import { cssColor } from "@dither-ui/kit/engine/palette.ts"
 import type { PixelColor } from "@dither-ui/kit/engine/pixel.ts"
 import { CONTROL, CONTROL_INVALID, POPOVER } from "./control"
 import { cn, type StyleProp } from "./lib"
 import { useField } from "@dither-ui/kit/solid/runtime/field.ts"
 import { Presence } from "@dither-ui/kit/solid/runtime/presence.tsx"
-import "@dither-ui/kit/solid/DitherSelect.css"
+import "@dither-ui/kit/engine/DitherSelect.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
@@ -145,8 +146,7 @@ export default function DitherSelect(raw: DitherSelectProps) {
     if (i >= 0) setHighlighted(i)
   }
   function edge(toEnd: boolean) {
-    const enabled = props.options.map((o, i) => ({ o, i })).filter(({ o }) => !o.disabled)
-    setHighlighted(enabled[toEnd ? enabled.length - 1 : 0]?.i ?? -1)
+    setHighlighted(edgeEnabled(props.options, toEnd))
   }
   function onKeydown(e: KeyboardEvent) {
     if (!open()) {

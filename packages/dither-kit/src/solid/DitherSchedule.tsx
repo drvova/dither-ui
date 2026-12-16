@@ -1,6 +1,7 @@
 import { createMemo, For, mergeProps, Show } from "solid-js"
 import { cssColor } from "../engine/palette"
 import type { PixelColor } from "../engine/pixel"
+import { scheduleAt, scheduleHours, scheduleNow, scheduleSpan, scheduleTime } from "../engine/schedule"
 import { cn } from "../tailwind/lib"
 
 export type ScheduleEvent = { start: number; end: number; label: string; color?: PixelColor }
@@ -26,15 +27,9 @@ export type DitherScheduleProps = {
 export default function DitherSchedule(raw: DitherScheduleProps) {
   const props = mergeProps({ from: 8, to: 18 }, raw)
 
-  const span = createMemo(() => Math.max(1, props.to - props.from))
-  const pct = (h: number) => `${((Math.min(Math.max(h, props.from), props.to) - props.from) / span()) * 100}%`
-  const hours = createMemo(() =>
-    Array.from({ length: Math.floor(props.to) - Math.ceil(props.from) + 1 }, (_, i) => Math.ceil(props.from) + i),
-  )
-  const fmt = (h: number) =>
-    `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.round((h % 1) * 60)).padStart(2, "0")}`
-  const now = () =>
-    props.now !== undefined && props.now >= props.from && props.now <= props.to ? props.now : undefined
+  const pct = (h: number) => scheduleAt(h, props.from, props.to)
+  const hours = createMemo(() => scheduleHours(props.from, props.to))
+  const now = () => scheduleNow(props.now, props.from, props.to)
 
   return (
     <div class={cn("flex gap-2 font-mono", props.class)} role="group" aria-label="Day schedule">
@@ -60,7 +55,7 @@ export default function DitherSchedule(raw: DitherScheduleProps) {
               class="absolute inset-x-1.5 overflow-hidden rounded-[4px] border border-border/60 bg-card/80 px-2 py-1"
               style={{
                 top: pct(e.start),
-                height: `calc(${((Math.min(e.end, props.to) - Math.max(e.start, props.from)) / span()) * 100}% - 2px)`,
+                height: `calc(${scheduleSpan(e.start, e.end, props.from, props.to)} - 2px)`,
               }}
             >
               <span
@@ -70,7 +65,7 @@ export default function DitherSchedule(raw: DitherScheduleProps) {
               />
               <p class="truncate pl-1.5 text-[10px] text-foreground">{e.label}</p>
               <p class="truncate pl-1.5 text-[9px] tabular-nums text-muted-foreground">
-                {fmt(e.start)}–{fmt(e.end)}
+                {scheduleTime(e.start)}–{scheduleTime(e.end)}
               </p>
             </div>
           )}
@@ -83,7 +78,7 @@ export default function DitherSchedule(raw: DitherScheduleProps) {
               aria-hidden="true"
             />
             <span class="block h-px w-full" style={{ background: cssColor("red") }} aria-hidden="true" />
-            <span class="sr-only">Current time {fmt(now()!)}</span>
+            <span class="sr-only">Current time {scheduleTime(now()!)}</span>
           </div>
         </Show>
       </div>

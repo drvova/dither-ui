@@ -10,7 +10,7 @@ import { ChartLayers } from "./runtime/chart-layer"
 import { CommonChartContext } from "./runtime/common-context"
 import { PolarChartContext, usePolarController } from "./runtime/polar-context"
 import { useChartDimensions } from "./runtime/use-chart-dimensions"
-import "./chart.css"
+import "../engine/chart.css"
 
 type Row = Record<string, unknown>
 

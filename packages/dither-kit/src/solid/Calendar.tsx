@@ -1,4 +1,14 @@
 import { createEffect, createMemo, createSignal, For, mergeProps, on, onMount } from "solid-js"
+import {
+  calendarStep,
+  clampISO as clampDay,
+  monthLabel,
+  monthWeeks,
+  outsideISO,
+  parseISO,
+  toISO,
+  WEEKDAYS,
+} from "../engine/calendar"
 import { cn } from "../tailwind/lib"
 
 /** Month grid calendar: real grid semantics (`role="grid"`, arrows move the
@@ -18,27 +28,10 @@ export type CalendarProps = {
   onSelect?: (value: string) => void
 }
 
-const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
-
-function parseISO(iso: string): Date | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null
-  const d = new Date(`${iso}T00:00:00`)
-  return Number.isNaN(d.getTime()) ? null : d
-}
-function toISO(d: Date): string {
-  const m = String(d.getMonth() + 1).padStart(2, "0")
-  const day = String(d.getDate()).padStart(2, "0")
-  return `${d.getFullYear()}-${m}-${day}`
-}
-
 export default function Calendar(raw: CalendarProps) {
   const props = mergeProps({ modelValue: "", disabled: false }, raw)
 
-  function clampISO(iso: string): string {
-    if (props.min && iso < props.min) return props.min
-    if (props.max && iso > props.max) return props.max
-    return iso
-  }
+  const clampISO = (iso: string) => clampDay(iso, props.min, props.max)
 
   const [cursor, setCursor] = createSignal(parseISO(props.modelValue) ?? new Date())
   // The month in view, as two numbers: the grid is rebuilt when the month
@@ -46,36 +39,14 @@ export default function Calendar(raw: CalendarProps) {
   const year = createMemo(() => cursor().getFullYear())
   const month = createMemo(() => cursor().getMonth())
 
-  const MONTH_LABEL = createMemo(() =>
-    new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(cursor()),
-  )
+  const MONTH_LABEL = createMemo(() => monthLabel(cursor()))
 
   const today = toISO(new Date())
 
-  const weeks = createMemo(() => {
-    const first = new Date(year(), month(), 1)
-    const offset = (first.getDay() + 6) % 7 // Monday-first
-    const start = new Date(first)
-    start.setDate(first.getDate() - offset)
-    const rows: Array<Array<{ iso: string; day: number; inMonth: boolean }>> = []
-    const cur = new Date(start)
-    for (let w = 0; w < 6; w++) {
-      const row: Array<{ iso: string; day: number; inMonth: boolean }> = []
-      for (let d = 0; d < 7; d++) {
-        row.push({
-          iso: toISO(cur),
-          day: cur.getDate(),
-          inMonth: cur.getMonth() === month(),
-        })
-        cur.setDate(cur.getDate() + 1)
-      }
-      rows.push(row)
-    }
-    return rows
-  })
+  const weeks = createMemo(() => monthWeeks(year(), month()))
 
   function isDisabled(iso: string): boolean {
-    return (props.min && iso < props.min) || (props.max && iso > props.max) || props.disabled ? true : false
+    return outsideISO(iso, props.min, props.max) || props.disabled
   }
 
   function moveMonth(delta: number) {
@@ -90,20 +61,13 @@ export default function Calendar(raw: CalendarProps) {
 
   function onKeydown(e: KeyboardEvent) {
     const base = parseISO(props.modelValue) ?? cursor()
-    const d = new Date(base)
-    if (e.key === "ArrowLeft") d.setDate(d.getDate() - 1)
-    else if (e.key === "ArrowRight") d.setDate(d.getDate() + 1)
-    else if (e.key === "ArrowUp") d.setDate(d.getDate() - 7)
-    else if (e.key === "ArrowDown") d.setDate(d.getDate() + 7)
-    else if (e.key === "PageUp") d.setMonth(d.getMonth() - 1)
-    else if (e.key === "PageDown") d.setMonth(d.getMonth() + 1)
-    else if (e.key === "Home") d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
-    else if (e.key === "End") d.setDate(d.getDate() + (6 - ((d.getDay() + 6) % 7)))
-    else if (e.key === "Enter" || e.key === " ") {
+    if (e.key === "Enter" || e.key === " ") {
       e.preventDefault()
       pick(clampISO(toISO(base)))
       return
-    } else return
+    }
+    const d = calendarStep(e.key, base)
+    if (!d) return
     e.preventDefault()
     const next = clampISO(toISO(d))
     setCursor((was) => parseISO(next) ?? was)

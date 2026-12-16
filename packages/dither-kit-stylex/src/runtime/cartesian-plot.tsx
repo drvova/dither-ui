@@ -8,41 +8,15 @@ import { createMemo, onMount, Show } from "solid-js"
 import {
   blankPrint,
   cartesianSurfaces,
-  crosshairAt,
-  escapeXml,
-  headingOf,
   paintCartesian,
   printMarkup,
   sparklesAt,
   sparklesMarkup,
-  type Star,
 } from "@dither-ui/kit/engine/chart-svg.ts"
-import {
-  backingSize,
-  effectFromSeed,
-  glyphFromSeed,
-  mulberry32,
-  prefersReducedMotion,
-  revealFromSeed,
-  sparklesFromSeed,
-} from "@dither-ui/kit/engine/dither-paint.ts"
+import { backingSize, glyphFromSeed, prefersReducedMotion, revealFromSeed } from "@dither-ui/kit/engine/dither-paint.ts"
+import { chartEdge, chartEdgeKey, chartMarks, chartStars, chartTwinkle } from "@dither-ui/kit/engine/chart-marks.ts"
 import { useChart } from "@dither-ui/kit/solid/runtime/chart-context.ts"
-import { Cells, PlotFrame, Print, spokenValue } from "./chart-plot"
-
-/** The edge motion with no seed: steady, no drift, a light twinkle. */
-const STILL_EDGE = {
-  driftX: 0,
-  driftY: 0,
-  gravity: 0,
-  twinkleAmt: 1,
-  twinkleFreq: 0.35,
-  trail: 0,
-  spread: 1,
-  flow: 1,
-  burst: 0.6,
-  brightBase: 0.7,
-  speed: 1,
-}
+import { Cells, PlotFrame, Print } from "./chart-plot"
 
 /**
  * The area and line chart's print. Each series is reduced to a `[top,
@@ -62,45 +36,16 @@ export function CartesianPlot() {
 
   // The live edge: a dedicated `effect` seed pins its motion, else the
   // master seed, else the still default; its glyph from the same key.
-  const edgeKey = () => ctx.effect ?? ctx.seed
-  const stars = createMemo<Star[]>(() => {
-    const out: Star[] = []
-    const per = Math.max(1, Math.round((backing().cols / 14) * ctx.sparkleDensity))
-    ctx.configKeys.forEach((key, k) => {
-      for (let i = 0; i < per; i++) {
-        if (ctx.seed !== undefined) {
-          const rand = mulberry32(ctx.seed ^ (k * 7919 + i * 31 + 0x5bd1e995))
-          out.push({ key, xi: Math.floor(rand() * Math.max(ctx.dataLength, 1)), depth: rand(), phase: rand() * 360 })
-        } else {
-          const h = i * 67 + 13 + k * 131
-          out.push({
-            key,
-            xi: h % Math.max(ctx.dataLength, 1),
-            depth: ((h * 53 + 7) % 100) / 100,
-            phase: (h * 41) % 360,
-          })
-        }
-      }
-    })
-    return out
-  })
-  const edge = createMemo(() => {
-    const s = edgeKey()
-    return s !== undefined ? effectFromSeed(s) : STILL_EDGE
-  })
+  const edgeKey = () => chartEdgeKey(ctx)
+  const stars = createMemo(() => chartStars(ctx, backing().cols))
+  const edge = createMemo(() => chartEdge(ctx))
   const sparkles = createMemo(() => {
     if (!ctx.sparkles) return []
     const s = edgeKey()
     const glyph = s !== undefined ? glyphFromSeed(s) : [{ dx: 0, dy: 0, a: 1 }]
     return sparklesAt(ctx, surfaces(), stars(), edge(), glyph, backing().cols, backing().rows)
   })
-  // A wink's period: the canvas stepped its stars every 100ms / speed and
-  // waved them through a sine of `twinkleFreq` a step.
-  const twinkle = createMemo(() => {
-    const step = 100 / Math.max(0.1, ctx.sparkleSpeed)
-    const freq = ctx.seed !== undefined ? sparklesFromSeed(ctx.seed).twinkleFreq : edge().twinkleFreq
-    return { half: (Math.PI / Math.max(0.01, freq)) * step, low: 1 - edge().twinkleAmt }
-  })
+  const twinkle = createMemo(() => chartTwinkle(ctx, edge()))
 
   const reverse = createMemo(() => ctx.seed !== undefined && revealFromSeed(ctx.seed).reverse)
   onMount(() => {
@@ -109,49 +54,7 @@ export function CartesianPlot() {
 
   // A mark a data index: its column of the plot, its crosshair, its values.
   const marks = createMemo(() => ctx.interactive || ctx.markerIndex !== null)
-  const columnOf = (i: number) => {
-    const at = (j: number) => ctx.xCenter(j) ?? 0
-    const left = i === 0 ? 0 : (at(i - 1) + at(i)) / 2
-    const right = i === ctx.dataLength - 1 ? ctx.plot.width : (at(i) + at(i + 1)) / 2
-    return { left, width: Math.max(0, right - left) }
-  }
-
-  // One markup string (a mark's crosshair cells and values are dozens of
-  // elements a chart; as elements each carried a hydration key), its words
-  // escaped. Hover is the stylesheet's; `markerIndex` marks one.
-  const n = (v: number) => +v.toFixed(2)
-  const marksMarkup = createMemo(() => {
-    const { cols, rows } = backing()
-    return ctx.data
-      .map((row, i) => {
-        const column = columnOf(i)
-        const values = ctx.configKeys.map((key) => `${ctx.common.labelOf(key)} ${spokenValue(row[key])}`)
-        const x = ctx.xCenter(i) ?? 0
-        const right = x > ctx.plot.width * 0.6
-        const cross = ctx.crosshair
-          ? crosshairAt(ctx, surfaces(), cols, i)
-              .map(
-                (c) =>
-                  `<rect x="${c.x}" y="${c.y}" width="1" height="${Math.max(0, rows - c.y)}" fill="${c.color}" fill-opacity="${n(c.alpha)}"/>` +
-                  `<rect x="${c.x - 1}" y="${c.y - 1}" width="3" height="3" fill="${c.color}"/>`,
-              )
-              .join("")
-          : ""
-        const texts = values
-          .map(
-            (text, k) =>
-              `<text class="dk-chart-value" x="${n(x + (right ? -6 : 6))}" y="${2 + k * 12}" text-anchor="${right ? "end" : "start"}" dominant-baseline="hanging">${escapeXml(text)}</text>`,
-          )
-          .join("")
-        const label = escapeXml(`${headingOf(row, ctx.configKeys, i)}: ${values.join(", ")}`)
-        return (
-          `<g class="dk-chart-mark" role="img" aria-label="${label}"${ctx.markerIndex === i ? " data-marked" : ""}>` +
-          `<rect x="${n(column.left)}" width="${n(column.width)}" height="${n(ctx.plot.height)}" fill="transparent"/>` +
-          `<g class="dk-chart-reveal"><svg class="dk-chart-print" width="${n(ctx.plot.width)}" height="${n(ctx.plot.height)}" viewBox="0 0 ${cols} ${rows}" preserveAspectRatio="none">${cross}</svg>${texts}</g></g>`
-        )
-      })
-      .join("")
-  })
+  const marksMarkup = createMemo(() => chartMarks(ctx, surfaces(), backing().cols, backing().rows))
 
   return (
     <PlotFrame

@@ -1,6 +1,6 @@
 import { createEffect, createSignal, For, type JSX, on, onCleanup, onMount, Show } from "solid-js"
 import { Presence } from "./runtime/presence"
-import "./DitherMenu.css"
+import "../engine/DitherMenu.css"
 import { menuKeys } from "../engine/keys"
 
 export type MenuItem = {

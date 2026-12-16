@@ -1,10 +1,11 @@
 // Generated from @dither-ui/kit/solid/Dock.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { For, mergeProps } from "solid-js"
+import { dockScale } from "@dither-ui/kit/engine/effect-motion.ts"
 import { cssColor } from "@dither-ui/kit/engine/palette.ts"
 import type { PixelColor } from "@dither-ui/kit/engine/pixel.ts"
 import { cn, type StyleProp } from "./lib"
-import "@dither-ui/kit/solid/Dock.css"
+import "@dither-ui/kit/engine/Dock.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
@@ -56,9 +57,6 @@ export type DockProps = {
   onSelect?: (value: string) => void
 }
 
-/** The pitch between neighbouring items' centres, px (a 36px key, a 6px gap). */
-const PITCH = 42
-
 /** Hover-magnifying dock — the item under the pointer (or the focus) swells
  * and its neighbours on either side swell less, by a gaussian falloff of
  * `range` sampled at their places, and all settle when it leaves: CSS
@@ -68,10 +66,7 @@ export default function Dock(raw: DockProps) {
   const props = mergeProps({ magnify: 1.7, range: 80 }, raw)
 
   /** The swell `places` pitches from the pointer's item. */
-  const scale = (places: number) => {
-    const d = places * PITCH
-    return String(1 + (props.magnify - 1) * Math.exp(-(d * d) / (2 * props.range * props.range)))
-  }
+  const scale = (places: number) => String(dockScale(places, props.magnify, props.range))
 
   return (
     <div

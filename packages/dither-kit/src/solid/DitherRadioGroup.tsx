@@ -1,43 +1,11 @@
 import { createEffect, createMemo, For, mergeProps, on, onMount } from "solid-js"
-import { type Rgb } from "../engine/palette"
-import { BAYER4, clamp01, fillOf, type PixelColor } from "../engine/pixel"
-import { cellCanvas } from "../engine/raster"
+import { paintRadio } from "../engine/control-paint"
+import { fillOf, type PixelColor } from "../engine/pixel"
 import { cn } from "../tailwind/lib"
 import type { Option } from "./DitherSelect"
 import { rovingKeys } from "../engine/keys"
 
 const CELL = 2
-
-/** Paint one radio — a 1px pixel ring when unchecked, the ring in the accent
- * plus a dithered inner dot (distance check against the Bayer matrix) when
- * checked. */
-function paintDot(
-  ctx: CanvasRenderingContext2D,
-  n: number,
-  fill: Rgb,
-  muted: Rgb,
-  checked: boolean,
-  matrix: number[][] = BAYER4,
-): void {
-  const px = cellCanvas(ctx, n, n)
-  const c = (n - 1) / 2
-  const edge = n / 2
-  for (let y = 0; y < n; y++) {
-    for (let x = 0; x < n; x++) {
-      const d = Math.hypot(x - c, y - c)
-      if (d > edge) continue
-      if (d > edge - 1.2) {
-        px.cell(x, y, checked ? fill : muted, 0.6)
-      } else if (checked && d <= edge - 2.4) {
-        const density = 0.8
-        const lit = density > matrix[y & 3][x & 3]
-        const k = 0.3 + density * 0.7
-        px.cell(x, y, fill, clamp01(lit ? k : k * 0.4))
-      }
-    }
-  }
-  px.flush()
-}
 
 export type DitherRadioGroupProps = {
   options: Option[]
@@ -69,7 +37,7 @@ export default function DitherRadioGroup(raw: DitherRadioGroupProps) {
       const n = Math.max(4, Math.round(canvas.getBoundingClientRect().width / CELL))
       canvas.width = n
       canvas.height = n
-      paintDot(ctx, n, fill, muted, o.value === props.modelValue)
+      paintRadio(ctx, n, fill, muted, o.value === props.modelValue)
     })
   }
 

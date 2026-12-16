@@ -1,6 +1,6 @@
 import type { JSX } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./GlareHover.css"
+import "../engine/GlareHover.css"
 
 export type GlareHoverProps = {
   class?: string

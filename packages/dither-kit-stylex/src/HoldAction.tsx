@@ -5,7 +5,7 @@ import { cssColor } from "@dither-ui/kit/engine/palette.ts"
 import type { PixelColor } from "@dither-ui/kit/engine/pixel.ts"
 import { CONTROL_BUTTON } from "./control"
 import { cn, type StyleProp } from "./lib"
-import "@dither-ui/kit/solid/HoldAction.css"
+import "@dither-ui/kit/engine/HoldAction.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({

@@ -1,7 +1,7 @@
 import { type JSX, mergeProps, onCleanup, onMount } from "solid-js"
 import { pixelPrefersReducedMotion } from "../engine/pixel"
 import { cn } from "../tailwind/lib"
-import "./Magnet.css"
+import "../engine/Magnet.css"
 
 export type MagnetProps = {
   /** @docs number (0-1) */

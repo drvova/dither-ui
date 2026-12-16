@@ -9,7 +9,8 @@ import { barTargets, blankPrint, headingOf, paintBars, printMarkup } from "@dith
 import { backingSize, prefersReducedMotion } from "@dither-ui/kit/engine/dither-paint.ts"
 import { clamp01 } from "@dither-ui/kit/engine/pixel.ts"
 import { useChart } from "@dither-ui/kit/solid/runtime/chart-context.ts"
-import { Cells, PlotFrame, Print, spokenValue } from "./chart-plot"
+import { spokenValue } from "@dither-ui/kit/engine/chart-marks.ts"
+import { Cells, PlotFrame, Print } from "./chart-plot"
 
 /**
  * The bar chart's print. Each category owns a band; grouped series split it

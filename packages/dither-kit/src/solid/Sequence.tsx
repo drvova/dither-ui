@@ -1,11 +1,11 @@
 import { createEffect, createSignal, type JSX, mergeProps, on, onCleanup, onMount } from "solid-js"
 import { Dynamic } from "solid-js/web"
 import { pixelPrefersReducedMotion } from "../engine/pixel"
-import { staggerDelay, type StaggerFrom } from "../engine/sequence"
+import { animationPhase, staggerDelay, type StaggerFrom } from "../engine/sequence"
 import { cssEasing, cssSteps, type Easing } from "../engine/timing"
 import { latestEntry } from "../engine/visibility"
 import { cn } from "../tailwind/lib"
-import "./Sequence.css"
+import "../engine/Sequence.css"
 
 export type SequenceProps = {
   /** Seconds between neighbouring children's starts.
@@ -116,24 +116,13 @@ export default function Sequence(raw: SequenceProps) {
     if (count === 0 || pixelPrefersReducedMotion()) complete()
   }
 
-  /** Where a child stands, read off its animation (a seek back turns it
-   * too), or off the event where the browser keeps no animation list. */
-  function stateOf(child: Element, e: AnimationEvent): string {
-    const run = child.getAnimations?.().find((a) => (a as CSSAnimation).animationName === "dk-seq")
-    if (!run?.effect) return child === e.target ? (e.type === "animationstart" ? "active" : "done") : ""
-    const timing = run.effect.getComputedTiming()
-    const local = Number(timing.localTime)
-    const delay = Number(run.effect.getTiming().delay) || 0
-    return local < delay ? "before" : local >= Number(timing.endTime) ? "done" : "active"
-  }
-
   /** As any child's phase turns, every child says where it stands now:
    * events come with the frame after the change, so one may arrive after
    * the moment has moved on. */
   function place(e: AnimationEvent): void {
     if (e.animationName !== "dk-seq" || (e.target as Element).parentElement !== root) return
     for (const child of children()) {
-      const state = stateOf(child, e)
+      const state = animationPhase(child, "dk-seq", e)
       if (!state) continue
       child.setAttribute("data-seq", state)
       if (state === "done") ended.add(child)

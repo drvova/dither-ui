@@ -1,6 +1,7 @@
 // Generated from @dither-ui/kit/solid/DitherOtpField.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createEffect, createSignal, Index, mergeProps, on } from "solid-js"
+import { otpDigit, otpDigits, otpPaste } from "@dither-ui/kit/engine/control-input.ts"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
@@ -35,9 +36,7 @@ export default function DitherOtpField(raw: DitherOtpFieldProps) {
   const props = mergeProps({ length: 6, modelValue: "" }, raw)
 
   const inputs: HTMLInputElement[] = []
-  const [digits, setDigits] = createSignal<string[]>(
-    Array.from({ length: props.length }, (_, i) => props.modelValue[i] ?? ""),
-  )
+  const [digits, setDigits] = createSignal<string[]>(otpDigits(props.modelValue, props.length))
   const setDigit = (i: number, v: string) => setDigits((d) => d.map((x, j) => (j === i ? v : x)))
 
   createEffect(
@@ -47,7 +46,7 @@ export default function DitherOtpField(raw: DitherOtpFieldProps) {
         // Skip our own emit echo — joining drops empty positions, so re-parsing
         // a partial fill would shift digits leftward.
         if (v === digits().join("")) return
-        setDigits(Array.from({ length: props.length }, (_, i) => v[i] ?? ""))
+        setDigits(otpDigits(v, props.length))
       },
       { defer: true },
     ),
@@ -61,7 +60,7 @@ export default function DitherOtpField(raw: DitherOtpFieldProps) {
 
   function onInput(i: number, event: InputEvent & { currentTarget: HTMLInputElement }) {
     const el = event.currentTarget
-    const v = el.value.replace(/\D/g, "").slice(-1)
+    const v = otpDigit(el.value)
     el.value = v
     setDigit(i, v)
     if (v && i < props.length - 1) inputs[i + 1]?.focus()
@@ -78,10 +77,10 @@ export default function DitherOtpField(raw: DitherOtpFieldProps) {
   }
 
   function onPaste(event: ClipboardEvent) {
-    const pasted = (event.clipboardData?.getData("text") ?? "").replace(/\D/g, "").slice(0, props.length)
+    const pasted = otpPaste(event.clipboardData?.getData("text") ?? "", props.length)
     if (!pasted) return
     event.preventDefault()
-    setDigits(Array.from({ length: props.length }, (_, i) => pasted[i] ?? ""))
+    setDigits(otpDigits(pasted, props.length))
     inputs[Math.min(pasted.length, props.length - 1)]?.focus()
     commit()
   }

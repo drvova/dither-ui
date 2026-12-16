@@ -6,6 +6,7 @@ import type { PixelColor } from "@dither-ui/kit/engine/pixel.ts"
 import { cn, type StyleProp } from "./lib"
 import type { Option } from "./DitherSelect"
 import { nextEnabled } from "@dither-ui/kit/engine/keys.ts"
+import { filterByQuery } from "@dither-ui/kit/engine/pick.ts"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
@@ -111,11 +112,7 @@ export default function DitherCombobox(raw: DitherComboboxProps) {
     )
   })
 
-  const filtered = createMemo(() => {
-    const q = query().trim().toLowerCase()
-    if (!q) return props.options
-    return props.options.filter((o) => o.label.toLowerCase().includes(q))
-  })
+  const filtered = createMemo(() => filterByQuery(props.options, query(), (o) => o.label))
 
   function openPanel() {
     setOpen(true)

@@ -1,6 +1,6 @@
 import { type JSX, mergeProps, splitProps } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./Thumbnail.css"
+import "../engine/Thumbnail.css"
 
 // The interactive thumbnail: a parent link is the trigger, a masked frame
 // (radius + hairline border + overflow hidden) holds a cover-fit image that

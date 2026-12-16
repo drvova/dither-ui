@@ -3,7 +3,7 @@ import { Dynamic } from "solid-js/web"
 import { CONTAINER_SCALE, quantize, resolveCq, type CqScale, type CqState } from "../engine/containers"
 import { watchSize } from "../engine/size-watch"
 import { cn } from "../tailwind/lib"
-import "./DitherContainer.css"
+import "../engine/DitherContainer.css"
 
 /** What children receive: the resolution plus the measured content box.
  * Each member reads the container as it is now, so a child that reads one

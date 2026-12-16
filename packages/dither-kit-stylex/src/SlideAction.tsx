@@ -1,7 +1,7 @@
 // Generated from @dither-ui/kit/solid/SlideAction.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createSignal, mergeProps, onMount, Show } from "solid-js"
-import { project, rubberband, velocityFrom, type VelocitySample } from "@dither-ui/kit/engine/gesture.ts"
+import { pushSample, slideConfirms, slidePull, type VelocitySample } from "@dither-ui/kit/engine/gesture.ts"
 import { cssColor } from "@dither-ui/kit/engine/palette.ts"
 import { pixelPrefersReducedMotion, type PixelColor } from "@dither-ui/kit/engine/pixel.ts"
 import { CONTROL_BUTTON } from "./control"
@@ -115,14 +115,13 @@ export default function SlideAction(raw: SlideActionProps) {
   function move(e: PointerEvent) {
     if (!dragging() || e.pointerId !== pid) return
     const raw = e.clientX - sx
-    setX(raw < 0 ? -rubberband(-raw, 48) : Math.min(raw, travel()))
-    samples.push({ t: e.timeStamp, p: e.clientX })
-    if (samples.length > 6) samples.shift()
+    setX(slidePull(raw, travel()))
+    pushSample(samples, e.timeStamp, e.clientX)
   }
   function up(e: PointerEvent) {
     if (!dragging() || e.pointerId !== pid) return
     setDragging(false)
-    if (x() >= travel() - 2 || x() + project(velocityFrom(samples)) >= travel()) finish()
+    if (slideConfirms(x(), travel(), samples)) finish()
     else setX(0)
   }
   /** Keyboard path: Enter or Space confirms without the slide. */

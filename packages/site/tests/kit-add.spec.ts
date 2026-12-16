@@ -114,8 +114,8 @@ describe("the manifest", () => {
     for (const [path, f] of twin) expect(served[f.src], path).not.toMatch(/["']@dither-ui\//)
     expect(served[manifest.files["stylex/DitherButton.tsx"].src]).toContain('from "../engine/pixel"')
     // the components' stylesheets and the Solid layer's runtime are the kit's own
-    expect(served[manifest.files["stylex/DitherMenu.tsx"].src]).toContain('"../solid/DitherMenu.css"')
-    expect(manifest.components.DitherMenu.stylex).toContain("solid/DitherMenu.css")
+    expect(served[manifest.files["stylex/DitherMenu.tsx"].src]).toContain('"../engine/DitherMenu.css"')
+    expect(manifest.components.DitherMenu.stylex).toContain("engine/DitherMenu.css")
   })
 
   it("names the file of each index statement, the engine's API first", () => {

@@ -1,6 +1,6 @@
 import type { JSX } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./DitherScrollArea.css"
+import "../engine/DitherScrollArea.css"
 
 export type DitherScrollAreaProps = {
   /** @default undefined */

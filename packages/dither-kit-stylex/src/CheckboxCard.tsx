@@ -3,7 +3,7 @@
 import { type JSX, mergeProps, Show } from "solid-js"
 import { cn, type StyleProp } from "./lib"
 import DitherCheckbox from "./DitherCheckbox"
-import "@dither-ui/kit/solid/CheckboxCard.css"
+import "@dither-ui/kit/engine/CheckboxCard.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({

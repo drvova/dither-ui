@@ -1,5 +1,6 @@
 import { createMemo, createSignal, For, mergeProps, Show } from "solid-js"
 import { isTab } from "../engine/keys"
+import { filterByQuery, insertMention, MENTION_STILL_KEYS, mentionAt } from "../engine/pick"
 import { cn } from "../tailwind/lib"
 
 /** @-mention autocomplete over a textarea: detection is a regex on the text
@@ -22,9 +23,6 @@ export type MentionInputProps = {
   onMention?: (value: string) => void
 }
 
-/** Keys that move no caret: their keyup never opens the list. */
-const STILL_KEYS = new Set(["Escape", "Shift", "Control", "Alt", "Meta", "Enter"])
-
 export default function MentionInput(raw: MentionInputProps) {
   const props = mergeProps(
     { options: [] as string[], placeholder: "Write… use @ to mention", rows: 3, disabled: false },
@@ -37,19 +35,16 @@ export default function MentionInput(raw: MentionInputProps) {
   let start = 0 // caret index where the @ begins
   const [active, setActive] = createSignal(0)
 
-  const matches = createMemo(() => {
-    const q = query().toLowerCase()
-    return props.options.filter((o) => o.toLowerCase().includes(q)).slice(0, 8)
-  })
+  const matches = createMemo(() => filterByQuery(props.options, query(), (o) => o).slice(0, 8))
 
   function syncOpen() {
     const node = el
     if (!node) return
     const caret = node.selectionStart ?? node.value.length
-    const m = node.value.slice(0, caret).match(/@([\w-]*)$/)
+    const m = mentionAt(node.value, caret)
     if (m) {
-      setQuery(m[1])
-      start = caret - m[1].length - 1
+      setQuery(m.query)
+      start = m.start
       setActive(0)
       setOpen(matches().length > 0)
     } else {
@@ -61,15 +56,14 @@ export default function MentionInput(raw: MentionInputProps) {
     const text = props.modelValue ?? ""
     const node = el
     const caret = node?.selectionStart ?? text.length
-    const next = `${text.slice(0, start)}@${option} ${text.slice(caret)}`
-    props.onUpdateModelValue?.(next)
+    const next = insertMention(text, start, caret, option)
+    props.onUpdateModelValue?.(next.text)
     props.onMention?.(option)
     setOpen(false)
     requestAnimationFrame(() => {
       if (!node) return
-      const pos = start + option.length + 2
       node.focus()
-      node.setSelectionRange(pos, pos)
+      node.setSelectionRange(next.caret, next.caret)
     })
   }
 
@@ -106,7 +100,7 @@ export default function MentionInput(raw: MentionInputProps) {
           props.class,
         )}
         onInput={(e) => props.onUpdateModelValue?.(e.currentTarget.value)}
-        onKeyUp={(e) => isTab(e) || STILL_KEYS.has(e.key) || syncOpen()}
+        onKeyUp={(e) => isTab(e) || MENTION_STILL_KEYS.has(e.key) || syncOpen()}
         onClick={syncOpen}
         onKeyDown={onKeydown}
       />

@@ -1,5 +1,5 @@
 import { mergeProps, splitProps } from "solid-js"
-import { isTab } from "../engine/keys"
+import { readHotkey } from "../engine/control-input"
 import { cn } from "../tailwind/lib"
 import DitherInput, { type DitherInputProps } from "./DitherInput"
 
@@ -28,38 +28,17 @@ const OWN = [
 /** What it does not take itself reaches the input. */
 export type HotkeyInputProps = Own & Omit<DitherInputProps, keyof Own>
 
-const MODIFIERS = new Set(["Control", "Shift", "Alt", "Meta", "CapsLock", "OS"])
-
-function normalizeKey(key: string): string {
-  if (key === " ") return "Space"
-  if (key.length === 1) return key.toUpperCase()
-  return key
-}
-
 export default function HotkeyInput(raw: HotkeyInputProps) {
   const merged = mergeProps({ placeholder: "Press a shortcut…" }, raw)
   const [props, rest] = splitProps(merged, OWN)
 
   function onKeydown(e: KeyboardEvent) {
     if (props.disabled) return
-    if (isTab(e) && !e.ctrlKey && !e.altKey && !e.metaKey) return
-    if (e.key === "Escape") {
-      e.preventDefault()
-      props.onUpdateModelValue?.("")
-      return
-    }
-    if (MODIFIERS.has(e.key) || e.repeat) {
-      e.preventDefault()
-      return
-    }
+    const press = readHotkey(e)
+    if (press.kind === "pass") return
     e.preventDefault()
-    const parts: string[] = []
-    if (e.ctrlKey) parts.push("Ctrl")
-    if (e.altKey) parts.push("Alt")
-    if (e.shiftKey) parts.push("Shift")
-    if (e.metaKey) parts.push("Meta")
-    parts.push(normalizeKey(e.key))
-    props.onUpdateModelValue?.(parts.join("+"))
+    if (press.kind === "clear") props.onUpdateModelValue?.("")
+    else if (press.kind === "combo") props.onUpdateModelValue?.(press.combo)
   }
 
   return (

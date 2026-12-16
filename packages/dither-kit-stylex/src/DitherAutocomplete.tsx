@@ -1,6 +1,7 @@
 // Generated from @dither-ui/kit/solid/DitherAutocomplete.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createMemo, createSignal, For, mergeProps, Show } from "solid-js"
+import { filterByQuery } from "@dither-ui/kit/engine/pick.ts"
 import { cn, type StyleProp } from "./lib"
 import * as stylex from "@stylexjs/stylex"
 
@@ -70,11 +71,7 @@ export default function DitherAutocomplete(raw: DitherAutocompleteProps) {
   const [open, setOpen] = createSignal(false)
   const [highlighted, setHighlighted] = createSignal(-1)
 
-  const filtered = createMemo(() => {
-    const q = props.modelValue.trim().toLowerCase()
-    if (!q) return props.suggestions
-    return props.suggestions.filter((s) => s.toLowerCase().includes(q))
-  })
+  const filtered = createMemo(() => filterByQuery(props.suggestions, props.modelValue, (s) => s))
 
   function onInput(e: InputEvent & { currentTarget: HTMLInputElement }) {
     props.onUpdateModelValue?.(e.currentTarget.value)

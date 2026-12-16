@@ -16,7 +16,8 @@ import {
 } from "@dither-ui/kit/engine/chart-svg.ts"
 import { backingSize } from "@dither-ui/kit/engine/dither-paint.ts"
 import { polarX, polarY } from "@dither-ui/kit/engine/polar.ts"
-import { Cells, PlotFrame, Print, spokenValue } from "./chart-plot"
+import { spokenValue } from "@dither-ui/kit/engine/chart-marks.ts"
+import { Cells, PlotFrame, Print } from "./chart-plot"
 import { usePolarChart } from "@dither-ui/kit/solid/runtime/polar-context.ts"
 
 const TAU = Math.PI * 2

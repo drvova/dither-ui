@@ -2,7 +2,7 @@
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createEffect, type JSX, mergeProps, on, onCleanup, onMount } from "solid-js"
 import { Presence } from "@dither-ui/kit/solid/runtime/presence.tsx"
-import "@dither-ui/kit/solid/DitherPopover.css"
+import "@dither-ui/kit/engine/DitherPopover.css"
 import { cn, type StyleProp } from "./lib"
 
 import * as stylex from "@stylexjs/stylex"

@@ -1,6 +1,6 @@
 import type { JSX } from "solid-js"
 import { cn } from "../tailwind/lib"
-import "./StickerPeel.css"
+import "../engine/StickerPeel.css"
 
 export type StickerPeelProps = {
   class?: string

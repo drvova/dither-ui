@@ -16,10 +16,11 @@ import {
   Show,
 } from "solid-js"
 import { kitFromSeed } from "@dither-ui/kit/engine/dither-paint.ts"
-import { fillOf, type PixelColor } from "@dither-ui/kit/engine/pixel.ts"
-import { cellCanvas } from "@dither-ui/kit/engine/raster.ts"
+import { type PixelColor } from "@dither-ui/kit/engine/pixel.ts"
 import { cn, type StyleProp } from "./lib"
 import { useDitherMatrix } from "@dither-ui/kit/solid/runtime/screen.ts"
+import { paintUnderline, paintWash } from "@dither-ui/kit/engine/surface-paint.ts"
+import { tabKeys } from "@dither-ui/kit/engine/keys.ts"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
@@ -103,56 +104,6 @@ export type TabItem = {
 export type TabsContext = { active: Accessor<string>; idBase: string; hold: (value: string) => void }
 export const TABS_CTX = createContext<TabsContext>()
 
-const CELL = 2
-
-/** Underline: a dither ramp along the run (same recipe as the gradient fade). */
-function paintUnderline(
-  canvas: HTMLCanvasElement,
-  length: number,
-  color: PixelColor,
-  vertical: boolean,
-  matrix: number[][],
-) {
-  const ctx = canvas.getContext("2d", { willReadFrequently: true })
-  if (!ctx || length <= 0) return
-  const cells = Math.max(4, Math.round(length / CELL))
-  canvas.width = vertical ? 1 : cells
-  canvas.height = vertical ? cells : 1
-  const fill = fillOf(color)
-  const px = cellCanvas(ctx, canvas.width, canvas.height)
-  for (let i = 0; i < cells; i++) {
-    const density = (i + 0.5) / cells
-    const lit = density > matrix[0][i & 3]
-    const alpha = lit ? 0.35 + 0.65 * density : 0.12 * density
-    if (alpha <= 0.004) continue
-    if (vertical) px.cell(0, i, fill, alpha)
-    else px.cell(i, 0, fill, alpha)
-  }
-  px.flush()
-}
-
-/** Washed: a quiet rest-intensity fill behind the active tab. */
-function paintWash(canvas: HTMLCanvasElement, w: number, h: number, color: PixelColor, matrix: number[][]) {
-  const ctx = canvas.getContext("2d", { willReadFrequently: true })
-  if (!ctx || w <= 0 || h <= 0) return
-  const cols = Math.max(4, Math.round(w / CELL))
-  const rows = Math.max(4, Math.round(h / CELL))
-  canvas.width = cols
-  canvas.height = rows
-  const fill = fillOf(color)
-  const px = cellCanvas(ctx, cols, rows)
-  for (let y = 0; y < rows; y++) {
-    const density = 0.2 + 0.5 * ((y + 0.5) / rows)
-    for (let x = 0; x < cols; x++) {
-      const lit = density > matrix[y & 3][x & 3]
-      px.cell(x, y, fill, lit ? 0.32 : 0.08)
-    }
-  }
-  // The rule along the foot, over the wash.
-  px.rect(0, rows - 1, cols, 1, fill, 0.5)
-  px.flush()
-}
-
 export type DitherTabsProps = {
   /** Plain strings or { value, label, badge, disabled } items.
    * @docs (string | { value, label?, badge?, disabled? })[] */
@@ -216,18 +167,12 @@ export default function DitherTabs(raw: DitherTabsProps) {
   }
 
   function onKeydown(e: KeyboardEvent) {
-    const fwd = vertical() ? "ArrowDown" : "ArrowRight"
-    const back = vertical() ? "ArrowUp" : "ArrowLeft"
-    let next: number
     const enabled = items()
       .map((t, i) => ({ t, i }))
       .filter(({ t }) => !t.disabled)
     const pos = enabled.findIndex(({ t }) => t.value === props.modelValue)
-    if (e.key === fwd) next = (pos + 1) % enabled.length
-    else if (e.key === back) next = (pos - 1 + enabled.length) % enabled.length
-    else if (e.key === "Home") next = 0
-    else if (e.key === "End") next = enabled.length - 1
-    else return
+    const next = tabKeys(e.key, pos, enabled.length, vertical())
+    if (next === null) return
     e.preventDefault()
     const target = enabled[next]
     select(target.t.value)

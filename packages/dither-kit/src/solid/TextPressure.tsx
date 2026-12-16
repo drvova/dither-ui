@@ -2,7 +2,7 @@ import { createMemo, Index, mergeProps, onCleanup, onMount } from "solid-js"
 import { pixelPrefersReducedMotion } from "../engine/pixel"
 import { cn } from "../tailwind/lib"
 import { createInviewLoop } from "./runtime/in-view"
-import "./TextPressure.css"
+import "../engine/TextPressure.css"
 
 export type TextPressureProps = {
   text?: string

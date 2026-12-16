@@ -3,7 +3,7 @@
 import { type JSX, mergeProps, onCleanup, onMount } from "solid-js"
 import { pixelPrefersReducedMotion } from "@dither-ui/kit/engine/pixel.ts"
 import { cn, type StyleProp } from "./lib"
-import "@dither-ui/kit/solid/Magnet.css"
+import "@dither-ui/kit/engine/Magnet.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({

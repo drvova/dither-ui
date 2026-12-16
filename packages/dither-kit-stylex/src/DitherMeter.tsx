@@ -2,10 +2,9 @@
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createEffect, createMemo, mergeProps, on, onCleanup, onMount } from "solid-js"
 import type { DitherColor } from "@dither-ui/kit/engine/palette.ts"
-import { type Rgb } from "@dither-ui/kit/engine/palette.ts"
-import { BAYER4, clamp01, fillOf } from "@dither-ui/kit/engine/pixel.ts"
-import { cellCanvas } from "@dither-ui/kit/engine/raster.ts"
+import { clamp01, fillOf } from "@dither-ui/kit/engine/pixel.ts"
 import { cn, type StyleProp } from "./lib"
+import { paintMeter } from "@dither-ui/kit/engine/surface-paint.ts"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
@@ -18,34 +17,6 @@ const styles = stylex.create({
     borderRadius: "2px",
   },
 })
-
-/** Paint the meter track — DitherProgress's determinate recipe, no motion. */
-function paintMeter(
-  ctx: CanvasRenderingContext2D,
-  cols: number,
-  rows: number,
-  fill: Rgb,
-  muted: Rgb,
-  ratio: number,
-  matrix: number[][] = BAYER4,
-): void {
-  const px = cellCanvas(ctx, cols, rows)
-  const filled = Math.round(cols * clamp01(ratio))
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      if (x < filled) {
-        const density = 0.35 + 0.65 * ((x + 0.5) / Math.max(1, filled))
-        const lit = density > matrix[y & 3][x & 3]
-        const k = 0.3 + density * 0.7
-        px.cell(x, y, fill, clamp01(lit ? k : k * 0.4))
-      } else {
-        const lit = 0.25 > matrix[y & 3][x & 3]
-        px.cell(x, y, muted, lit ? 0.2 : 0.06)
-      }
-    }
-  }
-  px.flush()
-}
 
 const CELL = 2
 

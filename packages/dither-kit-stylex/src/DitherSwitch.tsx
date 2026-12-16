@@ -1,10 +1,9 @@
 // Generated from @dither-ui/kit/solid/DitherSwitch.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createEffect, createMemo, createSignal, type JSX, mergeProps, on, onMount, splitProps } from "solid-js"
+import { paintSwitchTrack } from "@dither-ui/kit/engine/control-paint.ts"
 import { kitFromSeed } from "@dither-ui/kit/engine/dither-paint.ts"
-import { type Rgb } from "@dither-ui/kit/engine/palette.ts"
-import { BAYER4, clamp01, fillOf, type PixelColor, pixelPrefersReducedMotion } from "@dither-ui/kit/engine/pixel.ts"
-import { cellCanvas } from "@dither-ui/kit/engine/raster.ts"
+import { fillOf, type PixelColor, pixelPrefersReducedMotion } from "@dither-ui/kit/engine/pixel.ts"
 import { CONTROL_BUTTON } from "./control"
 import { cn, type StyleProp } from "./lib"
 import { useDitherMatrix } from "@dither-ui/kit/solid/runtime/screen.ts"
@@ -46,33 +45,6 @@ const styles = stylex.create({
     transitionDuration: "150ms",
   },
 })
-
-/** Paint the switch track — dithered gradient in the accent when on, a
- * near-invisible muted wash when off. */
-function paintTrack(
-  ctx: CanvasRenderingContext2D,
-  cols: number,
-  rows: number,
-  fill: Rgb,
-  muted: Rgb,
-  on: boolean,
-  matrix: number[][] = BAYER4,
-): void {
-  const px = cellCanvas(ctx, cols, rows)
-  for (let y = 0; y < rows; y++) {
-    const density = on ? 0.25 + 0.75 * ((y + 0.5) / rows) : 0.2
-    for (let x = 0; x < cols; x++) {
-      const lit = density > matrix[y & 3][x & 3]
-      if (on) {
-        const k = 0.3 + density * 0.7
-        px.cell(x, y, fill, clamp01(lit ? k : k * 0.4))
-      } else {
-        px.cell(x, y, muted, lit ? 0.18 : 0.06)
-      }
-    }
-  }
-  px.flush()
-}
 
 const CELL = 2
 
@@ -125,7 +97,7 @@ export default function DitherSwitch(raw: DitherSwitchProps) {
     const rows = Math.max(4, Math.round(box.height / CELL))
     canvas.width = cols
     canvas.height = rows
-    paintTrack(ctx, cols, rows, fillOf(color()), fillOf("grey"), props.modelValue, matrix())
+    paintSwitchTrack(ctx, cols, rows, fillOf(color()), fillOf("grey"), props.modelValue, matrix())
   }
 
   onMount(() => {

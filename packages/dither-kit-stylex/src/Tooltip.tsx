@@ -6,7 +6,7 @@ import { cn, type StyleProp } from "./lib"
 import { chartLayer } from "./runtime/chart-layer"
 import { useCommonChart } from "@dither-ui/kit/solid/runtime/common-context.ts"
 import { Presence } from "@dither-ui/kit/solid/runtime/presence.tsx"
-import "@dither-ui/kit/solid/Tooltip.css"
+import "@dither-ui/kit/engine/Tooltip.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({

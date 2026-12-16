@@ -1,4 +1,5 @@
 import { createMemo, createSignal, For, mergeProps, Show } from "solid-js"
+import { filterByQuery } from "../engine/pick"
 import { cn } from "../tailwind/lib"
 
 export type DitherAutocompleteProps = {
@@ -16,11 +17,7 @@ export default function DitherAutocomplete(raw: DitherAutocompleteProps) {
   const [open, setOpen] = createSignal(false)
   const [highlighted, setHighlighted] = createSignal(-1)
 
-  const filtered = createMemo(() => {
-    const q = props.modelValue.trim().toLowerCase()
-    if (!q) return props.suggestions
-    return props.suggestions.filter((s) => s.toLowerCase().includes(q))
-  })
+  const filtered = createMemo(() => filterByQuery(props.suggestions, props.modelValue, (s) => s))
 
   function onInput(e: InputEvent & { currentTarget: HTMLInputElement }) {
     props.onUpdateModelValue?.(e.currentTarget.value)

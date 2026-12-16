@@ -1,6 +1,7 @@
 import { createMemo, Index, type JSX, mergeProps } from "solid-js"
+import { dissolveDelays } from "../engine/effect-motion"
 import { cn } from "../tailwind/lib"
-import "./PixelTransition.css"
+import "../engine/PixelTransition.css"
 
 export type PixelTransitionProps = {
   rows?: number
@@ -12,17 +13,9 @@ export type PixelTransitionProps = {
   children?: JSX.Element
 }
 
-// Deterministic per-cell delay so the dissolve order is stable.
-function seeded(i: number) {
-  const s = Math.sin(i * 43.21) * 1000
-  return s - Math.floor(s)
-}
-
 export default function PixelTransition(raw: PixelTransitionProps) {
   const props = mergeProps({ rows: 6, cols: 10, color: "#111318" }, raw)
-  const cells = createMemo(() =>
-    Array.from({ length: Math.max(1, props.rows * props.cols) }, (_, i) => seeded(i) * 300),
-  )
+  const cells = createMemo(() => dissolveDelays(props.rows * props.cols))
 
   return (
     <div class={cn("dither-pixeltrans relative overflow-hidden", props.class)}>

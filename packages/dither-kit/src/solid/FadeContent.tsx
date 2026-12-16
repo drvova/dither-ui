@@ -1,7 +1,7 @@
 import { createSignal, type JSX, mergeProps, onCleanup, onMount } from "solid-js"
 import { pixelPrefersReducedMotion } from "../engine/pixel"
 import { cn } from "../tailwind/lib"
-import "./FadeContent.css"
+import "../engine/FadeContent.css"
 import { latestEntry } from "../engine/visibility"
 
 export type FadeContentProps = {

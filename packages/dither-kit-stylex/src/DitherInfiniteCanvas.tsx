@@ -1,6 +1,7 @@
 // Generated from @dither-ui/kit/solid/DitherInfiniteCanvas.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createEffect, createSignal, type JSX, mergeProps, on } from "solid-js"
+import { wheelZoom } from "@dither-ui/kit/engine/gesture.ts"
 import { cn, type StyleProp } from "./lib"
 import * as stylex from "@stylexjs/stylex"
 
@@ -89,14 +90,18 @@ export default function DitherInfiniteCanvas(raw: DitherInfiniteCanvasProps) {
     e.preventDefault()
     const r = el?.getBoundingClientRect()
     if (!r) return
-    const next = Math.min(props.maxZoom, Math.max(props.minZoom, z() * Math.exp(-e.deltaY * 0.0015)))
-    const k = next / z()
-    const cx = e.clientX - r.left
-    const cy = e.clientY - r.top
-    setTx(cx - (cx - tx()) * k)
-    setTy(cy - (cy - ty()) * k)
-    setZ(next)
-    props.onUpdateZoom?.(next)
+    const next = wheelZoom(
+      { x: tx(), y: ty(), zoom: z() },
+      e.clientX - r.left,
+      e.clientY - r.top,
+      e.deltaY,
+      props.minZoom,
+      props.maxZoom,
+    )
+    setTx(next.x)
+    setTy(next.y)
+    setZ(next.zoom)
+    props.onUpdateZoom?.(next.zoom)
   }
 
   const layer = (zoomed: number): JSX.CSSProperties => {

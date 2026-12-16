@@ -12,25 +12,9 @@ import {
   useContext,
 } from "solid-js"
 import { cssColor } from "../engine/palette"
-import { BAYER4, fillOf, type PixelColor } from "../engine/pixel"
-import { cellCanvas } from "../engine/raster"
+import { paintItemRail } from "../engine/navigation"
+import type { PixelColor } from "../engine/pixel"
 import { SIDEBAR_COLLAPSED, SIDEBAR_COMPACT } from "./DitherSidebar"
-
-/** 2px dithered rail marking the active item — same recipe as the tabs underline. */
-function paintRail(canvas: HTMLCanvasElement, color: PixelColor, cssHeight: number, matrix: number[][] = BAYER4) {
-  const ctx = canvas.getContext("2d", { willReadFrequently: true })
-  if (!ctx) return
-  const rows = Math.max(4, Math.round(cssHeight / 2))
-  canvas.width = 1
-  canvas.height = rows
-  const fill = fillOf(color)
-  const px = cellCanvas(ctx, 1, rows)
-  for (let y = 0; y < rows; y++) {
-    const k = 0.55 + 0.45 * (1 - Math.abs(y / rows - 0.5) * 2)
-    if (k > matrix[y & 3][0] * 0.9) px.cell(0, y, fill, k)
-  }
-  px.flush()
-}
 
 type Own = {
   label: string
@@ -61,7 +45,7 @@ export default function DitherSidebarItem(raw: DitherSidebarItemProps) {
 
   function paint() {
     const c = rail
-    if (c && c.isConnected && props.active) paintRail(c, props.color, 24)
+    if (c && c.isConnected && props.active) paintItemRail(c, props.color, 24)
   }
   onMount(() => {
     paint()

@@ -2,11 +2,17 @@
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createEffect, on, onCleanup, onMount } from "solid-js"
 import { directedTime, isDirected, onSeek } from "@dither-ui/kit/engine/clock.ts"
-import { BAYER4, fillOf, pixelPrefersReducedMotion, xorshift32 } from "@dither-ui/kit/engine/pixel.ts"
-import { cellCanvas } from "@dither-ui/kit/engine/raster.ts"
+import { pixelPrefersReducedMotion } from "@dither-ui/kit/engine/pixel.ts"
 import { cn, type StyleProp } from "./lib"
 import { useDitherMatrix } from "@dither-ui/kit/solid/runtime/screen.ts"
 import { createCanvasVisibility } from "@dither-ui/kit/solid/runtime/visibility.ts"
+import {
+  shimmerFromSeed,
+  SHIMMER_DEFAULT,
+  densityAt,
+  levelOf,
+  paintSkeleton,
+} from "@dither-ui/kit/engine/surface-paint.ts"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
@@ -15,46 +21,6 @@ const styles = stylex.create({
 })
 
 const CELL = 2
-const GREY = fillOf("grey")
-
-/** Shimmer character — seed varies the breathe rate, amplitude and baseline
- * so each seeded skeleton pulses uniquely; the default stays calm and steady. */
-function shimmerFromSeed(seed: number) {
-  const rand = xorshift32(Math.round(seed) ^ 0x3c6ef372)
-  return { base: 0.4 + rand() * 0.1, amp: 0.06 + rand() * 0.12, rate: 0.001 + rand() * 0.0015 }
-}
-const SHIMMER_DEFAULT = { base: 0.45, amp: 0.1, rate: 0.0015 }
-
-/** The muted field's density at a phase: it breathes around a baseline so
- * pixels flip on and off through their Bayer thresholds as the sine sweeps. */
-const densityAt = (shimmer: typeof SHIMMER_DEFAULT, phase: number) => shimmer.base + shimmer.amp * Math.sin(phase)
-
-/** How many of the matrix's thresholds a density clears: the frame depends
- * on nothing else, so a shimmer has at most 17 distinct frames. */
-const levelOf = (thresholds: number[], density: number) => {
-  let n = 0
-  for (const t of thresholds) if (density > t) n++
-  return n
-}
-
-/** One frame of the muted field at a density. */
-function paintSkeleton(
-  ctx: CanvasRenderingContext2D,
-  cols: number,
-  rows: number,
-  density: number,
-  matrix: number[][] = BAYER4,
-): void {
-  const px = cellCanvas(ctx, cols, rows)
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      const lit = density > matrix[y & 3][x & 3]
-      px.cell(x, y, GREY, lit ? 0.5 : 0.18, 0.8)
-    }
-  }
-  px.flush()
-}
-
 export type DitherSkeletonProps = { seed?: number; class?: string; xstyle?: StyleProp }
 
 export default function DitherSkeleton(props: DitherSkeletonProps) {

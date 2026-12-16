@@ -1,8 +1,9 @@
 import { For, mergeProps } from "solid-js"
+import { dockScale } from "../engine/effect-motion"
 import { cssColor } from "../engine/palette"
 import type { PixelColor } from "../engine/pixel"
 import { cn } from "../tailwind/lib"
-import "./Dock.css"
+import "../engine/Dock.css"
 
 export type DockItem = { value: string; label: string; color?: PixelColor }
 
@@ -21,9 +22,6 @@ export type DockProps = {
   onSelect?: (value: string) => void
 }
 
-/** The pitch between neighbouring items' centres, px (a 36px key, a 6px gap). */
-const PITCH = 42
-
 /** Hover-magnifying dock — the item under the pointer (or the focus) swells
  * and its neighbours on either side swell less, by a gaussian falloff of
  * `range` sampled at their places, and all settle when it leaves: CSS
@@ -33,10 +31,7 @@ export default function Dock(raw: DockProps) {
   const props = mergeProps({ magnify: 1.7, range: 80 }, raw)
 
   /** The swell `places` pitches from the pointer's item. */
-  const scale = (places: number) => {
-    const d = places * PITCH
-    return String(1 + (props.magnify - 1) * Math.exp(-(d * d) / (2 * props.range * props.range)))
-  }
+  const scale = (places: number) => String(dockScale(places, props.magnify, props.range))
 
   return (
     <div

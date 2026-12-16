@@ -3,7 +3,7 @@
 import { createEffect, createMemo, createSignal, type JSX, mergeProps, on, onCleanup, onMount } from "solid-js"
 import { isServer } from "solid-js/web"
 import { directedTime, isDirected, onSeek } from "@dither-ui/kit/engine/clock.ts"
-import { type EasingInput, resolveEasing } from "@dither-ui/kit/engine/dither-paint.ts"
+import { type EasingInput } from "@dither-ui/kit/engine/dither-paint.ts"
 import { pixelPrefersReducedMotion } from "@dither-ui/kit/engine/pixel.ts"
 import {
   BAYER8,
@@ -11,11 +11,15 @@ import {
   type WipeDirection,
   type WipeOptions,
   type WipeStyle,
+  revealPlayed,
+  revealProgress,
+  revealState,
+  wipeCss,
   wipeStyle,
 } from "@dither-ui/kit/engine/wipe.ts"
 import { cn, type StyleProp } from "./lib"
 import { createInviewLoop } from "@dither-ui/kit/solid/runtime/in-view.ts"
-import "@dither-ui/kit/solid/DitherReveal.css"
+import "@dither-ui/kit/engine/DitherReveal.css"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
@@ -84,7 +88,7 @@ export default function DitherReveal(raw: DitherRevealProps) {
    * (a reveal paused in its delay waits out the rest of it). How far it has
    * played is read off it, so a new duration or delay shows at once. */
   const [elapsed, setElapsed] = createSignal(0)
-  const played = createMemo(() => Math.max(0, Math.min(1, (elapsed() - props.delay) / Math.max(0.001, props.duration))))
+  const played = createMemo(() => revealPlayed(elapsed(), props.delay, props.duration))
   let raf = 0
   let start = 0
   let ro: ResizeObserver | null = null
@@ -150,11 +154,7 @@ export default function DitherReveal(raw: DitherRevealProps) {
     })
   })
 
-  const effective = createMemo(() => {
-    const value =
-      props.progress === undefined ? resolveEasing(props.easing)(played()) : Math.max(0, Math.min(1, props.progress))
-    return props.reverse ? 1 - value : value
-  })
+  const effective = createMemo(() => revealProgress(played(), props.progress, props.easing, props.reverse))
   const mask = createMemo(() =>
     wipeStyle(effective(), {
       cell: props.cell,
@@ -165,25 +165,14 @@ export default function DitherReveal(raw: DitherRevealProps) {
       height: size().height,
     }),
   )
-  const state = createMemo(() => (effective() >= 1 ? "shown" : effective() <= 0 ? "hidden" : "playing"))
+  const state = createMemo(() => revealState(effective()))
   const style = createMemo<JSX.CSSProperties | undefined>(() => {
     // A server's hidden reveal writes no mask: its stylesheet hides it only
     // where a script will play it (`DitherReveal.css`), so a page read
     // without one shows what the reveal holds.
     if (isServer && state() === "hidden") return undefined
     const m = mask()
-    return m
-      ? {
-          "mask-image": m.image,
-          "-webkit-mask-image": m.image,
-          "mask-size": m.size,
-          "-webkit-mask-size": m.size,
-          "mask-repeat": m.repeat,
-          "-webkit-mask-repeat": m.repeat,
-          "mask-position": m.position,
-          "-webkit-mask-position": m.position,
-        }
-      : undefined
+    return m ? wipeCss(m) : undefined
   })
 
   return (

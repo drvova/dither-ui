@@ -1,6 +1,17 @@
 // Generated from @dither-ui/kit/solid/ColorPicker.tsx by packages/restyle/src/stylex-layer-solid.ts: edit that
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createMemo, mergeProps } from "solid-js"
+import {
+  HUE_STRIP,
+  hexDraft,
+  hueHex,
+  hueKey,
+  pickerHsv,
+  planeHex,
+  planeKey,
+  planePaint,
+} from "@dither-ui/kit/engine/color-pick.ts"
+import { hsvToHex } from "@dither-ui/kit/engine/palette.ts"
 import { cn, type StyleProp } from "./lib"
 import * as stylex from "@stylexjs/stylex"
 
@@ -99,55 +110,11 @@ export type ColorPickerProps = {
   onUpdateModelValue?: (value: string) => void
 }
 
-function hexToHsv(hex: string): [number, number, number] {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
-  if (!m) return [0, 0, 0]
-  const int = parseInt(m[1], 16)
-  const r = ((int >> 16) & 255) / 255
-  const g = ((int >> 8) & 255) / 255
-  const b = (int & 255) / 255
-  const max = Math.max(r, g, b)
-  const min = Math.min(r, g, b)
-  const d = max - min
-  let h = 0
-  if (d !== 0) {
-    if (max === r) h = ((g - b) / d) % 6
-    else if (max === g) h = (b - r) / d + 2
-    else h = (r - g) / d + 4
-    h *= 60
-    if (h < 0) h += 360
-  }
-  return [h, max === 0 ? 0 : d / max, max]
-}
-
-function hsvToHex(h: number, s: number, v: number): string {
-  const c = v * s
-  const x = c * (1 - Math.abs(((h / 60) % 2) - 1))
-  const m = v - c
-  const [r, g, b] =
-    h < 60
-      ? [c, x, 0]
-      : h < 120
-        ? [x, c, 0]
-        : h < 180
-          ? [0, c, x]
-          : h < 240
-            ? [0, x, c]
-            : h < 300
-              ? [x, 0, c]
-              : [c, 0, x]
-  const to = (n: number) =>
-    Math.round((n + m) * 255)
-      .toString(16)
-      .padStart(2, "0")
-  return `#${to(r)}${to(g)}${to(b)}`
-}
-
 export default function ColorPicker(raw: ColorPickerProps) {
   const props = mergeProps({ modelValue: "#5227FF", disabled: false }, raw)
   const emit = (value: string) => props.onUpdateModelValue?.(value)
 
-  const hsv = createMemo(() => hexToHsv(props.modelValue))
+  const hsv = createMemo(() => pickerHsv(props.modelValue))
   const hueColor = createMemo(() => hsvToHex(hsv()[0], 1, 1))
   const planeCursor = createMemo(() => ({ s: hsv()[1] * 100, v: hsv()[2] * 100 }))
 
@@ -157,18 +124,13 @@ export default function ColorPicker(raw: ColorPickerProps) {
   function fromPlane(e: PointerEvent) {
     const el = planeEl
     if (!el || props.disabled) return
-    const rect = el.getBoundingClientRect()
-    const s = Math.min(1, Math.max(0, (e.clientX - rect.left) / Math.max(1, rect.width)))
-    const v = 1 - Math.min(1, Math.max(0, (e.clientY - rect.top) / Math.max(1, rect.height)))
-    emit(hsvToHex(hsv()[0], s, v))
+    emit(planeHex(hsv()[0], e.clientX, e.clientY, el.getBoundingClientRect()))
   }
 
   function fromHue(e: PointerEvent) {
     const el = hueEl
     if (!el || props.disabled) return
-    const rect = el.getBoundingClientRect()
-    const t = Math.min(1, Math.max(0, (e.clientX - rect.left) / Math.max(1, rect.width)))
-    emit(hsvToHex(t * 360, hsv()[1], hsv()[2]))
+    emit(hueHex(hsv(), e.clientX, el.getBoundingClientRect()))
   }
 
   function track(onMove: (e: PointerEvent) => void) {
@@ -198,34 +160,22 @@ export default function ColorPicker(raw: ColorPickerProps) {
 
   function onPlaneKeydown(e: KeyboardEvent) {
     if (props.disabled) return
-    const [, s, v] = hsv()
-    const d = e.shiftKey ? 0.1 : 0.01
-    let ns = s
-    let nv = v
-    if (e.key === "ArrowLeft") ns = s - d
-    else if (e.key === "ArrowRight") ns = s + d
-    else if (e.key === "ArrowUp") nv = v + d
-    else if (e.key === "ArrowDown") nv = v - d
-    else return
+    const next = planeKey(e, hsv())
+    if (next === null) return
     e.preventDefault()
-    emit(hsvToHex(hsv()[0], Math.min(1, Math.max(0, ns)), Math.min(1, Math.max(0, nv))))
+    emit(next)
   }
 
   function onHueKeydown(e: KeyboardEvent) {
-    if (e.key === "ArrowLeft") {
-      e.preventDefault()
-      emit(hsvToHex(Math.max(0, hsv()[0] - (1 + +e.shiftKey * 15)), hsv()[1], hsv()[2]))
-    } else if (e.key === "ArrowRight") {
-      e.preventDefault()
-      emit(hsvToHex(Math.min(360, hsv()[0] + (1 + +e.shiftKey * 15)), hsv()[1], hsv()[2]))
-    }
+    const next = hueKey(e, hsv())
+    if (next === null) return
+    e.preventDefault()
+    emit(next)
   }
 
   function onHexInput(value: string) {
-    const cleaned = value.startsWith("#") ? value : `#${value}`
-    if (/^#[0-9a-f]{0,6}$/i.test(cleaned)) {
-      emit(cleaned)
-    }
+    const draft = hexDraft(value)
+    if (draft !== null) emit(draft)
   }
 
   return (
@@ -239,7 +189,7 @@ export default function ColorPicker(raw: ColorPickerProps) {
         aria-disabled={props.disabled || undefined}
         {...stylex.props(styles.frame)}
         style={{
-          background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), ${hueColor()}`,
+          background: planePaint(hueColor()),
         }}
         onPointerDown={onPlaneDown}
         onKeyDown={onPlaneKeydown}
@@ -261,7 +211,7 @@ export default function ColorPicker(raw: ColorPickerProps) {
         aria-disabled={props.disabled || undefined}
         {...stylex.props(styles.frame2)}
         style={{
-          background: "linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%)",
+          background: HUE_STRIP,
         }}
         onPointerDown={onHueDown}
         onKeyDown={onHueKeydown}

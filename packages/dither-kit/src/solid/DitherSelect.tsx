@@ -11,13 +11,14 @@ import {
   splitProps,
 } from "solid-js"
 import { isTab, nextEnabled } from "../engine/keys"
+import { edgeEnabled } from "../engine/pick"
 import { cssColor } from "../engine/palette"
 import type { PixelColor } from "../engine/pixel"
 import { CONTROL, CONTROL_INVALID, POPOVER } from "../tailwind/control"
 import { cn } from "../tailwind/lib"
 import { useField } from "./runtime/field"
 import { Presence } from "./runtime/presence"
-import "./DitherSelect.css"
+import "../engine/DitherSelect.css"
 
 export type Option = { value: string; label: string; disabled?: boolean }
 
@@ -84,8 +85,7 @@ export default function DitherSelect(raw: DitherSelectProps) {
     if (i >= 0) setHighlighted(i)
   }
   function edge(toEnd: boolean) {
-    const enabled = props.options.map((o, i) => ({ o, i })).filter(({ o }) => !o.disabled)
-    setHighlighted(enabled[toEnd ? enabled.length - 1 : 0]?.i ?? -1)
+    setHighlighted(edgeEnabled(props.options, toEnd))
   }
   function onKeydown(e: KeyboardEvent) {
     if (!open()) {

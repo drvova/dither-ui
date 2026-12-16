@@ -2,8 +2,8 @@
 // file, then npx rs test -u packages/dither-kit-stylex/tests/stylex-layer-solid.spec.ts
 import { createEffect, createSignal, For, on, onCleanup, onMount, Show } from "solid-js"
 import { Presence } from "@dither-ui/kit/solid/runtime/presence.tsx"
-import "@dither-ui/kit/solid/DitherMenubar.css"
-import { menuKeys } from "@dither-ui/kit/engine/keys.ts"
+import "@dither-ui/kit/engine/DitherMenubar.css"
+import { menuKeys, stepIndex } from "@dither-ui/kit/engine/keys.ts"
 import { cn } from "./lib"
 
 import * as stylex from "@stylexjs/stylex"
@@ -136,7 +136,7 @@ export default function DitherMenubar(props: DitherMenubarProps) {
     const n = props.menus.length
     if (!n) return
     const cur = openIndex() ?? topRefs.indexOf(document.activeElement as HTMLButtonElement)
-    const next = cur === -1 ? (dir > 0 ? 0 : n - 1) : (cur + dir + n) % n
+    const next = stepIndex(cur, dir, n)
     topRefs[next]?.focus()
     if (openIndex() !== null) open(next)
   }

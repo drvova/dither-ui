@@ -4,7 +4,7 @@ import { focusablesIn, trapKeys } from "../engine/keys"
 import { CONTROL_BUTTON } from "../tailwind/control"
 import { cn } from "../tailwind/lib"
 import { Presence } from "./runtime/presence"
-import "./DitherDialog.css"
+import "../engine/DitherDialog.css"
 
 export type DitherDialogProps = {
   open: boolean

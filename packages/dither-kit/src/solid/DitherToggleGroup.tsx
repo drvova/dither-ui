@@ -1,9 +1,9 @@
 import { createMemo, For, mergeProps, Show } from "solid-js"
+import { TOGGLE_HEIGHT, togglePaint } from "../engine/control-paint"
 import { labelFill } from "../engine/label-fill"
 import { fillOf, type PixelColor } from "../engine/pixel"
 import { cn } from "../tailwind/lib"
 import type { Option } from "./DitherSelect"
-import { TOGGLE_HEIGHT, togglePaint } from "./DitherToggle"
 import { rovingKeys } from "../engine/keys"
 import { LabelFill } from "./runtime/fill-layers"
 
