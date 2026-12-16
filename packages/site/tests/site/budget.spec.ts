@@ -6,13 +6,11 @@
 // first screen (DESIGN.md, Performance): on the landing those come later,
 // each a chunk of its own (`pages/landing/Later.svelte`). A budget a little
 // above what each measures holds it there: a page that grows past it pulled
-// into its first load something it does not show at first. The numbers
-// moved with the port: the islands build hydrated only its islands (56 KB
-// the landing, 96 to 102 a docs section), and plain SvelteKit (the user's
-// call) hydrates the whole page, so its framework, the kit's runtime and the
-// page's own components come with it; the Svelte build measured 161.0 KB
-// the landing (232 before its heavy engines left its first load) and
-// 127.8 KB a docs section, each budget about 2% over.
+// into its first load something it does not show at first. Plain SvelteKit
+// (the user's call) hydrates the whole page, so its framework, the kit's
+// runtime and the page's own components come with it: the build measured
+// 161.0 KB the landing and 127.8 KB a docs section, each budget about 2%
+// over.
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { gzipSync } from "node:zlib"

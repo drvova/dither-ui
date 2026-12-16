@@ -63,7 +63,7 @@ function* sources(dir: string): Generator<string> {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name)
     if (statSync(path).isDirectory()) yield* sources(path)
-    else if (/\.(?:tsx?|svelte)$/.test(name)) yield path
+    else if (/\.(?:ts|svelte)$/.test(name)) yield path
   }
 }
 

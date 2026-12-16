@@ -130,7 +130,7 @@ function docsSnippets(): { file: string; where: string; code: string }[] {
   return out
 }
 
-/** The notations the docs' snippets were once written in: Vue's template
+/** Other frameworks' notations no docs snippet carries: Vue's template
  * (its blocks, directives, bindings, listeners and interpolation) and
  * Solid's JSX (its imports, signals, class prop and comments). */
 const VUE =
@@ -334,7 +334,7 @@ describe("the docs' snippets", () => {
     expect(failures).toEqual([])
   }, 300000)
 
-  it("writes every docs snippet in Svelte, never in Vue's or Solid's notation", () => {
+  it("writes every docs snippet in Svelte, never in another framework's notation", () => {
     const literals = docsLiterals()
     const other = literals.flatMap(({ file, text }) => {
       const found = VUE.exec(text) ?? SOLID.exec(text)

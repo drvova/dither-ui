@@ -13,4 +13,4 @@
   })
 </script>
 
-<DitherLogoLoop items={["DITHER", "BAYER", "CANVAS", "SOLID", "PIXELS"]} />
+<DitherLogoLoop items={["DITHER", "BAYER", "CANVAS", "SVELTE", "PIXELS"]} />

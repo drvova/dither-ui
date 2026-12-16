@@ -1,57 +1,57 @@
 {
-  "DitherWorld, Svelte against Solid > a glow": [
+  "DitherWorld > a glow": [
     "8x8:256/44m6b8",
     "<div aria-label=\"3D model\" class=\"relative block h-full w-full select-none overflow-hidden cursor-grab outline-none active:cursor-grabbing\" data-engine=\"cpu\" data-state=\"ready\" role=\"img\" style=\"touch-action: pan-y;\" tabindex=\"0\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"8\" style=\"image-rendering: pixelated;\" width=\"8\"></canvas><canvas aria-hidden=\"true\" class=\"pointer-events-none absolute inset-0 h-full w-full\" height=\"8\" style=\"filter: blur(3px) brightness(1.35) saturate(1.4); opacity: 0.7; mix-blend-mode: plus-lighter; image-rendering: auto;\" width=\"8\"></canvas></div>"
   ],
-  "DitherWorld, Svelte against Solid > a prop changed under a held frame": [
+  "DitherWorld > a prop changed under a held frame": [
     "8x8:256/44m6b8",
     "8x8:256/7p6wl2",
     "<div aria-label=\"3D model\" class=\"relative block h-full w-full select-none overflow-hidden cursor-grab outline-none active:cursor-grabbing\" data-engine=\"cpu\" data-state=\"ready\" role=\"img\" style=\"touch-action: pan-y;\" tabindex=\"0\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"8\" style=\"image-rendering: pixelated;\" width=\"8\"></canvas></div>"
   ],
-  "DitherWorld, Svelte against Solid > a ramp, wire and grain": [
+  "DitherWorld > a ramp, wire and grain": [
     "8x8:256/1y45ixr",
     "8x8:256/1y45ixr",
     "<div aria-label=\"3D model\" class=\"relative block h-full w-full select-none overflow-hidden cursor-grab outline-none active:cursor-grabbing\" data-engine=\"cpu\" data-state=\"ready\" role=\"img\" style=\"touch-action: pan-y;\" tabindex=\"0\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"8\" style=\"image-rendering: pixelated;\" width=\"8\"></canvas></div>"
   ],
-  "DitherWorld, Svelte against Solid > an inline model, posed": [
+  "DitherWorld > an inline model, posed": [
     "8x8:256/116kf9m",
     "<div aria-label=\"3D model\" class=\"relative block h-full w-full select-none overflow-hidden cursor-grab outline-none active:cursor-grabbing\" data-engine=\"cpu\" data-state=\"ready\" role=\"img\" style=\"touch-action: pan-y;\" tabindex=\"0\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"8\" style=\"image-rendering: pixelated;\" width=\"8\"></canvas></div>"
   ],
-  "DitherWorld, Svelte against Solid > built halfway, scattered": [
+  "DitherWorld > built halfway, scattered": [
     "8x8:256/1lriy0q",
     "8x8:256/spf13p",
     "<div aria-label=\"3D model\" class=\"relative block h-full w-full select-none overflow-hidden cursor-grab outline-none active:cursor-grabbing\" data-engine=\"cpu\" data-state=\"ready\" role=\"img\" style=\"touch-action: pan-y;\" tabindex=\"0\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"8\" style=\"image-rendering: pixelated;\" width=\"8\"></canvas></div>"
   ],
-  "DitherWorld, Svelte against Solid > not interactive": [
+  "DitherWorld > not interactive": [
     "8x8:256/44m6b8",
     "<div aria-label=\"A cube\" class=\"relative block h-full w-full select-none overflow-hidden\" data-engine=\"cpu\" data-state=\"ready\" role=\"img\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"8\" style=\"image-rendering: pixelated;\" width=\"8\"></canvas></div>"
   ],
-  "DitherWorld, Svelte against Solid > orbited by the keys": [
+  "DitherWorld > orbited by the keys": [
     "8x8:256/44m6b8",
     "8x8:256/w5lrxw",
     "8x8:256/1kgahre",
     "8x8:256/44m6b8",
     "<div aria-label=\"3D model\" class=\"relative block h-full w-full select-none overflow-hidden cursor-grab outline-none active:cursor-grabbing\" data-engine=\"cpu\" data-state=\"ready\" role=\"img\" style=\"touch-action: pan-y;\" tabindex=\"0\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"8\" style=\"image-rendering: pixelated;\" width=\"8\"></canvas></div>"
   ],
-  "DitherWorld, Svelte against Solid > paused": [
+  "DitherWorld > paused": [
     "8x8:256/44m6b8",
     "8x8:256/44m6b8",
     "8x8:256/7pppb0",
     "<div aria-label=\"3D model\" class=\"relative block h-full w-full select-none overflow-hidden cursor-grab outline-none active:cursor-grabbing\" data-engine=\"cpu\" data-state=\"ready\" role=\"img\" style=\"touch-action: pan-y;\" tabindex=\"0\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"8\" style=\"image-rendering: pixelated;\" width=\"8\"></canvas></div>"
   ],
-  "DitherWorld, Svelte against Solid > says the GPU engine cannot run here, as its twin does": [
+  "DitherWorld > says the GPU engine cannot run here, as recorded": [
     "8x8:256/44m6b8",
     "<div aria-label=\"3D model\" class=\"relative block h-full w-full select-none overflow-hidden cursor-grab outline-none active:cursor-grabbing\" data-engine=\"cpu\" data-state=\"ready\" role=\"img\" style=\"touch-action: pan-y;\" tabindex=\"0\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"8\" style=\"image-rendering: pixelated;\" width=\"8\"></canvas><p aria-live=\"polite\" class=\"absolute inset-x-0 bottom-2 px-2 text-center font-mono text-[10px] break-words text-muted-foreground\">WebGL is not available</p></div>"
   ],
-  "DitherWorld, Svelte against Solid > seeded, held still": [
+  "DitherWorld > seeded, held still": [
     "8x8:256/e9r79d",
     "<div aria-label=\"3D model\" class=\"relative block h-full w-full select-none overflow-hidden cursor-grab outline-none active:cursor-grabbing\" data-engine=\"cpu\" data-state=\"ready\" role=\"img\" style=\"touch-action: pan-y;\" tabindex=\"0\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"8\" style=\"image-rendering: pixelated;\" width=\"8\"></canvas></div>"
   ],
-  "DitherWorld, Svelte against Solid > the GPU engine with no WebGL": [
+  "DitherWorld > the GPU engine with no WebGL": [
     "8x8:256/44m6b8",
     "<div aria-label=\"3D model\" class=\"relative block h-full w-full select-none overflow-hidden cursor-grab outline-none active:cursor-grabbing\" data-engine=\"cpu\" data-state=\"ready\" role=\"img\" style=\"touch-action: pan-y;\" tabindex=\"0\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"8\" style=\"image-rendering: pixelated;\" width=\"8\"></canvas><p aria-live=\"polite\" class=\"absolute inset-x-0 bottom-2 px-2 text-center font-mono text-[10px] break-words text-muted-foreground\">WebGL is not available</p></div>"
   ],
-  "DitherWorld, Svelte against Solid > the sample world, live": [
+  "DitherWorld > the sample world, live": [
     "8x8:256/44m6b8",
     "8x8:256/7pppb0",
     "8x8:256/7pppb0",

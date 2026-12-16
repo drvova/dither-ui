@@ -1,5 +1,5 @@
 {
-  "DitherShader, Svelte against Solid > a channel bound": {
+  "DitherShader > a channel bound": {
     "frames": ["ready 40x20:3200/b827r9", "ready 40x20:3200/b827r9"],
     "uniforms": [
       "iChannel0 uniform1i 0",
@@ -39,7 +39,7 @@
     ],
     "html": "<div aria-label=\"Shader\" class=\"relative block h-full w-full overflow-hidden\" data-state=\"ready\" role=\"img\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"40\"></canvas></div>"
   },
-  "DitherShader, Svelte against Solid > a new source": {
+  "DitherShader > a new source": {
     "frames": ["ready 40x20:3200/b827r9", "ready 40x20:3200/b827r9", "ready 40x20:3200/b827r9"],
     "uniforms": [
       "iChannel0 uniform1i 0",
@@ -92,7 +92,7 @@
     ],
     "html": "<div aria-label=\"Shader\" class=\"relative block h-full w-full overflow-hidden\" data-state=\"ready\" role=\"img\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"40\"></canvas></div>"
   },
-  "DitherShader, Svelte against Solid > a prop changed while it runs": {
+  "DitherShader > a prop changed while it runs": {
     "frames": ["ready 40x20:3200/b827r9", "ready 40x20:3200/gh4c5h", "ready 40x20:3200/gh4c5h"],
     "uniforms": [
       "iChannel0 uniform1i 0",
@@ -141,7 +141,7 @@
     ],
     "html": "<div aria-label=\"Shader\" class=\"relative block h-full w-full overflow-hidden\" data-state=\"ready\" role=\"img\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"40\"></canvas></div>"
   },
-  "DitherShader, Svelte against Solid > hands its ref its surface, which paints a directed moment on a pull": {
+  "DitherShader > hands its ref its surface, which paints a directed moment on a pull": {
     "frames": ["ready 40x20:3200/b827r9", "ready 40x20:3200/b827r9"],
     "uniforms": [
       "iChannel0 uniform1i 0",
@@ -190,7 +190,7 @@
     ],
     "html": "<div aria-label=\"Shader\" class=\"relative block h-full w-full overflow-hidden\" data-state=\"ready\" role=\"img\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"40\"></canvas></div>"
   },
-  "DitherShader, Svelte against Solid > inline, sped up, a ramp": {
+  "DitherShader > inline, sped up, a ramp": {
     "frames": ["ready 30x15:1800/1rgkzmt", "ready 30x15:1800/161z90l"],
     "uniforms": [
       "iChannel0 uniform1i 0",
@@ -226,7 +226,7 @@
     ],
     "html": "<div aria-label=\"Shader\" class=\"relative block h-full w-full overflow-hidden\" data-state=\"ready\" role=\"img\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"15\" style=\"image-rendering: pixelated;\" width=\"30\"></canvas></div>"
   },
-  "DitherShader, Svelte against Solid > loads its file, and says when it cannot": {
+  "DitherShader > loads its file, and says when it cannot": {
     "frames": ["ready 40x20:3200/b827r9", "ready 40x20:3200/b827r9"],
     "uniforms": [
       "iChannel0 uniform1i 0",
@@ -262,12 +262,12 @@
     ],
     "html": "<div aria-label=\"Shader\" class=\"relative block h-full w-full overflow-hidden\" data-state=\"ready\" role=\"img\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"40\"></canvas></div>"
   },
-  "DitherShader, Svelte against Solid > loads its file, and says when it cannot #2": {
+  "DitherShader > loads its file, and says when it cannot #2": {
     "frames": ["error 40x20:3200/b827r9", "error 40x20:3200/b827r9"],
     "uniforms": [],
     "html": "<div aria-label=\"Shader\" class=\"relative block h-full w-full overflow-hidden\" data-state=\"error\" role=\"img\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"40\"></canvas><p aria-live=\"polite\" class=\"absolute inset-x-0 bottom-2 px-2 text-center font-mono text-[10px] break-words text-muted-foreground\">could not load the shader</p></div>"
   },
-  "DitherShader, Svelte against Solid > mono, posterized, shaded": {
+  "DitherShader > mono, posterized, shaded": {
     "frames": ["ready 40x20:3200/b827r9", "ready 40x20:3200/1p8k3gl"],
     "uniforms": [
       "iChannel0 uniform1i 0",
@@ -303,17 +303,17 @@
     ],
     "html": "<div aria-label=\"Shader\" class=\"relative block h-full w-full overflow-hidden rounded\" data-state=\"ready\" role=\"img\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"40\"></canvas></div>"
   },
-  "DitherShader, Svelte against Solid > no WebGL": {
+  "DitherShader > no WebGL": {
     "frames": ["unsupported 40x20:3200/b827r9", "unsupported 40x20:3200/b827r9"],
     "uniforms": [],
     "html": "<div aria-label=\"Shader\" class=\"relative block h-full w-full overflow-hidden\" data-state=\"unsupported\" role=\"img\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"40\"></canvas><p aria-live=\"polite\" class=\"absolute inset-x-0 bottom-2 px-2 text-center font-mono text-[10px] break-words text-muted-foreground\">WebGL is not available</p></div>"
   },
-  "DitherShader, Svelte against Solid > no WebGL, held still": {
+  "DitherShader > no WebGL, held still": {
     "frames": ["unsupported 40x20:3200/b827r9"],
     "uniforms": [],
     "html": "<div aria-label=\"Rays\" class=\"relative block h-full w-full overflow-hidden\" data-state=\"unsupported\" role=\"img\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"40\"></canvas><p aria-live=\"polite\" class=\"absolute inset-x-0 bottom-2 px-2 text-center font-mono text-[10px] break-words text-muted-foreground\">WebGL is not available</p></div>"
   },
-  "DitherShader, Svelte against Solid > not interactive": {
+  "DitherShader > not interactive": {
     "frames": ["ready 40x20:3200/b827r9", "ready 40x20:3200/b827r9"],
     "uniforms": [
       "iChannel0 uniform1i 0",
@@ -349,7 +349,7 @@
     ],
     "html": "<div aria-label=\"Shader\" class=\"relative block h-full w-full overflow-hidden\" data-state=\"ready\" role=\"img\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"40\"></canvas></div>"
   },
-  "DitherShader, Svelte against Solid > paused": {
+  "DitherShader > paused": {
     "frames": ["ready 40x20:3200/b827r9", "ready 40x20:3200/b827r9"],
     "uniforms": [
       "iChannel0 uniform1i 0",
@@ -372,12 +372,12 @@
     ],
     "html": "<div aria-label=\"Shader\" class=\"relative block h-full w-full overflow-hidden\" data-state=\"ready\" role=\"img\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"40\"></canvas></div>"
   },
-  "DitherShader, Svelte against Solid > says WebGL is missing, as its twin does": {
+  "DitherShader > says WebGL is missing, as recorded": {
     "frames": ["unsupported 40x20:3200/b827r9"],
     "uniforms": [],
     "html": "<div aria-label=\"Shader\" class=\"relative block h-full w-full overflow-hidden\" data-state=\"unsupported\" role=\"img\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"40\"></canvas><p aria-live=\"polite\" class=\"absolute inset-x-0 bottom-2 px-2 text-center font-mono text-[10px] break-words text-muted-foreground\">WebGL is not available</p></div>"
   },
-  "DitherShader, Svelte against Solid > the pointer as iMouse": {
+  "DitherShader > the pointer as iMouse": {
     "frames": ["ready 40x20:3200/b827r9", "ready 40x20:3200/b827r9", "ready 40x20:3200/b827r9"],
     "uniforms": [
       "iChannel0 uniform1i 0",
@@ -426,7 +426,7 @@
     ],
     "html": "<div aria-label=\"Shader\" class=\"relative block h-full w-full overflow-hidden\" data-state=\"ready\" role=\"img\"><canvas class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"40\"></canvas></div>"
   },
-  "DitherShader, Svelte against Solid > the seed's sample": {
+  "DitherShader > the seed's sample": {
     "frames": ["ready 40x20:3200/b827r9", "ready 40x20:3200/gh4c5h", "ready 40x20:3200/gh4c5h"],
     "uniforms": [
       "iChannel0 uniform1i 0",

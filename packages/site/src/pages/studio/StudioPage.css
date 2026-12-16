@@ -48,8 +48,8 @@
   &.studio.no-panel {
     --right: 0px;
   }
-  /* The title bar is the window's first child (the Solid bar takes no
-     class of the page's). */
+  /* The title bar is the window's first child (the bar takes no class
+     of the page's). */
   & > header {
     grid-area: bar;
   }

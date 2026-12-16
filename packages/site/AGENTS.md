@@ -159,14 +159,6 @@ are from the repository's.
   canvases; drawing code in `@dither-ui/tasks`) needs Chromium and the
   pages it reads.
 
-## The port
-
-The site was SolidStart. Every page was ported to SvelteKit and held to
-the last Solid build in Chromium (the user's call; that reference is
-deleted now the port stands): the same markup, classes, ARIA, keyboard
-and canvas output, each page with the specs that held its Solid page,
-read over the `.svelte` source and the built site.
-
 ## Work Guidance
 
 - The rules of the look, the copy and the slop bans in the root

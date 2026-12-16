@@ -276,7 +276,7 @@ Default section order:
   `packages/site/src/shared/lib/gif.ts`). Each docs section is a prerendered
   page of its
   own, `docs/<id>/index.html` (the route
-  `packages/site/src/routes/docs/[section].tsx`;
+  `packages/site/src/routes/docs/[section]/+page.svelte`;
   its head from the one head table, `packages/site/src/pages/docs/heads.ts`:
   title/description/canonical/og/twitter, the card's tags, BreadcrumbList,
   the meta derived ONLY from `seo.ts`'s `docsMeta`/`docsBreadcrumb`; body:
@@ -433,24 +433,16 @@ Default section order:
   or a blend paints black; a keyboard and screen-reader pass over every
   page and its dialogs; every page again at an iPhone's size), by hand or
   in its own workflow, outside the gate (`packages/tasks/AGENTS.md`).
-- Port to Svelte, Threlte and Odin (the user's call): the UI moves from
-  SolidJS to Svelte 5, the 3D rendering to Threlte, the dithering and
-  image-processing routines to Odin compiled to WebAssembly, without a
-  redesign: same look, output, controls and workflows. In small steps,
-  each held to the old output on the same inputs: a routine moves to Odin
-  with a spec against the TypeScript it replaced
-  (`packages/dither-kit/tests/wasm.spec.ts`; done: the image dither and
-  the shader readback dither), a component to Svelte held to what its
-  Solid twin rendered and painted (done: every component, `DitherWorld`'s
-  GPU engine on Threlte; the kit is Svelte only, its Solid layer and the
-  StyleX twin removed, no bridge kept; each component spec holds the
-  Svelte layer to the Solid layer's output recorded once in
-  `packages/dither-kit/tests/svelte/reference/`), a rule a component
-  follows kept in the engine, one copy
-  (`packages/dither-kit/tests/shared-rules.spec.ts`). The site is on
-  SvelteKit only, SolidStart removed, every page held to the last Solid
-  build in Chromium before it was deleted (`packages/site/AGENTS.md`,
-  The port).
+- Svelte, Threlte and Odin (the user's call): the UI is Svelte 5, the 3D
+  rendering Threlte, the dithering and image-processing routines Odin
+  compiled to WebAssembly. Output is held on the same inputs: each Odin
+  routine (the image dither, the shader readback dither) to the
+  TypeScript it mirrors (`packages/dither-kit/tests/wasm.spec.ts`), each
+  component to its recorded reference output
+  (`packages/dither-kit/tests/svelte/reference/`, read by its spec in
+  `packages/dither-kit/tests/svelte/`), and a rule a component follows
+  is kept in the engine, one copy
+  (`packages/dither-kit/tests/shared-rules.spec.ts`).
 - Motion in container units: `@dither-ui/kit/engine/keyframes.ts` (lengths as unit
   terms, interpolated with their units kept, resolved to px against a box)
   drives `DitherStage` (a size query container with one kit-clock) and
@@ -514,7 +506,7 @@ Default section order:
   hashed assets from the cache, and leaves the film, the cards and the
   player to the network. Details in `packages/site/src/AGENTS.md`; guarded by
   `packages/site/tests/install.spec.ts` and
-  `packages/site/tests/site/worker-player.spec.tsx`.
+  `packages/site/tests/site/worker-player.spec.ts`.
 - Discord integration: `packages/discord/src/service.mjs` (Components V2) — the
   `/interactions` webhook (Ed25519; the dashboard key is a RAW 32-byte
   point — wrap it in the SPKI prefix; verify with `verify(null, …)`, node
@@ -643,7 +635,7 @@ Default section order:
   (ours: the ember), the rest neutrals; motion like a mechanism (decisive
   travel, soft settle, no perpetual loops or scanning lines: the
   landing's art moves on cue, as it comes into view, then under the
-  reader's hand, `packages/site/src/pages/landing/drive.ts`); never cyberpunk
+  reader's hand, `packages/site/src/pages/landing/drive.svelte.ts`); never cyberpunk
   neon, a
   HUD dashboard or a retro filter. Where it differed from earlier calls,
   the user chose the brief, carefully: chrome only on the hero statement

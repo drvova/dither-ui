@@ -1,4 +1,4 @@
-// Every generative background against its Solid twin's recorded output:
+// Every generative background against its recorded output:
 // the same props, mounted in a browser of their own, frame for frame, must
 // upload the same bytes, live, held, paused, reprinted on a new prop under
 // a held frame, printed through a screen; and a precompiled image stands in
@@ -21,12 +21,12 @@ const NAMES = Object.keys(SVELTE)
 /** A frame at `at` ms, after setting `set` and moving the pointer to `move` (css px over a 100x50 canvas). */
 type Step = { at: number; set?: Props; move?: [number, number] }
 
-/** The frames a scenario steps, and what each layer uploaded at each. */
+/** The frames a scenario steps, and what the layer uploaded at each. */
 async function run(layer: Layer, props: Props, steps: Step[], screen?: ScreenKind): Promise<string[]> {
   const w = world()
   // The loop starts a stop-motion run on performance.now() and steps it on
   // the frames' stamps, one time base in a browser: held still here, so a
-  // run's frames fall on the same boundaries in both layers.
+  // run's frames fall on the same boundaries as recorded.
   vi.spyOn(performance, "now").mockReturnValue(0)
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 50))
   try {
@@ -102,7 +102,7 @@ const SCENARIOS: {
   },
 ]
 
-describe.each(NAMES)("%s, Svelte against Solid", (name) => {
+describe.each(NAMES)("%s", (name) => {
   it.each(SCENARIOS)("$name", async ({ props, steps, screen }) => {
     const Svelte = (await SVELTE[`../../src/svelte/backgrounds/${name}.svelte`]()).default
     const want = reference<string[]>()
@@ -111,7 +111,7 @@ describe.each(NAMES)("%s, Svelte against Solid", (name) => {
     expect(got).toEqual(want)
   })
 
-  it("shows a precompiled image in place of the canvas, as its Solid twin", async () => {
+  it("shows a precompiled image in place of the canvas, as recorded", async () => {
     const Svelte = (await SVELTE[`../../src/svelte/backgrounds/${name}.svelte`]()).default
     const props = { precompiled: "data:image/png;base64,AAAA", mixBlendMode: "screen" }
     const [want, got] = await both(svelteLayer(Svelte), async (layer) =>
@@ -123,7 +123,7 @@ describe.each(NAMES)("%s, Svelte against Solid", (name) => {
   })
 })
 
-describe("HeatTrail, Svelte against Solid", () => {
+describe("HeatTrail", () => {
   it("prints under a hand and cools to nothing, frame for frame", async () => {
     const Svelte = (await SVELTE["../../src/svelte/backgrounds/HeatTrail.svelte"]()).default
     const steps: Step[] = [

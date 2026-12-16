@@ -224,7 +224,7 @@ Commands (`type` and fields):
   (`Runtime.evaluate` on `window.ditherStudio.run(...)`), WebDriver, Playwright
   or a DOM event, in Chromium, WebKit and Firefox alike.
 - Finish with `code.get` when the user wants code, and quote the component (and its `sheet`, when there is one) — in
-  their styling system (`styling: "css" | "modules" | "stylex"`) when their
+  their styling system (`styling: "css" | "modules"`) when their
   project has one.
 
 ## 5. Render a frame to video (HyperFrames)
@@ -279,10 +279,10 @@ curl -fsSL https://dither-ui.com/add/dither-add.mjs | node --input-type=module -
 
 It copies each component with every kit file it imports (the engine's
 included) into `src/dither-kit` (`--dir <path>`), in the project's styling
-system (`--styling tailwind|css|modules|stylex`, the values `code.get`
+system (`--styling tailwind|css|modules`, the values `code.get`
 takes), with an index of just what was added, writes `dither-kit.json`
 with those choices for later runs, and prints the one alias to set:
-`@dither-kit` to the copy's `solid/` folder (`stylex/` for StyleX), in the
+`@dither-kit` to the copy's `svelte/` folder, in the
 bundler and the tsconfig. `list` names every component it can add, and
 `diff <component>` shows what differs between the copy and the site. It
 never replaces a file the user changed: the run stops, shows the

@@ -116,7 +116,7 @@ model in `model/` (see `../../AGENTS.md`).
 - `tests/site/docs-snippets.spec.ts` (Vitest; every card stands as
   `CardMark.svelte`, each pack shown section by section by
   `PackShown.svelte`): every docs snippet compiled in every styling
-  system, written in Svelte (never Vue's or Solid's notation), its kit
+  system, written in Svelte (never another framework's notation), its kit
   names imported, its add line naming kit components, every name it
   reads bound, nothing elided and every file it asks for held by the
   site.

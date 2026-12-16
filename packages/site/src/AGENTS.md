@@ -7,19 +7,19 @@ kit (the `@dither-ui/kit` package). Feature-Sliced Design (FSD) layering.
 
 The app's source is this one tree, read through `@/`. A slice holds its
 framework-free modules (models, pure logic, tables, stylesheets, fonts)
-and its Solid components and Solid-bound modules (stores, hooks, the
+and its Svelte components and Svelte-bound modules (stores, hooks, the
 agent client) side by side: a slice's component is beside the model it
 stands on (`widgets/workbench/model/` beside
-`widgets/workbench/Workbench.tsx`). A path written from a layer
-(`features/agent/protocol.ts`, `pages/docs/DemoCard.tsx`) is under this
-folder. A framework-free module imports no Solid and touches no DOM at
+`widgets/workbench/Workbench.svelte`). A path written from a layer
+(`features/agent/protocol.ts`, `pages/docs/DemoCard.svelte`) is under this
+folder. A framework-free module imports no Svelte and touches no DOM at
 load, so the workspace's `rs test` can import it (its specs are
 `../tests/*.spec.ts`); it takes the kit's values from `@dither-ui/kit/engine`,
 never from `@dither-ui/kit`, whose index is the components. Where a
-framework-free module and its Solid binding would share a name, each has
+framework-free module and its Svelte binding would share a name, each has
 its own (`widgets/source/model/snippet.ts` and `widgets/source/model/files.ts`):
-no file re-exports another to stand in its place. The SolidStart package
-around this tree (entries, routes, the build, how Solid is written) is
+no file re-exports another to stand in its place. The SvelteKit package
+around this tree (entries, routes, the build, how Svelte is written) is
 `../AGENTS.md`'s.
 
 ## Ownership
@@ -45,7 +45,7 @@ around this tree (entries, routes, the build, how Solid is written) is
   preview's files, edited and run in the page; see
   `widgets/source/AGENTS.md`) and the studio
   panels: toolbar (the title bar and the canvas bar), layer-tree,
-  inspector (`Inspector.tsx` is only the frame around a panel: the
+  inspector (`Inspector.svelte` is only the frame around a panel: the
   selection's name and kind, the lock; `panels/` holds one panel a file,
   picked through `LAYER_PANELS` by the layer's kind and, for the frame
   itself, `WIDGET_PANELS` by its widget's kind, both exhaustive records so
@@ -295,7 +295,7 @@ around this tree (entries, routes, the build, how Solid is written) is
 
 - Layer imports flow downward only: pages → widgets → features → entities →
   shared, never up (nor into the files above the layers: the entries, the
-  shell, `app.tsx`, `app.css`, `routes/`), never sideways into another
+  shell, `app.html`, `app.css`, `routes/`), never sideways into another
   slice of the same layer, and no module reaches itself again through what
   it imports, types included (a type cycle is two files that should share
   a third: the composer's menus take their share of its props from
@@ -348,8 +348,8 @@ around this tree (entries, routes, the build, how Solid is written) is
   crawler-visible metadata is rendered into its file from one head table
   (`pages/docs/heads.ts`, its titles `shared/config/titles.ts`
   `ROUTE_TITLES`; `tests/site/heads.spec.ts`), a docs section's
-  from `seo.ts` (see `pages/AGENTS.md`). The routes are SolidStart's file
-  routes (`AGENTS.md`); a legacy hash address is sent to its
+  from `seo.ts` (see `pages/AGENTS.md`). The routes are SvelteKit's file
+  routes (`routes/`, `../AGENTS.md`); a legacy hash address is sent to its
   page before the app mounts (`shared/lib/legacy.ts`). Internal app links
   and public asset URLs use `routePath()` /
   `assetPath()` from `shared/lib/routes.ts` so the same build works at `/` and
@@ -786,7 +786,7 @@ around this tree (entries, routes, the build, how Solid is written) is
   through one table, `pageKeyOf`: ⌘K search, ⌘I the chat, ⌘B the
   sidebar from anywhere, ⌘⇧↑ / ⌘⇧↓ the chat before or after outside a
   field; the canvas's arrows nudge only without ⌘); every new shortcut
-  also gets a row in `ShortcutsHelp.tsx`. What a field is, where no
+  also gets a row in `features/keyboard/ShortcutsHelp.svelte`. What a field is, where no
   shortcut, Space-to-pan, `?`, a menu's arrows or the workbench's keys
   answer, is one rule, `isTyping` in `shared/lib/keys.ts`: an input, a
   textarea, a select, anything contenteditable; a button (a menu's items
@@ -798,7 +798,7 @@ around this tree (entries, routes, the build, how Solid is written) is
   selection; locked members remain stationary.
 - Toolbar hierarchy: project, insertion and panels in the title bar; the
   view, the selection's edit, data and export actions and Inspect in the
-  canvas bar (`widgets/toolbar/CanvasBar.tsx`, over the canvas's foot,
+  canvas bar (`widgets/toolbar/CanvasBar.svelte`, over the canvas's foot,
   always there, its keys disabled rather than removed). Project file
   import/export stays in the project menu.
 - Studio lifecycle watchers are singletons while the route is mounted:
@@ -807,9 +807,8 @@ around this tree (entries, routes, the build, how Solid is written) is
   StudioPage hydrates in a pre-effect, ahead of its children's mounts, so
   a fresh document's frame is placed before the canvas measures itself
   (the frame framed once it has), and opens the kept panel in `onMount`,
-  after the canvas measured without it: the document and the view match
-  the Solid page's on the same storage. A watcher that skips its first
-  read (Solid's `on(..., { defer: true })`) is `watching` in
+  after the canvas measured without it. A watcher that skips its first
+  read is `watching` in
   `entities/editor/model/watch.svelte.ts`, component-scoped.
 - A11y floor: icon-only buttons carry `aria-label` (+ `aria-pressed` for
   toggles); dialogs use `role="dialog" aria-modal`, close on Escape, focus on
@@ -865,7 +864,7 @@ around this tree (entries, routes, the build, how Solid is written) is
   frame's name (its move grip) standing over that reach. That key is
   unseen: the canvas draws the selection's outline, the handles (8px at
   any zoom), the snap guides and the marquee in ONE SVG layer over the
-  frames, in screen px, taking no press (`widgets/canvas/Overlay.tsx`,
+  frames, in screen px, taking no press (`widgets/canvas/Overlay.svelte`,
   strokes `non-scaling`; the canvas cases of `tests/site/render.spec.ts`). A menu
   opened at a point moves in from the window's edge (`inView`, the kit's
   engine). Keys shown on hover show on a screen without hover
@@ -993,9 +992,9 @@ around this tree (entries, routes, the build, how Solid is written) is
   fetched, the cards' renderer, the player and the kit's sources never;
   Chromium only, and off under DevTools), both set by the shell
   (`app/shell.ts`, stamped by `hooks.server.ts`). `tests/first-paint.spec.ts`.
-- Docs sections are DIRECT children of `.docs-flow` (`pages/docs/DocsPack.tsx`,
-  the flow's island): each is prerendered as its own page
-  (`routes/docs/[section].tsx`), which holds only its section's pack
+- Docs sections are DIRECT children of `.docs-flow` (`pages/docs/DocsPack.svelte`,
+  the flow): each is prerendered as its own page
+  (`routes/docs/[section]/+page.svelte`), which holds only its section's pack
   (`docs/packs.ts`, `packOf`), the pack's other sections held back in the
   bytes by the flow's rule (`pages/AGENTS.md`, Wayfinding): a new pack is
   a row in `DOCS` (`docs/groups.ts`) and its loader, every section a
@@ -1018,7 +1017,7 @@ around this tree (entries, routes, the build, how Solid is written) is
   before 26, Firefox) and a page with no script all see the end state, and
   nothing waits hidden for the app. A script may toggle the class or the
   attribute a motion keys on (the menu's `data-phase`, the car's
-  `data-driving`) and pause or play the kit's canvas art (`drive.ts`,
+  `data-driving`) and pause or play the kit's canvas art (`drive.svelte.ts`,
   `coverPage`); it never moves anything itself. What a stylesheet cannot
   drive alone (a sheet dragged under a finger, a spring from its velocity,
   a ground travelling from link to link) is dropped. The kit's dithered
@@ -1143,7 +1142,7 @@ around this tree (entries, routes, the build, how Solid is written) is
   seeded; the build serves it at `CAPTURE_PATH` (the `siteFiles` plugin,
   never a copy in `public/`) and the docs' World
   section prints it. Read by `tests/splats.spec.ts`.
-- `shared/ui/AdSlot.tsx` never evaluates the EthicalAds client on the
+- `shared/ui/AdSlot.svelte` never evaluates the EthicalAds client on the
   critical path: the slot loads only when it approaches the viewport AND the
   document is loaded plus a beat (8s-after-load safety net), and the aside it
   lives in is `display: none` under lg — phones never fetch it. The gate is
@@ -1194,5 +1193,5 @@ around this tree (entries, routes, the build, how Solid is written) is
   the sanitized per-preview workspace, captures, the agent hand-off
 - `widgets/source/AGENTS.md` — the docs previews' source files: the
   example, the kit's own files, tokens and prompt as tabs; edit, Run in
-  the page (Solid's compiler, types removed, linked to the page's Solid
+  the page (Svelte's compiler, types removed, linked to the page's Svelte
   and the kit), download as a zip

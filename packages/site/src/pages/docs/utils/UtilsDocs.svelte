@@ -1,6 +1,6 @@
 <!--
   The Utils: the palette's seeded colours, and the printer's screens every
-  surface can print through (`ScreensSection.tsx`).
+  surface can print through (`ScreensSection.svelte`).
 -->
 <script module lang="ts">
   import { cssColor } from "@dither-ui/kit"

@@ -16,7 +16,7 @@
 <div class="grid gap-2 text-[12px]">
   <DitherMiddleEllipsis
     class="font-mono"
-    text="packages/site/src/pages/docs/typography/TypographyDocs.tsx"
+    text="packages/site/src/pages/docs/typography/TypographyDocs.svelte"
     head={14}
     tail={10}
   />

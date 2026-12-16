@@ -19,7 +19,7 @@ const SRC = join(import.meta.dirname, "../src")
 
 /** The layers, highest first. `app` is one slice; `shared` is segments, not
  * slices, so its parts may use each other. Both are taken file by file.
- * What stands at the tree's top (the entries, the shell, `app.tsx`,
+ * What stands at the tree's top (the entries, the shell, `app.html`,
  * `app.css`, `routes/`) is above them all. */
 const LAYERS = ["app", "pages", "widgets", "features", "entities", "shared"] as const
 type Layer = (typeof LAYERS)[number]

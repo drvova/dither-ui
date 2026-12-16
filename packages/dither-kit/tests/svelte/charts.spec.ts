@@ -1,4 +1,4 @@
-// The chart family against its Solid twins' recorded output: each kind
+// The chart family against its recorded output: each kind
 // composed from the same data, props and parts renders the same markup (the
 // SVG print with its dithered cells, the marks, the chrome, the DOM legend
 // and tooltip), a prop changed after mount changes it alike, and the
@@ -185,7 +185,7 @@ const run = (c: CaseProps, steps: (m: Mounted, root: HTMLElement) => Promise<voi
 const inks = (html: string) =>
   html.match(/<g class="dk-chart-fill"><svg class="dk-chart-print"[^>]*><g><(path|image) /g)?.length ?? 0
 
-describe("every chart kind renders as its Solid twin", () => {
+describe("every chart kind renders as recorded", () => {
   const cases: [string, CaseProps][] = [
     ["area: grid, axes, two series, dots", area()],
     ["area: stacked, seeded, a bloom", area({ stackType: "stacked", seed: 7, bloom: "high" })],
@@ -262,7 +262,7 @@ describe("a chart under a DitherScreen", () => {
     ["bar", bar()],
     ["pie", pie()],
     ["radar", radar()],
-  ])("%s prints through the screen as its Solid twin does", async (_, c) => {
+  ])("%s prints through the screen as recorded", async (_, c) => {
     const [want, got] = await both(pair, async (layer) => {
       const m = await layer.mount({ props: c as unknown as Props, screen: "line" })
       for (const show of shows) show()

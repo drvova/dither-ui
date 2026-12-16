@@ -134,7 +134,7 @@ describe("theme contrast", () => {
     const files = (dir: string): string[] =>
       readdirSync(dir).flatMap((f) => {
         const path = `${dir}/${f}`
-        return statSync(path).isDirectory() ? files(path) : /\.(?:tsx?|svelte)$/.test(f) ? [path] : []
+        return statSync(path).isDirectory() ? files(path) : /\.(?:ts|svelte)$/.test(f) ? [path] : []
       })
     const faded = files(`${root}packages/site/src`).flatMap((f) =>
       [...readFileSync(f, "utf8").matchAll(/"[^"\n]*text-accent-foreground[^"\n]*"/g)]

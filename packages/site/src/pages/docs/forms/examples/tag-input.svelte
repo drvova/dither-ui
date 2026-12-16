@@ -14,7 +14,7 @@
 </script>
 
 <script lang="ts">
-  let tags = $state(["solid", "dither"])
+  let tags = $state(["svelte", "dither"])
 </script>
 
 <DitherTagInput modelValue={tags} onUpdateModelValue={(v) => (tags = v)} max={8} placeholder="Add tag…" />

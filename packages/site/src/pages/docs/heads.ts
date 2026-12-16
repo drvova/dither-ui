@@ -1,7 +1,7 @@
 // Every page's head, from one table: what a crawler, a link preview and a
 // search result read of the landing, the docs and the Studio, and of each
 // docs section (`sectionTags`, the list the section manifest writes).
-// `PageHead` renders a page's tags; the shell (`entry-server.tsx`) reads
+// `PageHead` renders a page's tags; the shell (`app/shell.ts`) reads
 // `pageOf` for the page an address opens on.
 import { FACTS } from "#dither-facts"
 import { docsSection } from "@/pages/docs/seo"

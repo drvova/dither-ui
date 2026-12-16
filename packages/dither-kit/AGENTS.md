@@ -166,9 +166,9 @@ and the runtime. Inside the kit every import is relative
 - A module that carries neither classes nor a framework goes in `engine/`;
   a new component goes in its family's folder under `svelte/` and reaches
   shared logic through `../../engine/`.
-- Parity: the Svelte layer replaced a Solid layer that is gone. Its
-  component specs hold it to what the Solid layer rendered and painted on
-  the same scenarios, recorded once in `tests/svelte/reference/<spec>.json`
+- Parity: the component specs hold each component to what it rendered
+  and painted on the same scenarios, recorded in
+  `tests/svelte/reference/<spec>.json`
   (read by `tests/support/parity.ts`'s `reference()`/`both()`, keyed by
   the test's name and its comparison's place in it). A reference is never
   re-recorded: a change that moves a component's output on purpose
@@ -455,7 +455,7 @@ and the runtime. Inside the kit every import is relative
   A server writes no mask on a hidden reveal: `DitherReveal.css` hides it
   under `@media (scripting: enabled)` until the script's first frame
   writes the mask inline, so a page read without a script shows what it
-  holds (`packages/site/tests/site/page-reading.spec.tsx` reads every
+  holds (`packages/site/tests/site/page-reading.spec.ts` reads every
   built page for art masked shut).
   The Studio's reels cut between frames with it. Pinned by
   `tests/wipe.spec.ts` and the `DitherReveal` cases of

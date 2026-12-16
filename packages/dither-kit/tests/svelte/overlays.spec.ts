@@ -1,4 +1,4 @@
-// The overlays against their Solid twins' recorded output: the same props
+// The overlays against their recorded output: the same props
 // and children render the same markup (in the page or in a portal on the
 // body), and the same keys, pointers, focus, timers and stores lead to the
 // same page, the same focus and the same callbacks.
@@ -43,7 +43,7 @@ const slot = (html: string) => createRawSnippet(() => ({ render: () => `<span>${
 /** Long enough for a microtask, a frame and a transition without CSS. */
 const settle = () => new Promise((r) => setTimeout(r, 40))
 
-/** Generated ids, the one thing the Solid reference may spell apart. */
+/** Generated ids, the one thing the recording may spell apart. */
 const ids = (html: string) => html.replace(/dk-dialog-[^"]*?-(title|description)"/g, 'dk-dialog-ID-$1"')
 
 /** Who has focus, by the name a reader would give it. */
@@ -118,7 +118,7 @@ describe("DitherDialog", () => {
     {},
     { title: "Rename", description: "Pick a name", class: "max-w-lg" },
     { title: "Hold", closeOnBackdrop: false },
-  ])("opens, traps, closes and hands focus back as its Solid twin does, %o", async (p) => {
+  ])("opens, traps, closes and hands focus back as recorded, %o", async (p) => {
     const [want, got] = await both(pair(Dialog), (layer) =>
       modalWalk(
         layer,
@@ -131,7 +131,7 @@ describe("DitherDialog", () => {
     expect(got).toMatch(/focus:opener\nonClose,onClose/)
   })
 
-  it("renders open from the start as its Solid twin does", async () => {
+  it("renders open from the start as recorded", async () => {
     const [want, got] = await both(pair(Dialog), async (layer) => {
       await layer.mount({ props: { open: true, title: "T" }, children: "Body" })
       await settle()
@@ -146,7 +146,7 @@ describe("DitherAlertDialog", () => {
   it.each<Props>([
     { title: "Delete?" },
     { title: "Delete?", description: "Gone for good", danger: true, confirmLabel: "Delete", cancelLabel: "Keep" },
-  ])("lands on Cancel, traps, cancels and hands focus back as its Solid twin does, %o", async (p) => {
+  ])("lands on Cancel, traps, cancels and hands focus back as recorded, %o", async (p) => {
     const [want, got] = await both(pair(AlertDialog), async (layer) => {
       const confirmed: string[] = []
       const walk = await modalWalk(
@@ -161,7 +161,7 @@ describe("DitherAlertDialog", () => {
     expect(got).toMatch(/onCancel,onCancel/)
   })
 
-  it("confirms on its key as its Solid twin does", async () => {
+  it("confirms on its key as recorded", async () => {
     const [want, got] = await both(pair(AlertDialog), async (layer) => {
       const calls: string[] = []
       await layer.mount({ props: { open: true, title: "Go?", onConfirm: () => calls.push("confirm") } })
@@ -178,7 +178,7 @@ describe("DitherAlertDialog", () => {
 
 describe("CenterMorphModal", () => {
   it.each<Props>([{}, { label: "Gallery", class: "max-w-3xl" }, { closeOnBackdrop: false }])(
-    "unfolds, traps, closes and hands focus back as its Solid twin does, %o",
+    "unfolds, traps, closes and hands focus back as recorded, %o",
     async (p) => {
       const [want, got] = await both(pair(CenterMorphModal), (layer) =>
         modalWalk(layer, p, { key: "onClose", on: "[role=dialog]", button: "Close" }),
@@ -198,7 +198,7 @@ describe("DitherDrawer", () => {
     { side: "bottom", snapPoints: [0.25, 0.75] },
     { modal: false, title: "Side" },
     { dismissible: false, swipe: false },
-  ])("opens, holds focus, closes and hands focus back as its Solid twin does, %o", async (p) => {
+  ])("opens, holds focus, closes and hands focus back as recorded, %o", async (p) => {
     const [want, got] = await both(pair(Drawer), async (layer) => {
       const trigger = opener()
       try {
@@ -239,7 +239,7 @@ describe("DitherDrawer", () => {
     [{ side: "bottom", snapPoints: [0.25, 0.75] }, [{ y: 400 }, { y: 600 }, { y: 760 }], "close"],
     [{ side: "bottom", snapPoints: [0.25, 0.75], snapPoint: 0.75 }, [{ y: 400 }, { y: 410 }, { y: 420 }], "snap 0.75"],
     [{ swipe: false }, [{ x: 100 }, { x: 300 }, { x: 500 }], ""],
-  ])("decides a swipe let go as its Solid twin does, %o %o", async (p, path, decided) => {
+  ])("decides a swipe let go as recorded, %o %o", async (p, path, decided) => {
     const [want, got] = await both(pair(Drawer), async (layer) => {
       const calls: string[] = []
       await layer.mount({
@@ -263,7 +263,7 @@ describe("DitherDrawer", () => {
     expect(got.split("\n").at(-1)).toBe(decided)
   })
 
-  it("pushes a drawer and the app's indent back while one opened inside it is open, as its Solid twin does", async () => {
+  it("pushes a drawer and the app's indent back while one opened inside it is open, as recorded", async () => {
     const [want, got] = await both(pair(OverlaysNested), async (layer) => {
       const m = await layer.mount({ props: { outer: false, inner: false } })
       const seen = [markup(document.body)]
@@ -289,7 +289,7 @@ const ITEMS = [
 ]
 
 describe("DitherMenu", () => {
-  it("opens, walks, closes back to its key, picks and closes outside as its Solid twin does", async () => {
+  it("opens, walks, closes back to its key, picks and closes outside as recorded", async () => {
     const [want, got] = await both(pair(Menu), async (layer) => {
       const picked: string[] = []
       const m = await layer.mount({
@@ -337,7 +337,7 @@ describe("DitherMenubar", () => {
     { label: "View", items: [{ label: "Zoom" }] },
   ]
 
-  it("opens, switches under the pointer, walks the row and the items, picks as its Solid twin does", async () => {
+  it("opens, switches under the pointer, walks the row and the items, picks as recorded", async () => {
     const [want, got] = await both(pair(Menubar), async (layer) => {
       const picked: string[] = []
       const m = await layer.mount({ props: { menus, onSelect: (a: string, b: string) => picked.push(`${a}/${b}`) } })
@@ -381,7 +381,7 @@ describe("DitherContextMenu", () => {
   const contextmenu = (el: Element, x: number, y: number) =>
     el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y }))
 
-  it("opens at the pointer, kept in view, walks, picks and closes as its Solid twin does", async () => {
+  it("opens at the pointer, kept in view, walks, picks and closes as recorded", async () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
       width: 180,
       height: 120,
@@ -432,7 +432,7 @@ describe("DitherContextMenu", () => {
 
 describe("DitherPopover", () => {
   it.each<Props>([{}, { align: "center" }, { align: "end" }])(
-    "hangs under its trigger and asks to close outside or on Escape as its Solid twin does, %o",
+    "hangs under its trigger and asks to close outside or on Escape as recorded, %o",
     async (p) => {
       const [want, got] = await both(pair(Popover), async (layer) => {
         const calls: string[] = []
@@ -467,7 +467,7 @@ describe("DitherPopover", () => {
 
 describe("DitherTooltip", () => {
   it.each<Props>([{ text: "Copy" }, { text: "Save", delay: 50 }])(
-    "shows after its delay and hides as its Solid twin does, %o",
+    "shows after its delay and hides as recorded, %o",
     async (p) => {
       vi.useFakeTimers()
       const [want, got] = await both(pair(Tooltip), async (layer) => {
@@ -498,7 +498,7 @@ describe("DitherTooltip", () => {
 
 describe("DitherPreviewCard", () => {
   it.each<Props>([{}, { delay: 100 }])(
-    "opens after its delay, holds under the pointer and closes as its Solid twin does, %o",
+    "opens after its delay, holds under the pointer and closes as recorded, %o",
     async (p) => {
       vi.useFakeTimers()
       const [want, got] = await both(pair(PreviewCard), async (layer) => {
@@ -531,7 +531,7 @@ describe("DitherPreviewCard", () => {
 })
 
 describe("DitherToaster", () => {
-  it("lists the store's toasts, paints their rails and lets them go on time or on a press, as its Solid twin does", async () => {
+  it("lists the store's toasts, paints their rails and lets them go on time or on a press, as recorded", async () => {
     const w = world()
     vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(24)
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
@@ -582,7 +582,7 @@ describe("NotificationStack", () => {
     { items: NOTES, variant: "condensed", maxVisible: 4, collapsedLabel: "Inbox", expandedLabel: "All" },
     { items: [], emptyLabel: "Nothing" },
     { items: NOTES.slice(0, 1), modelValue: true },
-  ])("folds, expands under the hand and pins open as its Solid twin does, %o", async (p) => {
+  ])("folds, expands under the hand and pins open as recorded, %o", async (p) => {
     const [want, got] = await both(pair(NotificationStack), async (layer) => {
       const calls: string[] = []
       const m = await layer.mount({
@@ -626,7 +626,7 @@ describe("EllipsisTooltip", () => {
     [{ as: "p", class: "w-20" }, 300],
     [{}, 50],
     [{ enabled: false }, 300],
-  ])("titles itself only when clipped, as its Solid twin does, %o %i", async (p, scroll) => {
+  ])("titles itself only when clipped, as recorded, %o %i", async (p, scroll) => {
     let resize: (() => void) | undefined
     vi.stubGlobal(
       "ResizeObserver",
@@ -667,7 +667,7 @@ describe("WalletCard", () => {
     { accounts: ACCOUNTS },
     { accounts: ACCOUNTS, modelValue: "save", currency: "€", color: "blue", notifications: true, class: "w-96" },
     { accounts: ACCOUNTS, defaultHidden: true, balance: 5, change: 0, recent: ["eth", "usdc"] },
-  ])("switches, searches, masks, copies and acts as its Solid twin does, %o", async (p) => {
+  ])("switches, searches, masks, copies and acts as recorded, %o", async (p) => {
     vi.stubGlobal("navigator", { clipboard: { writeText: async () => {} } })
     const [want, got] = await both(pair(WalletCard), async (layer) => {
       const calls: string[] = []
@@ -745,7 +745,7 @@ describe("WalletCard", () => {
 
 describe("Crosshair", () => {
   it.each<Props>([{}, { color: "#ff0000", thickness: 2, class: "h-40" }])(
-    "follows the pointer and hides as it leaves, as its Solid twin does, %o",
+    "follows the pointer and hides as it leaves, as recorded, %o",
     async (p) => {
       vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ left: 10, top: 20 } as DOMRect)
       const [want, got] = await both(pair(Crosshair), async (layer) => {

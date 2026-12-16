@@ -73,7 +73,7 @@ type ExampleMeta<P extends Record<string, any>> = {
     field?: true
   }
   /** Props a reader would set it to: the second values the specs change
-   * it to (`tests/site/paint-law.spec.tsx`, the export's type check). */
+   * it to (`tests/site/paint-law.spec.ts`, the export's type check). */
   states?: readonly NoInfer<Partial<P>>[]
 }
 

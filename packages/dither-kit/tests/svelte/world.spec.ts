@@ -1,4 +1,4 @@
-// DitherWorld against its Solid twin's recorded output: the same model and
+// DitherWorld against its recorded output: the same model and
 // props print the same bytes frame for frame on the CPU engine (the
 // byte-exact one), render the same markup, orbit the same under the keys,
 // and say the same when the GPU engine cannot run (no WebGL here). The
@@ -87,7 +87,7 @@ const CASES: { name: string; props: Props; steps: Step[] }[] = [
   { name: "not interactive", props: { engine: "cpu", interactive: false, label: "A cube" }, steps: [{ at: 100 }] },
 ]
 
-describe("DitherWorld, Svelte against Solid", () => {
+describe("DitherWorld", () => {
   it.each(CASES)("$name", async ({ props, steps }) => {
     const want = reference<string[]>()
     const got = await run(layer(), props, steps)
@@ -95,7 +95,7 @@ describe("DitherWorld, Svelte against Solid", () => {
     expect(got).toEqual(want)
   })
 
-  it("says the GPU engine cannot run here, as its twin does", async () => {
+  it("says the GPU engine cannot run here, as recorded", async () => {
     const want = reference<string[]>()
     const got = await run(layer(), { engine: "gpu" }, [{ at: 100 }])
     expect(got.at(-1)).toBe(want.at(-1))

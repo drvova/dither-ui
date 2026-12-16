@@ -1,5 +1,5 @@
 <!-- A chart composed from a plain description, for the specs that hold the
-  chart family to its Solid twins' recorded output: a root (the props it is given)
+  chart family to its recorded output: a root (the props it is given)
   and its parts, each a part's name, its props and its own parts. -->
 <script lang="ts" module>
   import type { Component } from "svelte"

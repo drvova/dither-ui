@@ -1068,7 +1068,7 @@ export const COMMANDS = {
         parameters: obj(
           {
             id: str("artboard id"),
-            styling: { type: "string", enum: [...STYLINGS], description: "tailwind | css | modules | stylex" },
+            styling: { type: "string", enum: [...STYLINGS], description: "tailwind | css | modules" },
           },
           ["id"],
         ),

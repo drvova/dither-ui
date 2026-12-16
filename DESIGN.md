@@ -413,7 +413,7 @@ Smoothness is part of the look, so these are design rules too:
 |---|---|
 | Kit tokens (both themes) | `@dither-ui/kit/engine/theme.css` |
 | Site materials, chrome, motion | `packages/site/src/app/styles.css` |
-| The landing's print | `packages/site/src/pages/landing/chapters.css`, `packages/site/src/pages/landing/LandingPage.tsx` |
+| The landing's print | `packages/site/src/pages/landing/chapters.css`, `packages/site/src/pages/landing/LandingPage.css` |
 | The docs' materials | `packages/site/src/pages/docs/` |
 | Motion curves | `@dither-ui/kit/engine/dither-paint.ts` (`GLIDE_BEZIER`), `@dither-ui/kit/engine/spring.ts`, the hand's spring `packages/site/src/shared/lib/spring.ts`, the four roles `@dither-ui/kit/engine/timing.ts` (`MOTION_ROLES`) and `@dither-ui/kit/engine/theme.css` |
 | The press, the page and theme transitions | `packages/site/src/app/styles.css` |

@@ -1,6 +1,6 @@
-// The Studio's page (`src/pages/studio/`, `src/routes/studio.tsx`): the
+// The Studio's page (`src/pages/studio/`, `src/routes/studio/+page.svelte`): the
 // side columns and a deleted project's chats, a row's menu and the search
-// (the page's own keys are in `state.spec.tsx`), the tour (where it hovers
+// (the page's own keys are in `state.spec.ts`), the tour (where it hovers
 // and the first visit are held by the framework-free specs), the panel's
 // tabs, the sidebar, what the page brings in as it mounts and the head the
 // route gives it.

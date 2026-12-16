@@ -4,7 +4,7 @@
   import type { LogoLoopProps } from "./props"
   import "../../engine/LogoLoop.css"
 
-  let { items = ["DITHER", "BAYER", "CANVAS", "SOLID", "PIXELS"], speed = 18, gap = 48, class: className }: LogoLoopProps =
+  let { items = ["DITHER", "BAYER", "CANVAS", "SVELTE", "PIXELS"], speed = 18, gap = 48, class: className }: LogoLoopProps =
     $props()
 
   // Duplicated once so translateX(-50%) wraps seamlessly.

@@ -1,9 +1,8 @@
 // A Svelte component mounted the way the specs mount it (its props, a prop
 // changed later as a parent would, children as text, optionally inside a
 // DitherScreen), what it painted read as markup or as canvas bytes, and the
-// reference each comparison holds it to: the kit's Solid layer's output on
-// the same scenario, recorded while that layer stood beside it
-// (`tests/svelte/reference/`).
+// reference each comparison holds it to: the output recorded on the same
+// scenario (`tests/svelte/reference/`).
 import { cleanup, render } from "@testing-library/svelte"
 import { createRawSnippet, type Component } from "svelte"
 import { existsSync, readFileSync } from "node:fs"
@@ -100,9 +99,8 @@ const fixtureOf = (testPath: string) =>
   join(dirname(testPath), "reference", `${basename(testPath).replace(/\.spec\.ts$/, "")}.json`)
 
 /** The reference the current test's next comparison holds the Svelte layer
- * to: what the kit's Solid layer showed on the same scenario, recorded
- * while both layers ran and the Svelte layer was asserted equal to it.
- * Keyed by the test's full name, then `#n` for its n-th comparison. */
+ * to: what was recorded on the same scenario. Keyed by the test's full
+ * name, then `#n` for its n-th comparison. */
 export function reference<T>(): T {
   const { currentTestName, testPath } = expect.getState()
   const name = currentTestName!

@@ -5,8 +5,8 @@
 // running between the tab and the agent in the ember; its own
 // character (the kit's seeded avatar of its title, in its ink) standing on
 // the strip's foot, its name in the pixel face, two lines and its link. The
-// card is the page's bytes; its strip and its character are an island
-// (`InsideArt`), named by the card's `name`. Framework-free.
+// card is the page's bytes; its strip and its character are drawn by
+// `InsideArt`, named by the card's `name`. Framework-free.
 import type { PixelColor, ScreenKind } from "@dither-ui/kit/engine"
 import { assetPath, routePath } from "@/shared/lib/routes"
 

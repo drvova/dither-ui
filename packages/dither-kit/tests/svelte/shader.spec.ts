@@ -1,4 +1,4 @@
-// DitherShader against its Solid twin's recorded output: with no WebGL it
+// DitherShader against its recorded output: with no WebGL it
 // says so and prints the same blank raster; on a GL (the kit's fake driver,
 // which compiles in the background) it compiles, hands the same uniforms at
 // the same clock (iTime, iMouse, iColor, iSeed), dithers the same readback
@@ -156,7 +156,7 @@ const CASES: { name: string; gpu: Gpu; props: Props; steps: Step[] }[] = [
   },
 ]
 
-describe("DitherShader, Svelte against Solid", () => {
+describe("DitherShader", () => {
   it.each(CASES)("$name", async ({ gpu, props, steps }) => {
     const [want, got] = await both(pair(), (layer) => run(layer, gpu, props, steps))
     expect(got).toEqual(want)
@@ -167,7 +167,7 @@ describe("DitherShader, Svelte against Solid", () => {
     }
   })
 
-  it("says WebGL is missing, as its twin does", async () => {
+  it("says WebGL is missing, as recorded", async () => {
     const [want, got] = await both(pair(), (layer) => run(layer, "none", { source: SOURCE }, [{ at: 100 }]))
     expect(got.html).toBe(want.html)
     expect(got.html).toContain(shaderNote("unsupported", ""))

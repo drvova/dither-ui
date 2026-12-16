@@ -4,10 +4,8 @@
 // CSS (a stylesheet the file imports) or CSS Modules, from the declarations
 // Tailwind's compiler gives each class (`virtual-dither-utilities`, built by
 // `utility-map.ts`). Classes the map does not know stay classes — the kit's
-// own stylesheet covers them. What is shared by any markup (compiling
-// classes, naming styles, a class binding's literals, the emitted sheet) is
-// apart from what reads one markup (`restyleSvelte`: Svelte files;
-// `restyleJsx`: JSX tags), and `restyle` picks the reader.
+// own stylesheet covers them. It reads Svelte files and fragments
+// (`restyleSvelte`).
 import UTILITIES from "virtual-dither-utilities"
 
 export type UtilityRule = { chain: string[]; decl: [string, string][] }
@@ -324,48 +322,27 @@ function cssText(styles: Named[]): string {
   return blocks.join("\n")
 }
 
-/* ------------------------------ the shared rewrite ------------------------ */
+/* ------------------------------ the rewrite ------------------------------- */
 
 // A file's classes go to a stylesheet it imports (plain, or a CSS Module
-// read as `styles.x`): what each markup tells the rewrite is where its tags
-// are, how a `class` attribute is read and written, and where an import
-// goes. The rewrite itself (naming, the sheet) is the same for every one.
+// read as `styles.x`). A Svelte file is markup with scripts in it: its
+// classes are `class="…"` (whose text may hold `{expression}`s) or
+// `class={expression}` (a string, or Svelte's arrays and objects of
+// classes). Its scripts, styles, comments and expression tags are skipped;
+// the import goes in its instance script.
 
 /** A stylesheet a restyled file imports, beside it. */
 export type Sheet = { file: string; text: string }
 
-/** A `class` attribute read: its fixed class names and the expressions
- * among them. */
-type ClassValue = { fixed: string; holes: string[] }
-
 /** A piece of a `class` written back: class names, or `{ expr }`. */
 type Piece = string | { expr: string }
 
-/** What one markup kind tells the shared rewrite. */
-type MarkupReader = {
-  /** Where each tag opens (its `<`) and its name, in reading order. */
-  tags(code: string): { at: number; name: string }[]
-  /** The index of the `>` that ends the tag opened at `from`, or -1 when
-   * what follows is not a tag. */
-  tagEnd(code: string, from: number): number
-  /** `name="…"` or `name={…}` among a tag's attributes; `braces` when its
-   * value is not one plain string. */
-  attr(attrs: string, name: string): Attr | null
-  /** A class attribute's classes and expressions, or null for a shape the
-   * reader keeps as written. */
-  readClass(a: Attr): ClassValue | null
-  writeClass(pieces: Piece[]): string
-  /** The file with `line` (an import) where its imports are. */
-  addImport(code: string, line: string): string
-}
-
-function rewriteTag(reader: MarkupReader, tag: string, attrs: string, names: Names, target: Target): string {
-  const classAttr = reader.attr(attrs, "class")
-  const style = reader.attr(attrs, "style")
+function rewriteTag(tag: string, attrs: string, names: Names, target: Target): string {
+  const classAttr = attrOf(attrs, "class")
+  const style = attrOf(attrs, "style")
   const inline = style && !style.braces ? style : null
   if (!classAttr && !inline) return attrs
-  const read = classAttr ? reader.readClass(classAttr) : { fixed: "", holes: [] }
-  if (!read) return attrs
+  const read = classAttr ? readClass(classAttr) : { fixed: "", holes: [] }
 
   const tokens = read.fixed.split(/\s+/).filter(Boolean)
   const compiled = compileUtilities(tokens)
@@ -385,7 +362,7 @@ function rewriteTag(reader: MarkupReader, tag: string, attrs: string, names: Nam
   if (!changed) return attrs
   const mine: Piece[] = own ? [target === "modules" ? { expr: `${names.module}.${own}` } : own] : []
   const kept = compiled.rest.length ? [compiled.rest.join(" ")] : []
-  const part = reader.writeClass([...mine, ...kept, ...holes])
+  const part = writeClass([...mine, ...kept, ...holes])
 
   const removed = [classAttr, inline].filter((a): a is Attr => !!a)
   let out = attrs
@@ -396,30 +373,25 @@ function rewriteTag(reader: MarkupReader, tag: string, attrs: string, names: Nam
   return `${prefix} ${part}${remainder.trim() ? remainder : ""}`
 }
 
-/** A file (or fragment) of `reader`'s markup written in `system`, and the
- * stylesheet it then imports: `<name>.css`, or `<name>.module.css` read as
- * `styles` (or the first of `styles2`, `styles3`… the file leaves free). */
-function restyleWith(
-  reader: MarkupReader,
-  code: string,
-  system: Styling,
-  name: string,
-): { code: string; sheet: Sheet | null } {
+/** A Svelte file (or fragment) written in `system`, and the stylesheet it
+ * then imports in its instance script: `<name>.css`, or `<name>.module.css`
+ * read as `styles` (or the first of `styles2`, `styles3`… the file leaves
+ * free). */
+export function restyleSvelte(code: string, system: Styling, name = "styles"): { code: string; sheet: Sheet | null } {
   if (system === "tailwind") return { code, sheet: null }
   const names = new Names(code)
   // Each tag's attributes rewritten where they stand. Names are claimed in
-  // the order the file reads; the text is then rewritten from its end, so a
-  // tag inside another's attribute (a JSX slot's prop) is done before the
-  // tag around it is read.
-  const tags = reader.tags(code)
+  // the order the file reads; the text is then rewritten from its end, so
+  // the offsets of the tags before each one still hold.
+  const tags = tagsOf(code)
   const rewriteAt = (text: string, { at, name: tag }: { at: number; name: string }): string => {
-    const end = reader.tagEnd(text, at)
+    const end = tagEnd(text, at)
     if (end < 0) return text
     const selfClose = text[end - 1] === "/"
     const start = at + 1 + tag.length
     const attrs = text.slice(start, selfClose ? end - 1 : end)
     if (!/\b(class|style)=/.test(attrs)) return text
-    const next = rewriteTag(reader, tag, attrs, names, system)
+    const next = rewriteTag(tag, attrs, names, system)
     return next === attrs ? text : `${text.slice(0, start)}${next}${selfClose ? " /" : ""}${text.slice(end)}`
   }
   for (const t of tags) rewriteAt(code, t)
@@ -428,10 +400,17 @@ function restyleWith(
   for (const t of [...tags].reverse()) out = rewriteAt(out, t)
   const file = system === "modules" ? `${name}.module.css` : `${name}.css`
   const line = system === "modules" ? `import ${names.module} from "./${file}"` : `import "./${file}"`
-  return { code: reader.addImport(out, line), sheet: { file, text: cssText(names.all) } }
+  return { code: addImport(out, line), sheet: { file, text: cssText(names.all) } }
 }
 
-/* ------------------------------ scanning code ----------------------------- */
+/** A file (or fragment) in `system` as one text: its stylesheet, when it
+ * has one, follows the code under the sheet's file name. */
+export function restyle(code: string, system: Styling): string {
+  const out = restyleSvelte(code, system)
+  return out.sheet ? `${out.code.replace(/\s+$/, "")}\n\n/* ${out.sheet.file} */\n${out.sheet.text}` : out.code
+}
+
+/* ------------------------------ reading Svelte ---------------------------- */
 
 /** End (exclusive) of the string or template literal opened at `from`. */
 function literalEnd(code: string, from: number): number {
@@ -456,8 +435,57 @@ function braceEnd(code: string, from: number): number {
   return code.length
 }
 
-/** `name=…` among a tag's attributes, its value's end found by `valueEnd`. */
-function findAttr(attrs: string, name: string, valueEnd: (s: string, at: number) => number): Attr | null {
+/** End (exclusive) of an attribute's quoted value opened at `from`: an
+ * expression inside it may hold the quote. */
+function valueEnd(code: string, from: number): number {
+  const quote = code[from]
+  for (let i = from + 1; i < code.length; i++) {
+    if (code[i] === "{") i = braceEnd(code, i) - 1
+    else if (code[i] === quote) return i + 1
+  }
+  return code.length
+}
+
+/** Where each tag opens (its `<`) and its name, in reading order. */
+function tagsOf(code: string): { at: number; name: string }[] {
+  const out: { at: number; name: string }[] = []
+  for (let i = 0; i < code.length; i++) {
+    const c = code[i]
+    if (c === "{") i = braceEnd(code, i) - 1
+    else if (c !== "<") continue
+    else if (code.startsWith("<!--", i)) i = code.indexOf("-->", i) < 0 ? code.length : code.indexOf("-->", i) + 2
+    else {
+      const m = /^<([A-Za-z][\w.:-]*)(?=[\s/>])/.exec(code.slice(i, i + 80))
+      if (!m) continue
+      const end = tagEnd(code, i)
+      if (end < 0) continue
+      if (m[1] === "script" || m[1] === "style") {
+        const close = code.indexOf(`</${m[1]}>`, end)
+        i = close < 0 ? code.length : close + m[1].length + 2
+      } else {
+        out.push({ at: i, name: m[1] })
+        i = end
+      }
+    }
+  }
+  return out
+}
+
+/** The index of the `>` that ends the tag opened at `from`, or -1 when what
+ * follows is not a tag. */
+function tagEnd(code: string, from: number): number {
+  for (let i = from + 1; i < code.length; i++) {
+    const c = code[i]
+    if (c === '"' || c === "'") i = valueEnd(code, i) - 1
+    else if (c === "{") i = braceEnd(code, i) - 1
+    else if (c === ">") return i
+    else if (c === "<") return -1
+  }
+  return -1
+}
+
+/** `name="…"` or `name={…}` among a tag's attributes. */
+function attrOf(attrs: string, name: string): Attr | null {
   for (let i = 0; i < attrs.length; i++) {
     const c = attrs[i]
     if (c === '"' || c === "'") i = valueEnd(attrs, i) - 1
@@ -473,167 +501,51 @@ function findAttr(attrs: string, name: string, valueEnd: (s: string, at: number)
   return null
 }
 
-/** `line` after the imports at the head of `code` (or before code that has
- * none): a module's apart from its code by a blank line, a script's
- * (`indent`ed) joining its imports. */
-function afterImports(code: string, line: string, indent = ""): string {
-  const imports = new RegExp(`^(?:${indent}import\\b[\\s\\S]*?["'][^"'\\n]+["'];?[ \\t]*\\n)+`).exec(code)
-  const head = `${imports?.[0] ?? ""}${indent}${line}\n`
-  const rest = code.slice(imports?.[0].length ?? 0)
-  if (!indent) return `${head}\n${rest.replace(/^\n+/, "")}`
-  return imports && rest.trim() ? `${head}\n${rest.replace(/^\n+/, "")}` : `${head}${rest}`
-}
-
-/* ------------------------------ JSX --------------------------------------- */
-
-// A JSX file is markup in a module: its classes are `class="…"`,
-// `class={expression}` or one template literal of fixed classes and an
-// expression.
-
-const JSX: MarkupReader = {
-  tags: (code) => [...code.matchAll(/<([A-Za-z][\w.]*)(?=[\s/>])/g)].map((m) => ({ at: m.index!, name: m[1] })),
-  tagEnd(code, from) {
-    for (let i = from + 1; i < code.length; i++) {
-      const c = code[i]
-      if (c === '"' || c === "'") i = literalEnd(code, i) - 1
-      else if (c === "{") i = braceEnd(code, i) - 1
-      else if (c === "/" && code[i + 1] === "*") i = code.indexOf("*/", i) < 0 ? code.length : code.indexOf("*/", i) + 1
-      else if (c === ">") return i
-      else if (c === "<" || c === ";") return -1
+/** A `class` attribute's fixed class names and the expressions among them. */
+function readClass(a: Attr): { fixed: string; holes: string[] } {
+  const value = a.value.trim()
+  // a template literal reads as the quoted value it stands for: its text
+  // the classes, each `${…}` a hole
+  const template = a.expr && value.startsWith("`") && literalEnd(value, 0) === value.length
+  if (a.expr && !template) return { fixed: "", holes: [a.value] }
+  const text = template ? value.slice(1, -1) : a.value
+  const open = template ? "${" : "{"
+  const holes: string[] = []
+  let fixed = ""
+  for (let i = 0; i < text.length; i++) {
+    if (!text.startsWith(open, i)) {
+      fixed += text[i]
+      continue
     }
-    return -1
-  },
-  // a JSX string holds no expression: only braces make one
-  attr: (attrs, name) => {
-    const a = findAttr(attrs, name, literalEnd)
-    return a && { ...a, braces: a.expr }
-  },
-  readClass(a) {
-    if (!a.expr) return { fixed: a.value, holes: [] }
-    const value = a.value.trim()
-    if (!value.startsWith("`")) return { fixed: "", holes: [value] }
-    // `fixed ${expression}`: the one shape of a template literal read here
-    const hole = value.indexOf("${")
-    if (hole < 0 || braceEnd(value, hole + 1) !== value.length - 1) return null
-    return { fixed: value.slice(1, hole), holes: [value.slice(hole + 2, -2)] }
-  },
-  writeClass(pieces) {
-    if (pieces.every((p) => typeof p === "string")) return `class="${pieces.join(" ")}"`
-    if (pieces.length === 1) return `class={${(pieces[0] as { expr: string }).expr}}`
-    return `class={\`${pieces.map((p) => (typeof p === "string" ? p : `\${${p.expr}}`)).join(" ")}\`}`
-  },
-  addImport: (code, line) => afterImports(code, line),
+    const end = braceEnd(text, i + open.length - 1)
+    holes.push(text.slice(i + open.length, end - 1).trim())
+    fixed += " "
+    i = end - 1
+  }
+  return { fixed, holes }
 }
 
-/** A JSX file (or fragment) written in `system`, and the stylesheet it
- * then imports. */
-const restyleJsx = (code: string, system: Styling, name = "styles"): { code: string; sheet: Sheet | null } =>
-  restyleWith(JSX, code, system, name)
-
-/* ------------------------------ Svelte ------------------------------------ */
-
-// A Svelte file is markup with scripts in it: its classes are `class="…"`
-// (whose text may hold `{expression}`s) or `class={expression}` (a string,
-// or Svelte's arrays and objects of classes). Its scripts, styles, comments
-// and expression tags are skipped; the import goes in its instance script.
-
-/** End (exclusive) of a Svelte attribute's quoted value opened at `from`:
- * an expression inside it may hold the quote. */
-function svelteValueEnd(code: string, from: number): number {
-  const quote = code[from]
-  for (let i = from + 1; i < code.length; i++) {
-    if (code[i] === "{") i = braceEnd(code, i) - 1
-    else if (code[i] === quote) return i + 1
-  }
-  return code.length
+function writeClass(pieces: Piece[]): string {
+  if (pieces.length === 1 && typeof pieces[0] !== "string") return `class={${pieces[0].expr}}`
+  return `class="${pieces.map((p) => (typeof p === "string" ? p : `{${p.expr}}`)).join(" ")}"`
 }
 
 /** The `<script>` that is not the module's, its content's start and end. */
 const INSTANCE = /<script(?![^>]*\bmodule\b)[^>]*>([\s\S]*?)<\/script>/
 
-const SVELTE: MarkupReader = {
-  tags(code) {
-    const out: { at: number; name: string }[] = []
-    for (let i = 0; i < code.length; i++) {
-      const c = code[i]
-      if (c === "{") i = braceEnd(code, i) - 1
-      else if (c !== "<") continue
-      else if (code.startsWith("<!--", i)) i = code.indexOf("-->", i) < 0 ? code.length : code.indexOf("-->", i) + 2
-      else {
-        const m = /^<([A-Za-z][\w.:-]*)(?=[\s/>])/.exec(code.slice(i, i + 80))
-        if (!m) continue
-        const end = SVELTE.tagEnd(code, i)
-        if (end < 0) continue
-        if (m[1] === "script" || m[1] === "style") {
-          const close = code.indexOf(`</${m[1]}>`, end)
-          i = close < 0 ? code.length : close + m[1].length + 2
-        } else {
-          out.push({ at: i, name: m[1] })
-          i = end
-        }
-      }
-    }
-    return out
-  },
-  tagEnd(code, from) {
-    for (let i = from + 1; i < code.length; i++) {
-      const c = code[i]
-      if (c === '"' || c === "'") i = svelteValueEnd(code, i) - 1
-      else if (c === "{") i = braceEnd(code, i) - 1
-      else if (c === ">") return i
-      else if (c === "<") return -1
-    }
-    return -1
-  },
-  attr: (attrs, name) => findAttr(attrs, name, svelteValueEnd),
-  readClass(a) {
-    const value = a.value.trim()
-    // a template literal reads as the quoted value it stands for: its text
-    // the classes, each `${…}` a hole
-    const template = a.expr && value.startsWith("`") && literalEnd(value, 0) === value.length
-    if (a.expr && !template) return { fixed: "", holes: [a.value] }
-    const text = template ? value.slice(1, -1) : a.value
-    const open = template ? "${" : "{"
-    const holes: string[] = []
-    let fixed = ""
-    for (let i = 0; i < text.length; i++) {
-      if (!text.startsWith(open, i)) {
-        fixed += text[i]
-        continue
-      }
-      const end = braceEnd(text, i + open.length - 1)
-      holes.push(text.slice(i + open.length, end - 1).trim())
-      fixed += " "
-      i = end - 1
-    }
-    return { fixed, holes }
-  },
-  writeClass(pieces) {
-    if (pieces.length === 1 && typeof pieces[0] !== "string") return `class={${pieces[0].expr}}`
-    return `class="${pieces.map((p) => (typeof p === "string" ? p : `{${p.expr}}`)).join(" ")}"`
-  },
-  addImport(code, line) {
-    const script = INSTANCE.exec(code)
-    if (!script) return `<script>\n  ${line}\n</script>\n\n${code.replace(/^\n+/, "")}`
-    const from = script.index + script[0].indexOf(">") + 1
-    const lead = /^\n*/.exec(script[1])![0]
-    const body = script[1].slice(lead.length)
-    const indent = /^[ \t]*/.exec(body)![0] || "  "
-    return `${code.slice(0, from)}${lead}${afterImports(body, line, indent)}${code.slice(from + script[1].length)}`
-  },
-}
-
-/** A Svelte file (or fragment) written in `system`, and the stylesheet it
- * then imports, in its instance script. */
-export const restyleSvelte = (code: string, system: Styling, name = "styles"): { code: string; sheet: Sheet | null } =>
-  restyleWith(SVELTE, code, system, name)
-
-/** The markups the rewriter reads. */
-type Markup = "svelte" | "jsx"
-
-/** A file (or fragment) in `system` as one text: its stylesheet, when it
- * has one, follows the code under the sheet's file name. */
-export function restyle(code: string, system: Styling, markup: Markup = "svelte"): string {
-  const out = (markup === "svelte" ? restyleSvelte : restyleJsx)(code, system)
-  return out.sheet ? `${out.code.replace(/\s+$/, "")}\n\n/* ${out.sheet.file} */\n${out.sheet.text}` : out.code
+/** The file with `line` (an import) joining its instance script's imports,
+ * apart from the script's code by a blank line; a file with no instance
+ * script gets one. */
+function addImport(code: string, line: string): string {
+  const script = INSTANCE.exec(code)
+  if (!script) return `<script>\n  ${line}\n</script>\n\n${code.replace(/^\n+/, "")}`
+  const from = script.index + script[0].indexOf(">") + 1
+  const lead = /^\n*/.exec(script[1])![0]
+  const body = script[1].slice(lead.length)
+  const indent = /^[ \t]*/.exec(body)![0] || "  "
+  const imports = new RegExp(`^(?:${indent}import\\b[\\s\\S]*?["'][^"'\\n]+["'];?[ \\t]*\\n)+`).exec(body)
+  const head = `${imports?.[0] ?? ""}${indent}${line}\n`
+  const rest = body.slice(imports?.[0].length ?? 0)
+  const joined = imports && rest.trim() ? `${head}\n${rest.replace(/^\n+/, "")}` : `${head}${rest}`
+  return `${code.slice(0, from)}${lead}${joined}${code.slice(from + script[1].length)}`
 }

@@ -1,5 +1,5 @@
-// The controls family against its Solid twins' recorded output: the same
-// props and children render the same markup (ids each layer generated read
+// The controls family against its recorded output: the same
+// props and children render the same markup (generated ids read
 // alike), paint the
 // same canvas bytes, follow a prop changed later, and answer the same keys,
 // clicks, pointers and typing with the same callbacks, the same values and
@@ -41,8 +41,8 @@ import ColorSwatch from "../../src/svelte/controls/ColorSwatch.svelte"
 import { both, digest, markup, svelteLayer, type Mounted, type Props } from "../support/parity"
 import ControlsInField from "./ControlsInField.svelte"
 
-type Twin = Component<Props>
-const twin = (svelte: unknown): Twin => svelte as Twin
+type Kit = Component<Props>
+const kit = (svelte: unknown): Kit => svelte as Kit
 
 let w: ReturnType<typeof world>
 beforeEach(() => {
@@ -65,8 +65,7 @@ async function settle() {
   for (let i = 0; i < 6; i++) await Promise.resolve()
 }
 
-/** The ids each layer generated (Solid's `createUniqueId` in the reference,
- * `$props.id()`), read alike. */
+/** Generated ids (the recording's shape and `$props.id()`'s), read alike. */
 const norm = (html: string) => html.replace(/dk-(field|chips)-[^"\s]*?-(control|help|label|choice)/g, "dk-$1-#-$2")
 
 /** A copy of `el` in a box of its own, to read as markup. */
@@ -106,7 +105,7 @@ type Act = (el: HTMLElement, m: Mounted, log: unknown[][]) => unknown
 
 /** Mounts the layer as `d` says, runs `act` and returns the reference
  * beside what it showed after it, with every callback it heard. */
-async function drive(svelte: Twin, d: Drive, act?: Act) {
+async function drive(svelte: Kit, d: Drive, act?: Act) {
   return both(svelteLayer(svelte), async (layer) => {
     const log: unknown[][] = []
     // the mounted layer, once it is: what a controlled callback sets
@@ -130,7 +129,7 @@ async function drive(svelte: Twin, d: Drive, act?: Act) {
 }
 
 /** The layer showed and heard what the reference did, and showed something. */
-async function same(t: Twin, d: Drive, act?: Act) {
+async function same(t: Kit, d: Drive, act?: Act) {
   const [want, got] = await drive(t, d, act)
   expect(got).toEqual(want)
   expect(got.html.length).toBeGreaterThan(20)
@@ -146,8 +145,8 @@ let order: string[] = []
 beforeEach(() => (order = []))
 
 /** A control inside a DitherField, the field's props under `field`. */
-const inField = (svelte: unknown, field: Props, rest: Props = {}): [Twin, Drive] => [
-  twin(ControlsInField),
+const inField = (svelte: unknown, field: Props, rest: Props = {}): [Kit, Drive] => [
+  kit(ControlsInField),
   { props: { field, ...rest, of: svelte } },
 ]
 
@@ -164,14 +163,14 @@ const OPTIONS = [
 ]
 
 describe("DitherBadge", () => {
-  const t = twin(Badge)
+  const t = kit(Badge)
   it.each<Props>([
     {},
     { color: "orange" },
     { color: "yellow", variant: "dotted" },
     { variant: "hatched", class: "ml-2" },
     { seed: 7 },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     expect((await same(t, { props, children: "New" })).html).toContain("dk-label-fill")
   })
 
@@ -185,7 +184,7 @@ describe("DitherBadge", () => {
 })
 
 describe("DitherButton", () => {
-  const t = twin(Button)
+  const t = kit(Button)
   it.each<Props>([
     {},
     { variant: "hatched", color: "green" },
@@ -197,7 +196,7 @@ describe("DitherButton", () => {
     { precompiled: "data:image/png;base64,AAAA" },
     { precompiled: { src: "/key.png", width: 40 }, bloom: "low" },
     { type: "submit", class: "w-full", "aria-label": "Go", "data-kind": "primary" },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     expect((await same(t, { props, children: "Ship" })).html).toContain("<button")
   })
 
@@ -215,14 +214,14 @@ describe("DitherButton", () => {
 })
 
 describe("DitherToggle", () => {
-  const t = twin(Toggle)
+  const t = kit(Toggle)
   it.each<Props>([
     { modelValue: false },
     { modelValue: true },
     { modelValue: true, color: "yellow" },
     { modelValue: true, seed: 5 },
     { modelValue: false, disabled: true, "aria-label": "Bold" },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props, children: "B" })
   })
 
@@ -247,12 +246,12 @@ describe("DitherToggle", () => {
 })
 
 describe("DitherToggleGroup", () => {
-  const t = twin(ToggleGroup)
+  const t = kit(ToggleGroup)
   it.each<Props>([
     { options: OPTIONS, modelValue: "a" },
     { options: OPTIONS, modelValue: "c", color: "yellow", class: "w-full" },
     { options: OPTIONS, modelValue: ["a", "c"], type: "multiple" },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -306,8 +305,8 @@ describe("DitherField", () => {
     await same(t, { ...d, children: undefined })
   })
 
-  it("renders its children as its Solid twin", async () => {
-    await same(twin(Field), { props: { label: "Notes", description: "Optional" }, children: "inside" })
+  it("renders its children as recorded", async () => {
+    await same(kit(Field), { props: { label: "Notes", description: "Optional" }, children: "inside" })
   })
 
   it("follows an error raised and cleared", async () => {
@@ -321,14 +320,14 @@ describe("DitherField", () => {
 })
 
 describe("DitherInput", () => {
-  const t = twin(Input)
+  const t = kit(Input)
   it.each<Props>([
     {},
     { modelValue: "hi", placeholder: "Name" },
     { type: "email", invalid: true },
     { readonly: true, modelValue: "fixed" },
     { disabled: true, id: "own", "aria-describedby": "elsewhere", name: "n" },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -362,13 +361,13 @@ describe("DitherInput", () => {
 })
 
 describe("DitherTextarea", () => {
-  const t = twin(Textarea)
+  const t = kit(Textarea)
   it.each<Props>([
     {},
     { modelValue: "Line one", rows: 2, resize: "none" },
     { invalid: true, readonly: true, placeholder: "Notes" },
     { disabled: true, id: "own", class: "h-40" },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -390,14 +389,14 @@ describe("DitherTextarea", () => {
 })
 
 describe("DitherFieldset, DitherForm, InputGroup", () => {
-  it("renders a fieldset as its Solid twin", async () => {
-    await same(twin(Fieldset), { props: { legend: "Shipping" }, children: "fields" })
+  it("renders a fieldset as recorded", async () => {
+    await same(kit(Fieldset), { props: { legend: "Shipping" }, children: "fields" })
   })
 
-  it("renders a form as its Solid twin, and submits without the browser's own", async () => {
+  it("renders a form as recorded, and submits without the browser's own", async () => {
     let defaults: boolean[] = []
     const got = await same(
-      twin(Form),
+      kit(Form),
       { props: { id: "signin", "aria-label": "Sign in" }, children: "fields", spies: ["onSubmit"] },
       (el) => {
         defaults.push(fireEvent.submit(q(el, "form")))
@@ -408,9 +407,9 @@ describe("DitherFieldset, DitherForm, InputGroup", () => {
     defaults = []
   })
 
-  it("renders an input group's addons as its Solid twin", async () => {
+  it("renders an input group's addons as recorded", async () => {
     const addon = (text: string) => createRawSnippet(() => ({ render: () => `<b>${text}</b>` }))
-    const got = await same(twin(InputGroup), {
+    const got = await same(kit(InputGroup), {
       props: { prefix: addon("$"), suffix: addon("USD"), class: "max-w-xs" },
       children: "amount",
     })
@@ -419,13 +418,13 @@ describe("DitherFieldset, DitherForm, InputGroup", () => {
 })
 
 describe("DitherCheckbox", () => {
-  const t = twin(Checkbox)
+  const t = kit(Checkbox)
   it.each<Props>([
     { modelValue: false },
     { modelValue: true },
     { modelValue: true, color: "green", seed: 4 },
     { modelValue: false, disabled: true, class: "w-full" },
-  ])("renders and paints as its Solid twin, %o", async (props) => {
+  ])("renders and paints as recorded, %o", async (props) => {
     const got = await same(t, { props, children: "Agree", frame: true })
     expect(got.paint[0]).toMatch(/^20x20:\d+\//)
   })
@@ -457,13 +456,13 @@ describe("CheckboxCard and DitherCheckboxGroup", () => {
     {},
     { modelValue: true, label: "Email me", description: "Weekly" },
     { label: "Off", disabled: true, class: "p-4" },
-  ])("renders a card as its Solid twin, %o", async (props) => {
-    await same(twin(CheckboxCard), { props, children: "More", frame: true })
+  ])("renders a card as recorded, %o", async (props) => {
+    await same(kit(CheckboxCard), { props, children: "More", frame: true })
   })
 
   it("checks a card's box under a click", async () => {
     const got = await same(
-      twin(CheckboxCard),
+      kit(CheckboxCard),
       { props: { label: "Email me" }, spies: ["onUpdateModelValue"], frame: true },
       (el) => fireEvent.click(q(el, "button")),
     )
@@ -472,7 +471,7 @@ describe("CheckboxCard and DitherCheckboxGroup", () => {
 
   it("renders a group, adds and removes values", async () => {
     const got = await same(
-      twin(CheckboxGroup),
+      kit(CheckboxGroup),
       {
         props: { options: OPTIONS, modelValue: ["a"], label: "Letters", color: "orange" },
         spies: ["onUpdateModelValue"],
@@ -494,12 +493,12 @@ describe("CheckboxCard and DitherCheckboxGroup", () => {
 })
 
 describe("DitherSwitch", () => {
-  const t = twin(Switch)
+  const t = kit(Switch)
   it.each<Props>([
     { modelValue: false, label: "Wi-Fi" },
     { modelValue: true, label: "Wi-Fi", color: "green" },
     { modelValue: true, seed: 11, disabled: true, class: "ml-1" },
-  ])("renders and paints as its Solid twin, %o", async (props) => {
+  ])("renders and paints as recorded, %o", async (props) => {
     const got = await same(t, { props, frame: true })
     expect(got.paint[0]).toMatch(/^20x10:/)
   })
@@ -522,11 +521,11 @@ describe("DitherSwitch", () => {
 })
 
 describe("DitherRadioGroup", () => {
-  const t = twin(RadioGroup)
+  const t = kit(RadioGroup)
   it.each<Props>([
     { options: OPTIONS, modelValue: "a", label: "Letters" },
     { options: OPTIONS, modelValue: "z", color: "red", class: "gap-1" },
-  ])("renders and paints as its Solid twin, %o", async (props) => {
+  ])("renders and paints as recorded, %o", async (props) => {
     const got = await same(t, { props, frame: true })
     expect(got.paint).toHaveLength(3)
   })
@@ -551,14 +550,14 @@ describe("DitherRadioGroup", () => {
 })
 
 describe("DitherSlider", () => {
-  const t = twin(Slider)
+  const t = kit(Slider)
   it.each<Props>([
     { modelValue: 30, label: "Volume" },
     { modelValue: [20, 60], label: "Price", variant: "dotted" },
     { modelValue: 50, ticks: true, step: 10, variant: "hatched", color: "green" },
     { modelValue: 5, min: 0, max: 1000, ticks: true, variant: "solid", seed: 2 },
     { modelValue: 40, disabled: true, class: "w-40" },
-  ])("renders and paints as its Solid twin, %o", async (props) => {
+  ])("renders and paints as recorded, %o", async (props) => {
     const got = await same(t, { props, frame: true })
     expect(got.paint[0]).toMatch(/^20x3:/)
   })
@@ -618,12 +617,12 @@ describe("DitherSlider", () => {
 })
 
 describe("DitherNumberField", () => {
-  const t = twin(NumberField)
+  const t = kit(NumberField)
   it.each<Props>([
     { modelValue: 5 },
     { modelValue: 0, min: 0, max: 10, label: "Seats" },
     { modelValue: 10, min: 0, max: 10, disabled: true },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -656,8 +655,8 @@ describe("DitherNumberField", () => {
 })
 
 describe("DitherOtpField", () => {
-  const t = twin(OtpField)
-  it.each<Props>([{}, { length: 4, modelValue: "12" }])("renders as its Solid twin, %o", async (props) => {
+  const t = kit(OtpField)
+  it.each<Props>([{}, { length: 4, modelValue: "12" }])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -691,12 +690,12 @@ describe("DitherOtpField", () => {
 })
 
 describe("DitherRating", () => {
-  const t = twin(Rating)
+  const t = kit(Rating)
   it.each<Props>([
     { modelValue: 3 },
     { modelValue: 3.5, readonly: true },
     { modelValue: 2, max: 4, size: 16, color: "blue", seed: 9, label: "Taste" },
-  ])("renders and paints as its Solid twin, %o", async (props) => {
+  ])("renders and paints as recorded, %o", async (props) => {
     const got = await same(t, { props })
     expect(got.paint[0]).not.toMatch(/none$/)
   })
@@ -730,23 +729,23 @@ describe("DitherRating", () => {
 })
 
 describe("the input family", () => {
-  it.each<[string, Twin, Props]>([
-    ["EmailInput", twin(EmailInput), {}],
-    ["EmailInput", twin(EmailInput), { modelValue: "a@b.c", invalid: true, name: "email" }],
-    ["PasswordInput", twin(PasswordInput), { placeholder: "Secret" }],
-    ["PhoneInput", twin(PhoneInput), { modelValue: "(415) 555", disabled: true }],
-    ["CurrencyInput", twin(CurrencyInput), { modelValue: "1234.5" }],
-    ["CurrencyInput", twin(CurrencyInput), { modelValue: "12", prefix: "", locale: "de-DE" }],
-    ["HotkeyInput", twin(HotkeyInput), {}],
-    ["HotkeyInput", twin(HotkeyInput), { modelValue: "Ctrl+K", class: "w-40" }],
-    ["CodeInput", twin(CodeInput), {}],
-    ["CodeInput", twin(CodeInput), { modelValue: "let a = 1", rows: 3, disabled: true }],
-  ])("renders %s as its Solid twin, %o", async (_, t, props) => {
+  it.each<[string, Kit, Props]>([
+    ["EmailInput", kit(EmailInput), {}],
+    ["EmailInput", kit(EmailInput), { modelValue: "a@b.c", invalid: true, name: "email" }],
+    ["PasswordInput", kit(PasswordInput), { placeholder: "Secret" }],
+    ["PhoneInput", kit(PhoneInput), { modelValue: "(415) 555", disabled: true }],
+    ["CurrencyInput", kit(CurrencyInput), { modelValue: "1234.5" }],
+    ["CurrencyInput", kit(CurrencyInput), { modelValue: "12", prefix: "", locale: "de-DE" }],
+    ["HotkeyInput", kit(HotkeyInput), {}],
+    ["HotkeyInput", kit(HotkeyInput), { modelValue: "Ctrl+K", class: "w-40" }],
+    ["CodeInput", kit(CodeInput), {}],
+    ["CodeInput", kit(CodeInput), { modelValue: "let a = 1", rows: 3, disabled: true }],
+  ])("renders %s as recorded, %o", async (_, t, props) => {
     await same(t, { props })
   })
 
   it("formats a phone number as it is typed", async () => {
-    const got = await same(twin(PhoneInput), { spies: ["onUpdateModelValue"], controlled: true }, (el) =>
+    const got = await same(kit(PhoneInput), { spies: ["onUpdateModelValue"], controlled: true }, (el) =>
       type(q(el, "input"), "415555267199"),
     )
     expect(got.log).toEqual([["onUpdateModelValue", "(415) 555-2671"]])
@@ -754,7 +753,7 @@ describe("the input family", () => {
 
   it("reveals a password", async () => {
     const got = await same(
-      twin(PasswordInput),
+      kit(PasswordInput),
       { props: { modelValue: "hunter2" }, spies: ["onUpdateModelValue"] },
       (el) => {
         fireEvent.click(q(el, "button"))
@@ -767,7 +766,7 @@ describe("the input family", () => {
 
   it("shows money raw while focused, grouped once blurred, and keeps one dot", async () => {
     const got = await same(
-      twin(CurrencyInput),
+      kit(CurrencyInput),
       {
         props: listening("focus", "focus", { modelValue: "1234.5" }),
         spies: ["onUpdateModelValue"],
@@ -790,7 +789,7 @@ describe("the input family", () => {
 
   it("captures a shortcut, clears on Escape, lets Tab go", async () => {
     const got = await same(
-      twin(HotkeyInput),
+      kit(HotkeyInput),
       { props: listening("keydown", "key"), spies: ["onUpdateModelValue"], controlled: true },
       async (el) => {
         const input = q(el, "input")
@@ -811,7 +810,7 @@ describe("the input family", () => {
 
   it("indents on Tab, dedents on Shift+Tab, lets go after Escape, submits on Ctrl+Enter", async () => {
     const got = await same(
-      twin(CodeInput),
+      kit(CodeInput),
       {
         props: listening("keydown", "key", { modelValue: "a\n  b" }),
         spies: ["onUpdateModelValue", "onSubmit"],
@@ -836,9 +835,9 @@ describe("the input family", () => {
 })
 
 describe("InlineEdit", () => {
-  const t = twin(InlineEdit)
+  const t = kit(InlineEdit)
   it.each<Props>([{}, { modelValue: "Untitled" }, { modelValue: "Fixed", disabled: true, class: "max-w-40" }])(
-    "renders as its Solid twin, %o",
+    "renders as recorded, %o",
     async (props) => {
       await same(t, { props })
     },
@@ -882,9 +881,9 @@ describe("InlineEdit", () => {
 })
 
 describe("DitherKnob", () => {
-  const t = twin(Knob)
+  const t = kit(Knob)
   it.each<Props>([{}, { modelValue: 10, min: 0, max: 20, size: 48, label: "Gain" }, { disabled: true, class: "m-2" }])(
-    "renders as its Solid twin, %o",
+    "renders as recorded, %o",
     async (props) => {
       await same(t, { props })
     },
@@ -916,12 +915,12 @@ describe("DitherKnob", () => {
 })
 
 describe("ChoiceChips", () => {
-  const t = twin(ChoiceChips)
+  const t = kit(ChoiceChips)
   it.each<Props>([
     { options: ["S", "M", "L"], modelValue: "M", label: "Size" },
     { options: ["S", "M", "L"], value: ["S", "L"], multiple: true },
     { options: ["S"], disabled: true, class: "mt-2" },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -953,12 +952,12 @@ describe("ChoiceChips", () => {
 })
 
 describe("DitherColorSwatch", () => {
-  const t = twin(ColorSwatch)
+  const t = kit(ColorSwatch)
   it.each<Props>([
     {},
     { color: "#ff8800", label: "Ember", selected: true, size: 32 },
     { disabled: true, "data-x": "1" },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 

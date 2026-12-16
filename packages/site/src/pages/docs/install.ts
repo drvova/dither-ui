@@ -23,10 +23,10 @@ export const INSTALL_STEPS: readonly InstallStep[] = [
   {
     title: "Alias @dither-kit so imports stay clean",
     code: `// vite.config.ts
-resolve: { alias: { "@dither-kit": "/src/dither-kit/solid" } }
+resolve: { alias: { "@dither-kit": "/src/dither-kit/svelte" } }
 
 // tsconfig.json, under compilerOptions
-"paths": { "@dither-kit": ["./src/dither-kit/solid"] }`,
+"paths": { "@dither-kit": ["./src/dither-kit/svelte"] }`,
   },
   { title: "Use it", code: `import { AreaChart, Area, DitherButton } from "@dither-kit"` },
 ]

@@ -241,7 +241,7 @@ by the site's post-build. Paths here are from this package's root.
   twice, the paint judged off shots (blank under a filter, black under a
   blend, only for the feature), every page script compiling as the drivers run it, and
   `walk-page.js` standing for every page script `walk.mjs` calls. The site holds the static rules over its built pages
-  (`packages/site/tests/site/page-reading.spec.tsx`).
+  (`packages/site/tests/site/page-reading.spec.ts`).
 - Every export is imported somewhere in the workspace, a page script's
   helpers (`walk-checks.mjs`, carried as source) included
   (`packages/site/tests/exports.spec.ts`); `walk-checks.d.mts` declares

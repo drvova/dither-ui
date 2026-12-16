@@ -40,7 +40,7 @@ const FOLDER: Record<string, string> = Object.fromEntries(
 )
 
 const SKIP = new Set(["node_modules", "public", ".output", "dist"])
-const CODE = /\.(tsx?|mts|mjs|js|svelte)$/
+const CODE = /\.(ts|mts|mjs|js|svelte)$/
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory()
@@ -61,7 +61,7 @@ const FILES = [
     .map((f) => join(ROOT, f)),
 ]
 
-const EXTENSIONS = ["", ".ts", ".tsx", ".mts", ".mjs", ".js", "/index.ts", "/index.tsx"]
+const EXTENSIONS = ["", ".ts", ".mts", ".mjs", ".js", "/index.ts"]
 const fileAt = (base: string): string | null => {
   for (const ext of EXTENSIONS) {
     const f = base + ext

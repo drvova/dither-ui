@@ -1,9 +1,9 @@
 {
-  "Blockquote > renders as its Solid twin, { class: 'mt-4 text-foreground' }": "<blockquote class=\"border-l-2 border-border/60 pl-4 text-[13px] leading-relaxed mt-4 text-foreground\"><span>Ship it.</span></blockquote>",
-  "Blockquote > renders as its Solid twin, {}": "<blockquote class=\"border-l-2 border-border/60 pl-4 text-[13px] leading-relaxed text-muted-foreground\"><span>Ship it.</span></blockquote>",
-  "Heading > follows a new level as its Solid twin does": "<h4 class=\"text-2xl tracking-tight font-medium\"><span>Title</span></h4>",
-  "Heading > renders as its Solid twin, { level: '1' }": "<h1 class=\"text-2xl tracking-tight font-medium\"><span>Title</span></h1>",
-  "Heading > renders as its Solid twin, { level: '3', size: '4' }": "<h3 class=\"text-sm font-medium\"><span>Title</span></h3>",
-  "Heading > renders as its Solid twin, { level: '6', class: 'text-ember' }": "<h6 class=\"text-[12px] font-medium text-ember\"><span>Title</span></h6>",
-  "Heading > renders as its Solid twin, {}": "<h2 class=\"text-lg tracking-tight font-medium\"><span>Title</span></h2>"
+  "Blockquote > renders as recorded, { class: 'mt-4 text-foreground' }": "<blockquote class=\"border-l-2 border-border/60 pl-4 text-[13px] leading-relaxed mt-4 text-foreground\"><span>Ship it.</span></blockquote>",
+  "Blockquote > renders as recorded, {}": "<blockquote class=\"border-l-2 border-border/60 pl-4 text-[13px] leading-relaxed text-muted-foreground\"><span>Ship it.</span></blockquote>",
+  "Heading > follows a new level as recorded": "<h4 class=\"text-2xl tracking-tight font-medium\"><span>Title</span></h4>",
+  "Heading > renders as recorded, { level: '1' }": "<h1 class=\"text-2xl tracking-tight font-medium\"><span>Title</span></h1>",
+  "Heading > renders as recorded, { level: '3', size: '4' }": "<h3 class=\"text-sm font-medium\"><span>Title</span></h3>",
+  "Heading > renders as recorded, { level: '6', class: 'text-ember' }": "<h6 class=\"text-[12px] font-medium text-ember\"><span>Title</span></h6>",
+  "Heading > renders as recorded, {}": "<h2 class=\"text-lg tracking-tight font-medium\"><span>Title</span></h2>"
 }

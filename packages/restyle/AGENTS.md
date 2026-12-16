@@ -11,19 +11,15 @@ package's root.
 ## Ownership
 
 - `src/index.ts`: the rewriter, the package's entry (`@dither-ui/restyle`),
-  framework free and safe in a browser. Two halves: what any markup shares
-  (`compileUtilities`, naming the styles, a class binding's literals, the
-  emitted sheet, the rewrite over a markup's tags) and its two markup
-  readers, each one small `MarkupReader` (where tags are, how `class` is
-  read and written, where the import goes): Svelte files (`class="… {e}"`,
-  `class={e}`, a static `style`; scripts, styles, comments and expression
-  tags skipped; the import in the instance script) and JSX tags.
-  `restyleSvelte(code, system, name)` gives the code and the stylesheet it
-  imports, `restyle(code, system, markup = "svelte")` the two as one text
-  (`"jsx"` reads JSX tags, which only the spec's JSX fixtures still ask
-  for). Also
-  the styling systems (`STYLINGS`: `tailwind`, `css`, `modules`), their
-  labels, `isStyling`, and the `UtilityMap`, `UtilityRule`, `Sheet` types.
+  framework free and safe in a browser. One markup, Svelte: `class="… {e}"`,
+  `class={e}` (strings, arrays, objects, template literals), a static
+  `style` folded into the rule; scripts, styles, comments and expression
+  tags skipped; the import in the instance script (one written when the
+  file has none). `restyleSvelte(code, system, name)` gives the code and
+  the stylesheet it imports, `restyle(code, system)` the two as one text.
+  Also `compileUtilities`, the styling systems (`STYLINGS`: `tailwind`,
+  `css`, `modules`), their labels, `isStyling`, and the `UtilityMap`,
+  `UtilityRule`, `Sheet` types.
 - `src/utility-map.ts` (`@dither-ui/restyle/utility-map`), Node only:
   `buildUtilityMap(dirs)` scans the folders a caller names and compiles
   every class candidate, and `utilityMap(sources)` is the Rsbuild plugin
@@ -37,9 +33,9 @@ package's root.
 
 ## Local Contracts
 
-- A markup reader is apart from the shared half: each reader is a
-  `MarkupReader` over the same compile, naming and sheet, and `restyle`
-  picks the reader; the shared half never learns a markup.
+- A class binding's class strings are named only where they stand in
+  class position (the bare string, array items, object keys, a ternary's
+  arms, the right of `&&`): a string in a condition stays the value it is.
 - Depends on `@dither-ui/kit` only, for one file: the kit's token mapping and
   dark variant are read from `@dither-ui/kit/tailwind/kit.css`, found through
   the kit's `exports` (one source of truth). It never names the site
@@ -66,7 +62,7 @@ package's root.
 ## Verification
 
 - `npx rs test packages/restyle` at the root: `tests/restyle.spec.ts`
-  (the map's shape, each styling system on Svelte and on JSX markup). The spec reads
+  (the map's shape, each styling system on Svelte markup). The spec reads
   the vocabulary the workspace's `rstack.config.ts` compiles: the site's
   folders and the class strings the spec itself writes.
 

@@ -457,18 +457,18 @@ changing something.
 ## Port notes
 
 The charts began as a port of [Dither Kit](https://tripwire.sh/dither-kit),
-inspired by [Evil Charts](https://evilcharts.com), first to Vue, then to Solid, and
-from there to Svelte:
+inspired by [Evil Charts](https://evilcharts.com), first to Vue and from there to
+Svelte:
 
 - React context became a Svelte context holding one controller with reactive getters.
 - `useMemo`/`useCallback` ceremony became `$derived` and `$state` runes.
 - The framework-agnostic `requestAnimationFrame` canvas painters ported almost verbatim.
 - The tooltip's `motion` spring became a CSS glide.
 - The shadcn-style tokens (`--foreground`, `--card`, …) live in `dither-kit/engine/theme.css`.
-- On the way to Svelte, the image dither and the shader readback dither moved to
-  Odin compiled to WebAssembly (`dither-kit/odin/`), each held to the TypeScript
-  it replaced, and `DitherWorld`'s GPU engine to Threlte. Every component was
-  held to what its Solid twin rendered and painted on the same inputs.
+- The image dither and the shader readback dither run as Odin compiled to
+  WebAssembly (`dither-kit/odin/`), each held to the TypeScript it mirrors, and
+  `DitherWorld`'s GPU engine runs on Threlte. Every component is held to
+  recorded output on the same inputs.
 
 ## Creator
 

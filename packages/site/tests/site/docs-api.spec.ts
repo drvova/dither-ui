@@ -54,7 +54,7 @@ async function tables(): Promise<Map<string, PropRow[]>> {
   return out
 }
 
-/** Vue's and Solid's words for what a Svelte reader types otherwise (CSS's
+/** Other frameworks' words for what a Svelte reader types otherwise (CSS's
  * own at-rules, selectors and properties set aside). */
 const FOREIGN_WORDS =
   /v-model|v-for|v-if|(^|[\s(])[@#:][a-z]|\bslot\b|\bscoped\b|\bemit|teleport|\btemplate\b|JSX\.Element|\bAccessor\b|createSignal/i

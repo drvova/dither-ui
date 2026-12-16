@@ -1,4 +1,4 @@
-// The effects against their Solid twins' recorded output: the same props and
+// The effects against their recorded output: the same props and
 // children render the same markup, a prop changed later changes it alike,
 // and the same pointer, key, observer, timer and frame lead to the same page
 // and the same strokes on their canvases.
@@ -87,7 +87,7 @@ afterEach(() => {
 /** A slot holding `text` in a span. */
 const slot = (text: string) => createRawSnippet(() => ({ render: () => `<span>${text}</span>` }))
 
-/** Generated ids, the one thing the Solid reference may spell apart. */
+/** Generated ids, the one thing the recording may spell apart. */
 const ids = (html: string) =>
   html.replace(/(dither-electric|dk-goo)-[^")]*/g, "$1-ID").replace(/dk-bouncy-.*?(-\d+")/g, "dk-bouncy-ID$1")
 
@@ -180,7 +180,7 @@ beforeEach(() => {
 })
 
 describe.each(MARKUP)("$name", ({ name, props, children }) => {
-  it.each(props)("renders as its Solid twin, %o", async (p) => {
+  it.each(props)("renders as recorded, %o", async (p) => {
     const [want, got] = await both(pair(name), async (layer) =>
       ids(markup((await layer.mount({ props: p, children })).container)),
     )
@@ -206,7 +206,7 @@ type Step = { at: number; type?: "pointermove" | "click" | "pointerleave"; x?: n
 
 /** What a layer drew, frame by frame, and its markup at the end. */
 async function play(layer: Layer, props: Props, steps: Step[]): Promise<string> {
-  // a browser of its own: the other layer's observers and frames stay behind
+  // a browser of its own: no other run's observers and frames stay behind
   const b = browser()
   const m = await layer.mount({ props, children: "Area" })
   b.show()
@@ -248,7 +248,7 @@ describe.each<{ name: string; props: Props[] }>([
   { name: "MagnetLines", props: [{}, { gap: 20, lineLength: 6 }] },
   { name: "TargetCursor", props: [{}, { size: 10 }] },
 ])("$name under a moving pointer", ({ name, props }) => {
-  it.each(props)("draws as its Solid twin does, %o", async (p) => {
+  it.each(props)("draws as recorded, %o", async (p) => {
     const [want, got] = await both(pair(name), (layer) => play(layer, p, MOVES))
     expect(got).toBe(want)
     expect(got).toMatch(/\(|transform: translate\(/)
@@ -257,7 +257,7 @@ describe.each<{ name: string; props: Props[] }>([
 
 describe("ClickSpark", () => {
   it.each<Props>([{}, { count: 3, size: 30, duration: 100, color: "#123456" }])(
-    "bursts on a click as its Solid twin does, %o",
+    "bursts on a click as recorded, %o",
     async (p) => {
       const steps: Step[] = [
         { at: 10, type: "click", x: 20, y: 20 },
@@ -275,7 +275,7 @@ describe("ClickSpark", () => {
 })
 
 describe("Magnet", () => {
-  it("pulls its content toward a near pointer as its Solid twin does", async () => {
+  it("pulls its content toward a near pointer as recorded", async () => {
     const steps: Step[] = [{ at: 10, type: "pointermove", x: 60, y: 30, on: "window" }]
     const [want, got] = await both(pair("Magnet"), async (layer) => {
       return play(layer, { strength: 0.5 }, steps)
@@ -306,7 +306,7 @@ async function drive(
 }
 
 describe("Dock", () => {
-  it("selects a pressed item as its Solid twin does", async () => {
+  it("selects a pressed item as recorded", async () => {
     const [want, got] = await drive("Dock", { items: dock }, (root) => {
       fireEvent.click(root.querySelectorAll("button")[1])
     })
@@ -316,7 +316,7 @@ describe("Dock", () => {
 })
 
 describe("GooeyMenu", () => {
-  it("opens, picks and closes as its Solid twin does", async () => {
+  it("opens, picks and closes as recorded", async () => {
     const [want, got] = await drive("GooeyMenu", { items: dock }, async (root, set) => {
       const buttons = () => root.querySelectorAll("button")
       fireEvent.click(buttons()[3])
@@ -330,7 +330,7 @@ describe("GooeyMenu", () => {
 })
 
 describe("BouncyAccordion", () => {
-  it("opens and closes a panel as its Solid twin does, slots and all", async () => {
+  it("opens and closes a panel as recorded, slots and all", async () => {
     const [want, got] = await both(pair("BouncyAccordion"), async (layer) => {
       const heard: string[] = []
       const m = await layer.mount({
@@ -353,7 +353,7 @@ describe("BouncyAccordion", () => {
 })
 
 describe("ExpandTabs", () => {
-  it("asks for a pressed tab as its Solid twin does", async () => {
+  it("asks for a pressed tab as recorded", async () => {
     const [want, got] = await drive("ExpandTabs", { tabs: dock, modelValue: "a" }, async (root, set) => {
       fireEvent.click(root.querySelectorAll("button")[2])
       await set({ modelValue: "c" })
@@ -365,7 +365,7 @@ describe("ExpandTabs", () => {
 
 describe("SnapButton", () => {
   it.each<Props>([{}, { axis: "y", threshold: 20 }, { axis: "both" }, { disabled: true }])(
-    "arms on a pull, fires on release and on Enter, as its Solid twin does, %o",
+    "arms on a pull, fires on release and on Enter, as recorded, %o",
     async (p) => {
       const [want, got] = await drive(
         "SnapButton",
@@ -405,7 +405,7 @@ function transitionEnd(el: Element, propertyName: string) {
 
 describe("HoldAction", () => {
   it.each<Props>([{}, { direction: "horizontal" }])(
-    "fills while held, completes once and resets, as its Solid twin does, %o",
+    "fills while held, completes once and resets, as recorded, %o",
     async (p) => {
       vi.useFakeTimers()
       const [want, got] = await drive("HoldAction", p, async (root) => {
@@ -435,7 +435,7 @@ describe("HoldAction", () => {
 })
 
 describe("SlideAction", () => {
-  it("confirms on Enter and on a full slide, and springs back, as its Solid twin does", async () => {
+  it("confirms on Enter and on a full slide, and springs back, as recorded", async () => {
     vi.useFakeTimers()
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(200)
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(32)
@@ -464,7 +464,7 @@ describe("SlideAction", () => {
 })
 
 describe("CardStack", () => {
-  it("flies a far-swiped card out and raises the next as its Solid twin does", async () => {
+  it("flies a far-swiped card out and raises the next as recorded", async () => {
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(200)
     const [want, got] = await drive("CardStack", { items: ["a", "b", "c"] }, async (root) => {
       const top = () => root.querySelector("[role=group]") as HTMLElement
@@ -484,7 +484,7 @@ describe("CardStack", () => {
     expect(got).toContain("data-fly=&quot;right&quot;")
   })
 
-  it("hands each card its scope as its Solid twin does", async () => {
+  it("hands each card its scope as recorded", async () => {
     const [want, got] = await both(pair("CardStack"), async (layer) => {
       const show = (scope: { item: string; index: number; top: boolean }) => `${scope.item}:${scope.index}:${scope.top}`
       const children = createRawSnippet((scope: () => { item: string; index: number; top: boolean }) => ({
@@ -498,7 +498,7 @@ describe("CardStack", () => {
 })
 
 describe("WheelPicker", () => {
-  it("steps under the keys, settles a scroll and follows its value, as its Solid twin does", async () => {
+  it("steps under the keys, settles a scroll and follows its value, as recorded", async () => {
     vi.useFakeTimers()
     const [want, got] = await drive(
       "WheelPicker",
@@ -536,7 +536,7 @@ describe("Sequence", () => {
     el.dispatchEvent(e)
   }
 
-  it("lays its stagger when it comes into view and reports each phase, as its Solid twin does", async () => {
+  it("lays its stagger when it comes into view and reports each phase, as recorded", async () => {
     const [want, got] = await both(pair("Sequence"), async (layer) => {
       const heard: string[] = []
       const m = await layer.mount({

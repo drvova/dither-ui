@@ -912,7 +912,7 @@ const key = (p) => `${p.path}|${p.theme}|${p.device ?? ""}`
 const order = plan().map(key)
 records.sort((a, b) => order.indexOf(key(a)) - order.indexOf(key(b)))
 
-// Which registry components a docs example renders: a JSX tag in an
+// Which registry components a docs example renders: a component tag in an
 // example's own file, on a page the walk read.
 const tags = new Set()
 for (const r of records)

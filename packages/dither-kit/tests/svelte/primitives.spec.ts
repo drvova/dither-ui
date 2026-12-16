@@ -1,4 +1,4 @@
-// The primitives against their Solid twins' recorded output: the same props
+// The primitives against their recorded output: the same props
 // and children render the same markup, a prop changed later changes it
 // alike, and the same pointer, key, focus, observer, timer and frame lead to
 // the same page.
@@ -60,7 +60,7 @@ const slot = (text: string) => createRawSnippet(() => ({ render: () => `<span>${
 const scoped = (of: unknown, show: string[]): Props => ({ of, show })
 const scopedPair = () => pair(PrimitivesScoped)
 
-/** Generated ids, the one thing the Solid reference may spell apart. */
+/** Generated ids, the one thing the recording may spell apart. */
 const ids = (html: string) =>
   html
     .replace(/dither-accordion-.*?(-\d+")/g, "dither-accordion-ID$1")
@@ -197,7 +197,7 @@ const MARKUP: Case[] = [
 ]
 
 describe.each(MARKUP)("$name", ({ svelte, props, children }) => {
-  it.each(props)("renders as its Solid twin, %o", async (p) => {
+  it.each(props)("renders as recorded, %o", async (p) => {
     const [want, got] = await both(pair(svelte), async (layer) =>
       markup((await layer.mount({ props: p, children })).container),
     )
@@ -219,7 +219,7 @@ describe.each(MARKUP)("$name", ({ svelte, props, children }) => {
 })
 
 describe("Icon", () => {
-  it("draws one <use> under a sprite as its Solid twin does", async () => {
+  it("draws one <use> under a sprite as recorded", async () => {
     for (const sprite of ["", "/icons.svg", null]) {
       const [want, got] = await both(pair(PrimitivesSprite), async (layer) =>
         markup((await layer.mount({ props: { name: "Copy", sprite } })).container),
@@ -229,7 +229,7 @@ describe("Icon", () => {
     }
   })
 
-  it("throws on an unknown name in both layers", async () => {
+  it("throws on an unknown name", async () => {
     const layer = pair(Icon)
     await expect(layer.mount({ props: { name: "Nope" } })).rejects.toThrow(/unknown icon/)
     layer.done()
@@ -237,26 +237,23 @@ describe("Icon", () => {
 })
 
 describe("Portal", () => {
-  it.each<Props>([{}, { to: "#target" }, { disabled: true }])(
-    "mounts its slot where its Solid twin does, %o",
-    async (p) => {
-      const target = document.createElement("section")
-      target.id = "target"
-      document.body.append(target)
-      try {
-        const [want, got] = await both(pair(Portal), async (layer) => {
-          await layer.mount({ props: p, children: "Away" })
-          return markup(document.body)
-        })
-        // the reference's page still held Solid's emptied render root ahead of the target
-        expect(got).toBe(want.replace(/^<div><\/div>/, ""))
-        expect(got).toContain("Away")
-        expect(markup(document.body)).not.toContain("Away")
-      } finally {
-        target.remove()
-      }
-    },
-  )
+  it.each<Props>([{}, { to: "#target" }, { disabled: true }])("mounts its slot where recorded, %o", async (p) => {
+    const target = document.createElement("section")
+    target.id = "target"
+    document.body.append(target)
+    try {
+      const [want, got] = await both(pair(Portal), async (layer) => {
+        await layer.mount({ props: p, children: "Away" })
+        return markup(document.body)
+      })
+      // the recorded page held an emptied render root ahead of the target
+      expect(got).toBe(want.replace(/^<div><\/div>/, ""))
+      expect(got).toContain("Away")
+      expect(markup(document.body)).not.toContain("Away")
+    } finally {
+      target.remove()
+    }
+  })
 })
 
 describe("DitherShell", () => {
@@ -271,7 +268,7 @@ describe("DitherShell", () => {
         }
       : {}
 
-  it.each([false, true])("renders as its Solid twin, every region filled: %s", async (filled) => {
+  it.each([false, true])("renders as recorded, every region filled: %s", async (filled) => {
     const [want, got] = await both(pair(Shell), async (layer) =>
       markup((await layer.mount({ props: shell(filled), children: "Body" })).container),
     )
@@ -300,7 +297,7 @@ describe("DitherShell", () => {
 })
 
 describe("Island", () => {
-  it("asks to open on a press and to close on Escape, as its Solid twin does", async () => {
+  it("asks to open on a press and to close on Escape, as recorded", async () => {
     const [want, got] = await both(pair(Island), async (layer) => {
       const asked: boolean[] = []
       const m = await layer.mount({
@@ -318,7 +315,7 @@ describe("Island", () => {
 })
 
 describe("HoverArea", () => {
-  it("hands its slot the pointer and focus as its Solid twin does", async () => {
+  it("hands its slot the pointer and focus as recorded", async () => {
     const [want, got] = await both(scopedPair(), async (layer) => {
       const m = await layer.mount({ props: { class: "x", ...scoped(HoverArea, ["hovered", "focused"]) } })
       const root = m.container.firstElementChild!
@@ -338,7 +335,7 @@ describe("HoverArea", () => {
 })
 
 describe("InView", () => {
-  it.each<Props>([{}, { once: false }])("follows the observer as its Solid twin does, %o", async (p) => {
+  it.each<Props>([{}, { once: false }])("follows the observer as recorded, %o", async (p) => {
     const [want, got] = await both(scopedPair(), async (layer) => {
       let report: ((seen: boolean) => void) | undefined
       vi.stubGlobal(
@@ -377,7 +374,7 @@ describe("InView", () => {
 })
 
 describe("ClickOutside", () => {
-  it("hears a press outside, never inside, as its Solid twin does", async () => {
+  it("hears a press outside, never inside, as recorded", async () => {
     const [want, got] = await both(pair(ClickOutside), async (layer) => {
       const heard: string[] = []
       const m = await layer.mount({
@@ -402,7 +399,7 @@ describe("FocusScope", () => {
   }
 
   it.each<Props>([{}, { trapped: false }, { autofocus: false, restoreFocus: false }])(
-    "takes focus in, keeps Tab inside and hands it back, as its Solid twin does, %o",
+    "takes focus in, keeps Tab inside and hands it back, as recorded, %o",
     async (p) => {
       const outside = document.createElement("button")
       outside.id = "outside"
@@ -435,7 +432,7 @@ describe("FocusScope", () => {
 })
 
 describe("DitherToolbar", () => {
-  it("roves its buttons under the arrows as its Solid twin does", async () => {
+  it("roves its buttons under the arrows as recorded", async () => {
     const [want, got] = await both(pair(Toolbar), async (layer) => {
       const m = await layer.mount({ props: { label: "Tools", children: slot("") } })
       const tb = m.container.querySelector("[role=toolbar]") as HTMLElement
@@ -456,7 +453,7 @@ describe("DitherToolbar", () => {
 
 describe("DitherSwipeArea", () => {
   it.each<Props>([{}, { side: "left" }, { side: "bottom", threshold: 10 }, { disabled: true }])(
-    "opens on an inward swipe as its Solid twin does, %o",
+    "opens on an inward swipe as recorded, %o",
     async (p) => {
       HTMLElement.prototype.setPointerCapture = () => {}
       const [want, got] = await both(pair(SwipeArea), async (layer) => {
@@ -474,7 +471,7 @@ describe("DitherSwipeArea", () => {
 })
 
 describe("Clipboard", () => {
-  it("copies on a press, announces it and lets it go, as its Solid twin does", async () => {
+  it("copies on a press, announces it and lets it go, as recorded", async () => {
     vi.useFakeTimers()
     const writes: string[] = []
     vi.stubGlobal("navigator", { clipboard: { writeText: async (t: string) => void writes.push(t) } })
@@ -499,7 +496,7 @@ describe("Clipboard", () => {
 
 describe("CopyableText", () => {
   it.each<Props>([{ value: "a" }, { value: "b", label: "Copy id", size: 12, class: "x" }])(
-    "renders, copies and flips as its Solid twin does, %o",
+    "renders, copies and flips as recorded, %o",
     async (p) => {
       vi.useFakeTimers()
       vi.stubGlobal("navigator", { clipboard: { writeText: async () => {} } })
@@ -534,7 +531,7 @@ function sizes() {
 }
 
 describe("Measure", () => {
-  it("reports its box as its Solid twin does", async () => {
+  it("reports its box as recorded", async () => {
     const [want, got] = await both(pair(Measure), async (layer) => {
       const report = sizes()
       const seen: string[] = []
@@ -552,7 +549,7 @@ describe("Measure", () => {
 
 describe("DitherContainer", () => {
   it.each<Props>([{}, { step: 50, name: "card", as: "section", class: "x" }, { scale: { s: 0, l: 400 } }])(
-    "measures, resolves and hands on its bucket as its Solid twin does, %o",
+    "measures, resolves and hands on its bucket as recorded, %o",
     async (p) => {
       const [want, got] = await both(scopedPair(), async (layer) => {
         const w = world()
@@ -600,7 +597,7 @@ async function rails(layer: Layer, props: Props, next: Props) {
 }
 
 describe("DitherCollapsible", () => {
-  it("paints its rail and opens as its Solid twin does", async () => {
+  it("paints its rail and opens as recorded", async () => {
     const [want, got] = await both(pair(Collapsible), (layer) =>
       rails(layer, { title: "More" }, { modelValue: true, color: "amber" }),
     )
@@ -627,7 +624,7 @@ describe("DitherAccordion", () => {
     { value: "b", title: "Second" },
   ]
 
-  it("paints its rails and opens as its Solid twin does", async () => {
+  it("paints its rails and opens as recorded", async () => {
     const [want, got] = await both(pair(Accordion), (layer) =>
       rails(
         layer,
@@ -644,7 +641,7 @@ describe("DitherAccordion", () => {
     { type: "single", modelValue: "" },
     { type: "multiple", modelValue: ["a"] },
     { type: "multiple", modelValue: "b" },
-  ])("asks for the next value as its Solid twin does, %o", async (p) => {
+  ])("asks for the next value as recorded, %o", async (p) => {
     const [want, got] = await both(pair(Accordion), async (layer) => {
       const asked: unknown[] = []
       const m = await layer.mount({ props: { items, ...p, onUpdateModelValue: (v: unknown) => asked.push(v) } })

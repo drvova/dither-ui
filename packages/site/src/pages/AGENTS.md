@@ -310,7 +310,7 @@ in the page's folder.
   is covered by `tests/pixel-type.spec.ts`.
 - Facts are claims: `facts.ts` holds `COMPONENT_COUNT` (the hero's and
   the examples' ledes, the build's count: `#dither-facts`), `MATRIX` (the threshold matrix as the page writes
-  it, read from `SCREENS`), `RUNTIME_DEPS` (the packages beside Solid, which
+  it, read from `SCREENS`), `RUNTIME_DEPS` (the packages beside Svelte, which
   the install bar's commands and the install lede's count are built from)
   and `SPECS` (the spec sheet closing the
   install: label and value rows on the raised ground, two columns from
@@ -748,7 +748,7 @@ in the page's folder.
   after: under five seconds on its own, so no pause chip (the user's
   call); it holds while the brand forms (`moving` holds, `settled`
   frees); under reduced motion one frame. The mascot drives its car
-  (`shared/ui/MascotCar.tsx`, the user's call: a wedge speedster of our
+  (`shared/ui/MascotCar.svelte`, the user's call: a wedge speedster of our
   own, never a real maker's car, badge or name) along the wordmark's top,
   its wheels a screen row under the ink's top (`WORDMARK` in `road.ts`,
   the one geometry the wordmark and the car read): it drives exactly
@@ -918,9 +918,9 @@ in the page's folder.
   as the prop's `@docs`/`@default` in the kit, never in a pack
   (`tests/site/docs-api.spec.ts`). `tests/site/docs-snippets.spec.ts`
   compiles every snippet in every styling system and holds every one to
-  Svelte (no Vue notation: no `<template>`, directives,
-  `:prop`/`@event` bindings or `{{ }}`; no Solid: no `solid-js`,
-  signals, `className` or `{/* */}` comments in markup).
+  Svelte (no other framework's notation: no `<template>`, directives,
+  `:prop`/`@event` bindings, `{{ }}`, signals, `className` or `{/* */}`
+  comments in markup).
 - Docs serve any styling system: `docs/snippet.ts` `docsCode()` (and
   `docsFiles()`, the file with its stylesheet for the source panel) is the
   `@dither-ui/restyle` package's rewriter with the reader's
@@ -1201,7 +1201,7 @@ in the page's folder.
 
 ### studio/
 
-- Boot order in `StudioPage.tsx` matters: `hydrate()` → `startAutosave()` →
+- Boot order in `StudioPage.svelte` matters: `hydrate()` → `startAutosave()` →
   `startHistory()` → deep-link handling (`/studio#new/<type>` or legacy
   `#/studio/new/<type>`), so deep-link artboards are part of the restored doc
   and undoable; the URL is cleaned via `replaceState` to prevent duplication.
@@ -1224,7 +1224,7 @@ in the page's folder.
   dialog's download is the `.key-chrome`, and the menus (project, library,
   context menu) are rounded cards with a `.rim`. Every glyph button is a
   kit icon (the sidebar, undo/redo, properties, agent, theme, close, zoom,
-  fit, replay, menus). The canvas bar (`widgets/toolbar/CanvasBar.tsx`) is
+  fit, replay, menus). The canvas bar (`widgets/toolbar/CanvasBar.svelte`) is
   ONE bar at the canvas's foot, centred: the view (zoom out, the
   percentage, which goes to 100%, zoom in, fit every frame), the
   selection's name in a slot of its own width, then Duplicate,
@@ -1251,10 +1251,10 @@ in the page's folder.
   the top (`Toolbar`, a `1fr auto 1fr` grid: the sidebar key and
   undo/redo on the left, the project and its menu at the window's centre,
   the Library chrome key, the Chat key, the properties key, the mascot's
-  tour key and the theme on the right); under it the sidebar (`ui/StudioSidebar.tsx`, folded by
+  tour key and the theme on the right); under it the sidebar (`ui/StudioSidebar.svelte`, folded by
   the sidebar key or ⌘B: New chat, Search with its ⌘K hint, Add a frame
   (the Library); Projects, a plus for a new one, each project a row with
-  its `DitherAvatar` and a row menu (`ui/RowMenu.tsx`, a real menu:
+  its `DitherAvatar` and a row menu (`ui/RowMenu.svelte`, a real menu:
   Rename, Duplicate, Delete project behind a confirm whose words come
   from `deleteWarning`, the title bar's too; a double-click renames in
   place; the key shows on hover or focus, always where there is no hover); the open project unfolds into its chats grouped
@@ -1265,9 +1265,9 @@ in the page's folder.
   Docs at the foot), the chat column (`AgentPanel`, always mounted, ⌘I or
   the Chat key hides and shows it), the canvas in its shell (the canvas
   bar and the data editor inside it) and the right column: the panel
-  (`ui/StudioPanel.tsx`: Properties and Layers tabs, arrow keys between
+  (`ui/StudioPanel.svelte`: Properties and Layers tabs, arrow keys between
   them, the tab kept; open by default from 1600px, the choice kept),
-  gone when closed. ⌘K opens Search (`ui/SearchPalette.tsx`, a
+  gone when closed. ⌘K opens Search (`ui/SearchPalette.svelte`, a
   combobox): every project's chats (the open one's first; one in another
   project opens that project, then the chat), the projects, the open
   project's frames (one picked is selected and framed) and the actions
@@ -1293,13 +1293,13 @@ in the page's folder.
   land at the centre of the canvas as seen (`editor.stage`, which the
   canvas measures; never the window's size). The canvas bar's Evolve
   places a generation of the primary selection.
-- The mascot (`shared/ui/Mascot.tsx`) stands in the Studio's moments:
+- The mascot (`shared/ui/Mascot.svelte`) stands in the Studio's moments:
   the empty chat's hello and the bridge setup card (alive), the sidebar's
   empty chats, Search with no match (blinking) and the narrow notice;
   the agent's run row, flying in the spinner's slot while the harness
   works; in the docs, their search with no match (blinking, through
   `DitherCommand`'s `empty`). Its
-  tour (`guide.ts`, `ui/StudioGuide.tsx`) flies it, rotor turning, to
+  tour (`guide.ts`, `ui/StudioGuide.svelte`) flies it, rotor turning, to
   each part of the window by the page's own refs (the canvas, its bar,
   the sidebar, the chat, the panel, then its own key; a thin part from
   beside it, over it at the window's foot), opening a part folded
@@ -1324,7 +1324,7 @@ in the page's folder.
   (`features/export-video` over `entities/video`, lazy like `ExportDialog`): length, frame rate
   and theme, then download the self-contained HyperFrames composition,
   open the live player preview, or copy the render command.
-- The Agent panel (`widgets/agent/AgentPanel.tsx`, the chat column; ⌘I
+- The Agent panel (`widgets/agent/AgentPanel.svelte`, the chat column; ⌘I
   hides and shows it; it stays mounted and closing only hides it, so a
   turn keeps running, and the title bar's Chat key carries a dot while the
   chat is hidden: breathing while it works, the signal ink while a
@@ -1341,9 +1341,9 @@ in the page's folder.
   returns, a scroll or a follow). `bridge.ts` holds the connection and the
   looks for a bridge, `approvals.ts` the prompts, `model/changes.ts` the
   changes bar, `model/composer.ts` the composer's menus, recall, queue
-  and keys; `ui/ThreadEntry.tsx` draws one entry, `ui/Composer.tsx` the
-  composer (`ui/ComposerMenus.tsx` its menus), `ui/TurnTrays.tsx` the
-  trays over the input (`ui/ChangesBar.tsx` the changes), `model/thread.ts`
+  and keys; `ui/ThreadEntry.svelte` draws one entry, `ui/Composer.svelte` the
+  composer (`ui/ComposerMenus.svelte` its menus), `ui/TurnTrays.svelte` the
+  trays over the input (`ui/ChangesBar.svelte` the changes), `model/thread.ts`
   every reading of the thread (title, to-dos, a turn's changes, the
   blocks it draws; one shared set of keys, folds, chips and the spinner
   lives unscoped under `.agent`).
@@ -1362,7 +1362,7 @@ in the page's folder.
   so a reloaded chat keeps none); the harness's reasoning as a fold, open
   while it streams ("Thinking"), then closed under how long it took; the
   reply as prose (`widgets/agent/model/prose.ts` reads the harness's Markdown
-  into blocks, `Prose.tsx` renders them as elements, never as HTML, a
+  into blocks, `Prose.svelte` renders them as elements, never as HTML, a
   caret while it streams) with a copy key under it; each Studio tool call
   one step in words with a kit glyph (`widgets/agent/model/steps.ts` `STEPS`,
   each Studio tool's `step` in the command table, `features/agent/commands.ts`), its args
@@ -1383,7 +1383,7 @@ in the page's folder.
   still and a "Latest" key brings you back. Replies, your messages and
   thoughts read in the proportional face (`--font-sans`, the user's call
   after the composer board); code, steps and the chrome stay mono. The
-  composer is ONE surface: the stack (`ui/TurnTrays.tsx`, rows straight
+  composer is ONE surface: the stack (`ui/TurnTrays.svelte`, rows straight
   on it, a hairline between parts, none over the card) rests on the
   input card, and a row under the card says where it runs. Alignment
   (the user's call, measured in a browser, never eyeballed): the panel
@@ -1422,7 +1422,7 @@ in the page's folder.
   while it holds the focus), two lines tall when empty: the context chips
   (the selection, any of it left out by its x, plus frames picked on the
   canvas or by name with `@`, typed or from the @ key, through a
-  listbox) and the attachments (`model/compose.ts`, `ui/Attached.tsx`:
+  listbox) and the attachments (`model/compose.ts`, `ui/Attached.svelte`:
   a paste of `FOLD_LINES` lines or `FOLD_CHARS` characters folds into a
   "Pasted text" chip that, pressed, goes back into the field as text, and
   Cmd/Ctrl+Shift+V pastes it raw; a pasted or dropped picture, scaled to
@@ -1442,7 +1442,7 @@ in the page's folder.
   the bridge knows with its PATH status, a custom command, stop;
   `/harness <id | command>` is the same; the choice persists and starts
   again on the next prompt; when no bridge answers, the thread shows
-  `ui/BridgeSetup.tsx` in place of the greeting and the starters: the one
+  `ui/BridgeSetup.svelte` in place of the greeting and the starters: the one
   line that starts it (`bridgeCommand`: curl the bridge the site serves,
   then node, with `--origin` or `--port` only when needed) with a copy
   key, and the panel looking again every 2.5s for five minutes, then Look
@@ -1465,7 +1465,7 @@ in the page's folder.
   the bridge's folder (the one key that gives way when the row is
   short), how full the harness's context is when it reports
   (`usage_update`: a ring and its percentage, the tokens and cost in its
-  title, `ui/ContextMeter.tsx`; the destructive ink from 90%; in this row,
+  title, `ui/ContextMeter.svelte`; the destructive ink from 90%; in this row,
   not the foot, which it would crowd: the harness's and model's names keep
   their room), and the settings key (the bridge address, each other
   setting the harness offers (effort, thinking, as many as it has: a
@@ -1506,7 +1506,7 @@ in the page's folder.
   hands it over or takes it back, a dashed ring in the signal ink marks
   it, nothing inside the frame sees the press, the canvas shows a
   crosshair and a "Click frames to hand them to the agent" bar with Done,
-  Esc ends it) and the ask at the selection (`widgets/canvas/SelectionAsk.tsx`:
+  Esc ends it) and the ask at the selection (`widgets/canvas/SelectionAsk.svelte`:
   one frame selected, a one-line composer under it, or above its label
   when there is no room above the bar at the canvas's foot (`FOOT`, the
   canvas bar's 60px; the selection's ask cases of
@@ -1596,12 +1596,12 @@ in the page's folder.
   are untrusted and go through `parseDocument` (`entities/editor`) before they
   render. `main.ts` installs `directFromHyperframes()` before mount and
   registers `window.__hf.buildReady["dither-ui"]` as fonts + one
-  macrotask (Solid mounts in the call itself) — never an animation frame: the renderer drives
+  macrotask (Svelte mounts in the call itself) — never an animation frame: the renderer drives
   Chrome with begin-frame control, so frames and rAF only happen when it
   captures one, and every surface paints its moment synchronously on seek
   (a chart prints as SVG, its entrance a CSS animation the renderer
   seeks).
-  `routes/play.tsx` is the page (noindex, outside the site's shell,
+  `routes/play/+page.svelte` is the page (noindex, outside the site's shell,
   prerendered as `play/index.html`) and the
   same `main.ts` (`mountPlayer`) is the entry of the single-file bundle
   (`build/standalone.ts`, whose entry brings `app.css` as the app shell

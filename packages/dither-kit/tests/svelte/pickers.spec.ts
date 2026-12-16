@@ -1,5 +1,5 @@
-// The pickers family against its Solid twins' recorded output: the same
-// props render the same markup (ids each layer generated read alike), and the same keys,
+// The pickers family against its recorded output: the same
+// props render the same markup (generated ids read alike), and the same keys,
 // clicks, pointers, typing and drops give the same callbacks with the same
 // arguments, the same values, the same focus and, for the signature pad,
 // the same strokes on its canvas.
@@ -31,8 +31,8 @@ import DatePicker from "../../src/svelte/pickers/DatePicker.svelte"
 import MonthPicker from "../../src/svelte/pickers/MonthPicker.svelte"
 import { both, markup, svelteLayer, type Mounted, type Props } from "../support/parity"
 
-type Twin = Component<Props>
-const twin = (svelte: unknown): Twin => svelte as Twin
+type Kit = Component<Props>
+const kit = (svelte: unknown): Kit => svelte as Kit
 
 let w: ReturnType<typeof world>
 beforeEach(() => {
@@ -56,10 +56,9 @@ async function settle() {
   for (let i = 0; i < 6; i++) await Promise.resolve()
 }
 
-/** The ids each layer generated (Solid's `createUniqueId` in the
- * reference, `$props.id()`) read alike, and a style's declarations in name order: jsdom moves a
- * declaration Solid updates alone to the end, which no browser paints
- * differently. */
+/** Generated ids (the recording's shape and `$props.id()`'s) read alike,
+ * and a style's declarations in name order: the recording holds them in
+ * another order, which no browser paints differently. */
 const norm = (html: string) =>
   html
     .replace(/dk-(select|command|listbox)-.+?-(listbox|option-\d+|opt-\d+|list|\d+)(?=["\s])/g, "dk-$1-#-$2")
@@ -103,7 +102,7 @@ const arg = (a: unknown): unknown =>
 
 /** Mounts the layer as `d` says, runs `act` and returns the reference
  * beside what it showed after it, with every callback it heard. */
-async function drive(svelte: Twin, d: Drive, act?: Act) {
+async function drive(svelte: Kit, d: Drive, act?: Act) {
   return both(svelteLayer(svelte), async (layer) => {
     const log: unknown[][] = []
     const held: { m?: Mounted } = {}
@@ -127,7 +126,7 @@ async function drive(svelte: Twin, d: Drive, act?: Act) {
 }
 
 /** The layer showed and heard what the reference did, and showed something. */
-async function same(t: Twin, d: Drive, act?: Act) {
+async function same(t: Kit, d: Drive, act?: Act) {
   const [want, got] = await drive(t, d, act)
   expect(got).toEqual(want)
   expect(got.html.length).toBeGreaterThan(20)
@@ -158,13 +157,13 @@ const OPTIONS = [
 ]
 
 describe("DitherSelect", () => {
-  const t = twin(Select)
+  const t = kit(Select)
   it.each<Props>([
     { options: OPTIONS, modelValue: "" },
     { options: OPTIONS, modelValue: "c", color: "yellow", class: "w-40" },
     { options: OPTIONS, modelValue: "a", invalid: true, placeholder: "Pick", "aria-label": "Letter" },
     { options: OPTIONS, modelValue: "a", disabled: true },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     expect((await same(t, { props })).html).toContain('aria-haspopup="listbox"')
   })
 
@@ -223,12 +222,12 @@ describe("DitherSelect", () => {
 })
 
 describe("DitherCombobox", () => {
-  const t = twin(Combobox)
+  const t = kit(Combobox)
   it.each<Props>([
     { options: OPTIONS, modelValue: "" },
     { options: OPTIONS, modelValue: "c", placeholder: "Find", class: "w-40", color: "green" },
     { options: OPTIONS, modelValue: "a", disabled: true },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -266,12 +265,12 @@ describe("DitherCombobox", () => {
 })
 
 describe("DitherAutocomplete", () => {
-  const t = twin(Autocomplete)
+  const t = kit(Autocomplete)
   const SUGGESTIONS = ["apple", "apricot", "banana", "grape"]
   it.each<Props>([
     { suggestions: SUGGESTIONS, modelValue: "" },
     { suggestions: SUGGESTIONS, modelValue: "ap", placeholder: "Fruit", class: "w-40", disabled: true },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -300,14 +299,14 @@ describe("DitherAutocomplete", () => {
 })
 
 describe("DitherCommand", () => {
-  const t = twin(Command)
+  const t = kit(Command)
   const ITEMS = [
     { value: "new", label: "New file", group: "File", kbd: "N" },
     { value: "open", label: "Open file", group: "File" },
     { value: "theme", label: "Toggle theme", group: "View" },
     { value: "help", label: "Help" },
   ]
-  it("renders closed as its Solid twin: an empty portal", async () => {
+  it("renders closed as recorded: an empty portal", async () => {
     const [want, got] = await drive(t, { props: { open: false, items: ITEMS } })
     expect(got).toEqual(want)
     expect(got.html).toBe("\n<div></div>")
@@ -317,7 +316,7 @@ describe("DitherCommand", () => {
     { open: true, items: ITEMS },
     { open: true, items: ITEMS, placeholder: "Run…", class: "w-96" },
     { open: true, items: [], empty: "Nothing here." },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -362,7 +361,7 @@ describe("DitherCommand", () => {
 })
 
 describe("DitherCascadeSelect", () => {
-  const t = twin(CascadeSelect)
+  const t = kit(CascadeSelect)
   const TREE = [
     { value: "eu", children: [{ value: "fr", children: [{ value: "paris" }, { value: "lyon" }] }, { value: "de" }] },
     { value: "na", children: [{ value: "us" }] },
@@ -372,7 +371,7 @@ describe("DitherCascadeSelect", () => {
     { tree: TREE, value: ["eu", "fr"], placeholders: ["Region", "Country"], class: "mt-2" },
     { tree: TREE, value: ["eu", "fr", "lyon"], disabled: true },
     {},
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -400,14 +399,14 @@ describe("DitherCascadeSelect", () => {
 })
 
 describe("DitherListBox", () => {
-  const t = twin(ListBox)
+  const t = kit(ListBox)
   const LIST = ["one", "two", "three"]
   it.each<Props>([
     { options: LIST },
     { options: LIST, value: "two", "aria-label": "Numbers", class: "w-40" },
     { options: LIST, disabled: true, "aria-labelledby": "lbl" },
     {},
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -443,13 +442,13 @@ describe("DitherListBox", () => {
 })
 
 describe("DitherTransferList", () => {
-  const t = twin(TransferList)
+  const t = kit(TransferList)
   const POOL = ["red", "green", "blue"]
   it.each<Props>([
     { source: POOL },
     { source: POOL, value: ["green"], sourceLabel: "Pool", targetLabel: "Picked", class: "w-80" },
     { source: POOL, value: POOL, disabled: true },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -484,12 +483,12 @@ describe("DitherTransferList", () => {
 })
 
 describe("DitherLanguageSelect", () => {
-  const t = twin(LanguageSelect)
+  const t = kit(LanguageSelect)
   it.each<Props>([
     {},
     { modelValue: "ja", class: "w-40", id: "lang" },
     { modelValue: "", includeDefault: true, defaultLabel: "Auto", disabled: true, "aria-label": "Speak" },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -508,13 +507,13 @@ describe("DitherLanguageSelect", () => {
 })
 
 describe("DitherMultiSelect", () => {
-  const t = twin(MultiSelect)
-  const POOL = ["solid", "svelte", "vue", "react"]
+  const t = kit(MultiSelect)
+  const POOL = ["astro", "svelte", "vue", "react"]
   it.each<Props>([
     { options: POOL },
-    { options: POOL, value: ["vue", "solid"], placeholder: "Find", class: "w-60" },
+    { options: POOL, value: ["vue", "astro"], placeholder: "Find", class: "w-60" },
     { options: POOL, value: ["vue"], disabled: true },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -534,14 +533,14 @@ describe("DitherMultiSelect", () => {
         await box(0)
         await box(1)
         await type(q(el, "input[type=search]"), "zz")
-        await click(q(el, "button[aria-label='Remove solid']"))
+        await click(q(el, "button[aria-label='Remove astro']"))
       },
     )
     expect(got.log).toEqual([
       ["onSearch", "S"],
       ["onUpdateModelValue", ["svelte"]],
-      ["onUpdateModelValue", ["svelte", "solid"]],
-      ["onUpdateModelValue", ["solid"]],
+      ["onUpdateModelValue", ["svelte", "astro"]],
+      ["onUpdateModelValue", ["astro"]],
       ["onSearch", "zz"],
       ["onUpdateModelValue", []],
     ])
@@ -549,12 +548,12 @@ describe("DitherMultiSelect", () => {
 })
 
 describe("DitherTagInput", () => {
-  const t = twin(TagInput)
+  const t = kit(TagInput)
   it.each<Props>([
     {},
     { modelValue: ["one", "two"], placeholder: "Label", class: "w-60" },
     { modelValue: ["one"], disabled: true },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -588,13 +587,13 @@ describe("DitherTagInput", () => {
 })
 
 describe("DitherMentionInput", () => {
-  const t = twin(MentionInput)
+  const t = kit(MentionInput)
   const PEOPLE = ["alice", "alan", "bob", "al-x"]
   it.each<Props>([
     {},
     { modelValue: "hi", options: PEOPLE, placeholder: "Say", rows: 5, class: "h-20" },
     { disabled: true },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -644,13 +643,13 @@ describe("DitherMentionInput", () => {
 })
 
 describe("DitherKeyValueInput", () => {
-  const t = twin(KeyValueInput)
+  const t = kit(KeyValueInput)
   const ROWS = [
     { key: "a", value: "1" },
     { key: "b", value: "2" },
   ]
   it.each<Props>([{}, { modelValue: ROWS, class: "w-80" }, { modelValue: ROWS, disabled: true }])(
-    "renders as its Solid twin, %o",
+    "renders as recorded, %o",
     async (props) => {
       await same(t, { props })
     },
@@ -703,12 +702,12 @@ describe("DitherKeyValueInput", () => {
 })
 
 describe("DitherScrubInput", () => {
-  const t = twin(ScrubInput)
+  const t = kit(ScrubInput)
   it.each<Props>([
     {},
     { modelValue: 2.5, step: 0.1, min: -5, max: 5, class: "w-40", id: "amt" },
     { modelValue: 7, disabled: true, placeholder: "n" },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -743,9 +742,9 @@ describe("DitherScrubInput", () => {
 })
 
 describe("DitherSearchInput", () => {
-  const t = twin(SearchInput)
+  const t = kit(SearchInput)
   it.each<Props>([{}, { modelValue: "dither", placeholder: "Find", class: "w-40", id: "q" }, { disabled: true }])(
-    "renders as its Solid twin, %o",
+    "renders as recorded, %o",
     async (props) => {
       await same(t, { props })
     },
@@ -784,14 +783,14 @@ describe("DitherSearchInput", () => {
 })
 
 describe("DitherFileInput", () => {
-  const t = twin(FileInput)
+  const t = kit(FileInput)
   const a = new File(["abc"], "a.txt")
   const b = new File([new Uint8Array(2048)], "b.png")
   it.each<Props>([
     {},
     { modelValue: [a, b], accept: "image/*", buttonLabel: "Browse", class: "w-80" },
     { modelValue: [a], disabled: true, multiple: true },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -828,9 +827,9 @@ describe("DitherFileInput", () => {
 })
 
 describe("DitherColorPicker", () => {
-  const t = twin(ColorPicker)
+  const t = kit(ColorPicker)
   it.each<Props>([{}, { modelValue: "#33aa66", class: "w-72" }, { modelValue: "#12", disabled: true }])(
-    "renders as its Solid twin, %o",
+    "renders as recorded, %o",
     async (props) => {
       await same(t, { props })
     },
@@ -864,12 +863,12 @@ describe("DitherColorPicker", () => {
 })
 
 describe("DitherFontPicker", () => {
-  const t = twin(FontPicker)
+  const t = kit(FontPicker)
   it.each<Props>([
     {},
     { modelValue: "'Charter', 'Georgia', 'Times New Roman', serif", class: "w-60" },
     { disabled: true },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -882,9 +881,9 @@ describe("DitherFontPicker", () => {
 })
 
 describe("DitherIconPicker", () => {
-  const t = twin(IconPicker)
+  const t = kit(IconPicker)
   it.each<Props>([{ modelValue: "Close" }, { modelValue: "Search", size: 20, placeholder: "Find", class: "w-60" }])(
-    "renders as its Solid twin, %o",
+    "renders as recorded, %o",
     async (props) => {
       await same(t, { props })
     },
@@ -902,7 +901,7 @@ describe("DitherIconPicker", () => {
 })
 
 describe("DitherSignaturePad", () => {
-  const t = twin(SignaturePad)
+  const t = kit(SignaturePad)
   /** Every call and setting a canvas's 2D context took, in order. */
   let strokes: string[]
   beforeEach(() => {
@@ -924,7 +923,7 @@ describe("DitherSignaturePad", () => {
   })
 
   it.each<Props>([{}, { width: 300, height: 100, placeholder: "Sign", class: "w-80" }, { disabled: true }])(
-    "renders as its Solid twin, %o",
+    "renders as recorded, %o",
     async (props) => {
       await same(t, { props })
     },
@@ -952,13 +951,13 @@ describe("DitherSignaturePad", () => {
 })
 
 describe("DitherCalendar", () => {
-  const t = twin(Calendar)
+  const t = kit(Calendar)
   it.each<Props>([
     {},
     { modelValue: "2026-03-20", class: "w-72" },
     { modelValue: "2025-12-31", min: "2025-12-10", max: "2026-01-05" },
     { modelValue: "not a date", disabled: true },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -1006,13 +1005,13 @@ describe("DitherCalendar", () => {
 })
 
 describe("DitherDatePicker", () => {
-  const t = twin(DatePicker)
+  const t = kit(DatePicker)
   it.each<Props>([
     {},
     { modelValue: "2026-03-04", class: "w-60" },
     { modelValue: "soon", placeholder: "When" },
     { disabled: true },
-  ])("renders as its Solid twin, %o", async (props) => {
+  ])("renders as recorded, %o", async (props) => {
     await same(t, { props })
   })
 
@@ -1042,9 +1041,9 @@ describe("DitherDatePicker", () => {
 })
 
 describe("DitherMonthPicker", () => {
-  const t = twin(MonthPicker)
+  const t = kit(MonthPicker)
   it.each<Props>([{}, { modelValue: "2025-11", class: "w-64" }, { modelValue: "2026-03", disabled: true }])(
-    "renders as its Solid twin, %o",
+    "renders as recorded, %o",
     async (props) => {
       await same(t, { props })
     },

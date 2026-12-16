@@ -6,21 +6,21 @@
     "focus": null,
     "log": [["onUpdateModelValue", true]]
   },
-  "CheckboxCard and DitherCheckboxGroup > renders a card as its Solid twin, { label: 'Off', disabled: true, …(1) }": {
+  "CheckboxCard and DitherCheckboxGroup > renders a card as recorded, { label: 'Off', disabled: true, …(1) }": {
     "html": "<label class=\"dk-check-card flex cursor-pointer items-start gap-3 rounded-md border border-border/70 bg-card/40 transition-colors hover:border-foreground/30 motion-reduce:transition-none pointer-events-none opacity-40 p-4\"><button aria-checked=\"false\" class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative inline-flex min-h-10 items-center gap-2 text-left mt-0.5\" disabled=\"\" role=\"checkbox\" type=\"button\"><span class=\"relative size-4 shrink-0\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas></span><span class=\"text-[13px] text-foreground\"></span></button><span class=\"grid gap-1\"><span class=\"text-[13px] font-medium leading-none text-foreground\">Off</span><span class=\"text-[12px] leading-snug text-muted-foreground\"><span>More</span></span></span></label>",
     "values": [],
     "paint": ["20x20:1600/c2v9xh"],
     "focus": null,
     "log": []
   },
-  "CheckboxCard and DitherCheckboxGroup > renders a card as its Solid twin, { modelValue: true, …(2) }": {
+  "CheckboxCard and DitherCheckboxGroup > renders a card as recorded, { modelValue: true, …(2) }": {
     "html": "<label class=\"dk-check-card flex cursor-pointer items-start gap-3 rounded-md border border-border/70 bg-card/40 p-3 transition-colors hover:border-foreground/30 motion-reduce:transition-none\"><button aria-checked=\"true\" class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative inline-flex min-h-10 items-center gap-2 text-left mt-0.5\" role=\"checkbox\" type=\"button\"><span class=\"relative size-4 shrink-0\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas></span><span class=\"text-[13px] text-foreground\"></span></button><span class=\"grid gap-1\"><span class=\"text-[13px] font-medium leading-none text-foreground\">Email me</span><span class=\"text-[12px] leading-snug text-muted-foreground\">Weekly</span><span class=\"text-[12px] leading-snug text-muted-foreground\"><span>More</span></span></span></label>",
     "values": [],
     "paint": ["20x20:1600/me9id0"],
     "focus": null,
     "log": []
   },
-  "CheckboxCard and DitherCheckboxGroup > renders a card as its Solid twin, {}": {
+  "CheckboxCard and DitherCheckboxGroup > renders a card as recorded, {}": {
     "html": "<label class=\"dk-check-card flex cursor-pointer items-start gap-3 rounded-md border border-border/70 bg-card/40 p-3 transition-colors hover:border-foreground/30 motion-reduce:transition-none\"><button aria-checked=\"false\" class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative inline-flex min-h-10 items-center gap-2 text-left mt-0.5\" role=\"checkbox\" type=\"button\"><span class=\"relative size-4 shrink-0\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas></span><span class=\"text-[13px] text-foreground\"></span></button><span class=\"grid gap-1\"><span class=\"text-[12px] leading-snug text-muted-foreground\"><span>More</span></span></span></label>",
     "values": [],
     "paint": ["20x20:1600/c2v9xh"],
@@ -62,7 +62,7 @@
       ["onUpdateModelValue", ["M"]]
     ]
   },
-  "ChoiceChips > renders as its Solid twin, { options: [Array], …(2) }": {
+  "ChoiceChips > renders as recorded, { options: [Array], …(2) }": {
     "html": "<div aria-labelledby=\"dk-chips-#-label\" class=\"flex flex-wrap gap-1.5\" role=\"group\"><span class=\"basis-full text-[12px] font-medium text-foreground/90\" id=\"dk-chips-#-label\">Size</span><label class=\"cursor-pointer select-none rounded-full border px-3 py-1.5 text-[12px] transition-colors motion-reduce:transition-none border-border/70 text-muted-foreground hover:border-foreground/30 hover:text-foreground\"><input class=\"sr-only\" name=\"dk-chips-#-choice\" type=\"radio\" value=\"S\">S</label><label class=\"cursor-pointer select-none rounded-full border px-3 py-1.5 text-[12px] transition-colors motion-reduce:transition-none border-accent/70 bg-accent/15 text-foreground\"><input class=\"sr-only\" name=\"dk-chips-#-choice\" type=\"radio\" value=\"M\">M</label><label class=\"cursor-pointer select-none rounded-full border px-3 py-1.5 text-[12px] transition-colors motion-reduce:transition-none border-border/70 text-muted-foreground hover:border-foreground/30 hover:text-foreground\"><input class=\"sr-only\" name=\"dk-chips-#-choice\" type=\"radio\" value=\"L\">L</label></div>",
     "values": [
       ["S", false],
@@ -73,7 +73,7 @@
     "focus": null,
     "log": []
   },
-  "ChoiceChips > renders as its Solid twin, { options: [Array], …(2) } #2": {
+  "ChoiceChips > renders as recorded, { options: [Array], …(2) } #2": {
     "html": "<div class=\"flex flex-wrap gap-1.5\" role=\"group\"><label class=\"cursor-pointer select-none rounded-full border px-3 py-1.5 text-[12px] transition-colors motion-reduce:transition-none border-accent/70 bg-accent/15 text-foreground\"><input class=\"sr-only\" name=\"dk-chips-#-choice\" type=\"checkbox\" value=\"S\">S</label><label class=\"cursor-pointer select-none rounded-full border px-3 py-1.5 text-[12px] transition-colors motion-reduce:transition-none border-border/70 text-muted-foreground hover:border-foreground/30 hover:text-foreground\"><input class=\"sr-only\" name=\"dk-chips-#-choice\" type=\"checkbox\" value=\"M\">M</label><label class=\"cursor-pointer select-none rounded-full border px-3 py-1.5 text-[12px] transition-colors motion-reduce:transition-none border-accent/70 bg-accent/15 text-foreground\"><input class=\"sr-only\" name=\"dk-chips-#-choice\" type=\"checkbox\" value=\"L\">L</label></div>",
     "values": [
       ["S", true],
@@ -84,7 +84,7 @@
     "focus": null,
     "log": []
   },
-  "ChoiceChips > renders as its Solid twin, { options: [Array], …(2) } #3": {
+  "ChoiceChips > renders as recorded, { options: [Array], …(2) } #3": {
     "html": "<div aria-disabled=\"true\" class=\"flex flex-wrap gap-1.5 mt-2\" role=\"group\"><label class=\"cursor-pointer select-none rounded-full border px-3 py-1.5 text-[12px] transition-colors motion-reduce:transition-none border-border/70 text-muted-foreground hover:border-foreground/30 hover:text-foreground pointer-events-none opacity-40\"><input class=\"sr-only\" disabled=\"\" name=\"dk-chips-#-choice\" type=\"radio\" value=\"S\">S</label></div>",
     "values": [["S", false]],
     "paint": [],
@@ -98,35 +98,35 @@
     "focus": null,
     "log": []
   },
-  "DitherBadge > renders as its Solid twin, { color: 'orange' }": {
+  "DitherBadge > renders as recorded, { color: 'orange' }": {
     "html": "<span class=\"relative isolate inline-flex items-center overflow-hidden rounded px-2 py-0.5 font-mono text-[10px] text-black\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"over\" style=\"--dk-rows: 10; --dk-edge: rgb(255 150 50 / 0.549);\"><span class=\"dk-label-layer dk-label-image\" style=\"--dk-img: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAKBAMAAABh1eI9AAAAMFBMVEX/ljL/ljL/ljL/ljL/ljL/ljL/ljL/ljL/ljL/ljL/ljL/ljL/ljL/ljL/ljL/ljKYwkOyAAAAD3RSTlM4PkRKUFZhjZuqucjW5fRHjfFRAAAAJUlEQVR4AWMoKGCQEGSYNInByoph9xaGmBiGu3cZ8vIY/v8HIgCFjQtbf+/jEwAAAABJRU5ErkJggg==&quot;);\"></span><span class=\"dk-label-edge\"></span></span><span class=\"leading-4\"><span>New</span></span></span>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherBadge > renders as its Solid twin, { color: 'yellow', variant: 'dotted' }": {
+  "DitherBadge > renders as recorded, { color: 'yellow', variant: 'dotted' }": {
     "html": "<span class=\"relative isolate inline-flex items-center overflow-hidden rounded px-2 py-0.5 font-mono text-[10px] text-foreground\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"over\" style=\"--dk-rows: 10; --dk-edge: rgb(128 128 128 / 0.502);\"><span class=\"dk-label-layer dk-tone-bayer-10\" style=\"--dk-ink: rgb(128 128 128 / 0.651);\"></span><span class=\"dk-label-edge\"></span></span><span class=\"leading-4\"><span>New</span></span></span>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherBadge > renders as its Solid twin, { seed: 7 }": {
+  "DitherBadge > renders as recorded, { seed: 7 }": {
     "html": "<span class=\"relative isolate inline-flex items-center overflow-hidden rounded px-2 py-0.5 font-mono text-[10px] text-black\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"over\" style=\"--dk-rows: 10; --dk-edge: rgb(57 239 172 / 0.502);\"><span class=\"dk-label-layer dk-tone-bayer-16\" style=\"--dk-ink: rgb(57 239 172 / 0.8235);\"></span><span class=\"dk-label-edge\"></span></span><span class=\"leading-4\"><span>New</span></span></span>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherBadge > renders as its Solid twin, { variant: 'hatched', class: 'ml-2' }": {
+  "DitherBadge > renders as recorded, { variant: 'hatched', class: 'ml-2' }": {
     "html": "<span class=\"relative isolate inline-flex items-center overflow-hidden rounded px-2 py-0.5 font-mono text-[10px] text-foreground ml-2\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"over\" style=\"--dk-rows: 10; --dk-edge: rgb(53 143 243 / 0.502);\"><span class=\"dk-label-layer dk-tone-bayer-12 dk-tone-gaps dk-tone-hatch\" style=\"--dk-ink: rgb(53 143 243 / 0.3294);\"></span><span class=\"dk-label-layer dk-tone-bayer-12 dk-tone-hatch\" style=\"--dk-ink: rgb(53 143 243 / 0.8235);\"></span><span class=\"dk-label-edge\"></span></span><span class=\"leading-4\"><span>New</span></span></span>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherBadge > renders as its Solid twin, {}": {
+  "DitherBadge > renders as recorded, {}": {
     "html": "<span class=\"relative isolate inline-flex items-center overflow-hidden rounded px-2 py-0.5 font-mono text-[10px] text-foreground\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"over\" style=\"--dk-rows: 10; --dk-edge: rgb(53 143 243 / 0.502);\"><span class=\"dk-label-layer dk-label-image\" style=\"--dk-img: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAKCAMAAACkJQ88AAAAM1BMVEU1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/OaSO3kAAAAEXRSTlMzOD5DSU5ZgI2bqLXD0N7r+OtnqhMAAAA0SURBVHgBY2AHQgZGDkZGBk4mTiYGZi5mLgZubm4WBlYeVh4GXiBgYONj42PgBwIGASAAABoFAWkp6z9xAAAAAElFTkSuQmCC&quot;);\"></span><span class=\"dk-label-edge\"></span></span><span class=\"leading-4\"><span>New</span></span></span>",
     "values": [],
     "paint": [],
@@ -140,70 +140,70 @@
     "focus": null,
     "log": []
   },
-  "DitherButton > renders as its Solid twin, { …(1) }": {
+  "DitherButton > renders as recorded, { …(1) }": {
     "html": "<button class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative isolate inline-flex min-h-10 items-center justify-center gap-2 overflow-hidden rounded-md px-4 py-2 font-mono text-xs text-foreground transition-[opacity,scale] active:scale-[0.96] motion-reduce:transition-none\" type=\"button\"><img alt=\"\" aria-hidden=\"true\" class=\"absolute inset-0 -z-10 h-full w-full object-fill\" src=\"data:image/png;base64,AAAA\" style=\"image-rendering: pixelated;\"><span class=\"relative\"><span>Ship</span></span></button>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherButton > renders as its Solid twin, { bloom: 'high' }": {
+  "DitherButton > renders as recorded, { bloom: 'high' }": {
     "html": "<button class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative isolate inline-flex min-h-10 items-center justify-center gap-2 overflow-hidden rounded-md px-4 py-2 font-mono text-xs text-foreground transition-[opacity,scale] active:scale-[0.96] motion-reduce:transition-none\" type=\"button\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"replace\" data-states=\"\" style=\"--dk-rows: 20; --dk-edge: rgb(27 72 122 / 0.502); --dk-edge-1: rgb(40 107 182 / 0.749); --dk-edge-2: rgb(46 125 213 / 0.8745); --dk-cell: 2px;\"><span class=\"dk-label-layer dk-label-image\" style=\"--dk-img: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAUCAMAAACd+WzXAAAAaVBMVEUKHC8LHTILHzUMIDcNIjoNIzwOJT8OJkEPKEQPKUYQK0kQLEwSL1ETMlYUNVsaRncbSn0dTYMeUYofVZAhWZciXJ0kYKMlZKomaLAoa7Ypb70rc8Msd8otetAvftYwgt0yhuMziek0jfC9tVR7AAAAI3RSTlMyNDc6PD9CRUdKTU9VWl98g4qRl56lq7K5v8bN09rh6O71/ItY5CMAAABjSURBVHgBY+AHQgZGAUZGBkEmQSYGZmZmIQZhFmEWBlYRVhEGUTZRNgZ2MXYxBnFxcQ4GTglOCQZJLklJBm4pbikGaSBg4JHhkWGQBQIGXjleOQZ5IGBQUOBTYFAEAgYlIAAA3LAF7Z8Du+0AAAAASUVORK5CYII=&quot;); --dk-img-1: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAUCAMAAACd+WzXAAAATlBMVEUNIjoNJD0OJkAPKEMPKUYQK0kRLU0RL1ATM1YUNlwVOmIXPmkgVZEhWpgjXqAlY6gmZ7AobLgqcb8rdcctes8vftcxg98yiOY0jO41j/PYAfvgAAAAGXRSTlM9QENHSk1QVFphZ26YoKiwucHJ0dnh6vL6Pbv0dAAAAFJJREFUeAFj4AFCBkZeRkYGPiY+JgZmfmZ+BgEWARYGVkFWQQYhNiE2BnZhdmEGESBg4BDlEGUQAwIGTnFOcQYJIGCQlOSSBBKSkgzcIALMQiUAy0gFRjQTEd4AAAAASUVORK5CYII=&quot;); --dk-img-2: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAUCAMAAACd+WzXAAAAP1BMVEUOJT8PJ0IPKUYQK0kRLU0RL1ASMVMTM1cUN14WO2QiXZ4kYqYmZ68obLcqccAsdsgue9EvgNkxheIziuo1j/NPsMCvAAAAFHRSTlNCRklNUFRYW2Jppq63wMnS2+Tt9gfKrPkAAABDSURBVHgBY+ACQgZGbkZuBh4mHiYGZl5mXgY+Pj4WBlZ+Vn4GATYBAQZ2QXZBBiEgYOAQ5hBmEAECBk4RThEIizABAL1eBK3aWqfBAAAAAElFTkSuQmCC&quot;);\"></span><span class=\"dk-label-edge\"></span></span><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"replace\" data-states=\"\" style=\"--dk-rows: 20; --dk-edge: rgb(27 72 122 / 0.502); --dk-edge-1: rgb(40 107 182 / 0.749); --dk-edge-2: rgb(46 125 213 / 0.8745); --dk-cell: 2px; filter: blur(5px) brightness(1.5) saturate(1.5); opacity: 0.78; mix-blend-mode: plus-lighter;\"><span class=\"dk-label-layer dk-label-image\" style=\"--dk-img: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAUCAMAAACd+WzXAAAAaVBMVEUKHC8LHTILHzUMIDcNIjoNIzwOJT8OJkEPKEQPKUYQK0kQLEwSL1ETMlYUNVsaRncbSn0dTYMeUYofVZAhWZciXJ0kYKMlZKomaLAoa7Ypb70rc8Msd8otetAvftYwgt0yhuMziek0jfC9tVR7AAAAI3RSTlMyNDc6PD9CRUdKTU9VWl98g4qRl56lq7K5v8bN09rh6O71/ItY5CMAAABjSURBVHgBY+AHQgZGAUZGBkEmQSYGZmZmIQZhFmEWBlYRVhEGUTZRNgZ2MXYxBnFxcQ4GTglOCQZJLklJBm4pbikGaSBg4JHhkWGQBQIGXjleOQZ5IGBQUOBTYFAEAgYlIAAA3LAF7Z8Du+0AAAAASUVORK5CYII=&quot;); --dk-img-1: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAUCAMAAACd+WzXAAAATlBMVEUNIjoNJD0OJkAPKEMPKUYQK0kRLU0RL1ATM1YUNlwVOmIXPmkgVZEhWpgjXqAlY6gmZ7AobLgqcb8rdcctes8vftcxg98yiOY0jO41j/PYAfvgAAAAGXRSTlM9QENHSk1QVFphZ26YoKiwucHJ0dnh6vL6Pbv0dAAAAFJJREFUeAFj4AFCBkZeRkYGPiY+JgZmfmZ+BgEWARYGVkFWQQYhNiE2BnZhdmEGESBg4BDlEGUQAwIGTnFOcQYJIGCQlOSSBBKSkgzcIALMQiUAy0gFRjQTEd4AAAAASUVORK5CYII=&quot;); --dk-img-2: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAUCAMAAACd+WzXAAAAP1BMVEUOJT8PJ0IPKUYQK0kRLU0RL1ASMVMTM1cUN14WO2QiXZ4kYqYmZ68obLcqccAsdsgue9EvgNkxheIziuo1j/NPsMCvAAAAFHRSTlNCRklNUFRYW2Jppq63wMnS2+Tt9gfKrPkAAABDSURBVHgBY+ACQgZGbkZuBh4mHiYGZl5mXgY+Pj4WBlZ+Vn4GATYBAQZ2QXZBBiEgYOAQ5hBmEAECBk4RThEIizABAL1eBK3aWqfBAAAAAElFTkSuQmCC&quot;);\"></span><span class=\"dk-label-edge\"></span></span><span class=\"relative\"><span>Ship</span></span></button>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherButton > renders as its Solid twin, { disabled: true }": {
+  "DitherButton > renders as recorded, { disabled: true }": {
     "html": "<button class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative isolate inline-flex min-h-10 items-center justify-center gap-2 overflow-hidden rounded-md px-4 py-2 font-mono text-xs text-foreground transition-[opacity,scale] active:scale-[0.96] motion-reduce:transition-none\" disabled=\"\" type=\"button\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"replace\" data-states=\"\" style=\"--dk-rows: 20; --dk-edge: rgb(27 72 122 / 0.502); --dk-edge-1: rgb(40 107 182 / 0.749); --dk-edge-2: rgb(46 125 213 / 0.8745); --dk-cell: 2px;\"><span class=\"dk-label-layer dk-label-image\" style=\"--dk-img: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAUCAMAAACd+WzXAAAAaVBMVEUKHC8LHTILHzUMIDcNIjoNIzwOJT8OJkEPKEQPKUYQK0kQLEwSL1ETMlYUNVsaRncbSn0dTYMeUYofVZAhWZciXJ0kYKMlZKomaLAoa7Ypb70rc8Msd8otetAvftYwgt0yhuMziek0jfC9tVR7AAAAI3RSTlMyNDc6PD9CRUdKTU9VWl98g4qRl56lq7K5v8bN09rh6O71/ItY5CMAAABjSURBVHgBY+AHQgZGAUZGBkEmQSYGZmZmIQZhFmEWBlYRVhEGUTZRNgZ2MXYxBnFxcQ4GTglOCQZJLklJBm4pbikGaSBg4JHhkWGQBQIGXjleOQZ5IGBQUOBTYFAEAgYlIAAA3LAF7Z8Du+0AAAAASUVORK5CYII=&quot;); --dk-img-1: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAUCAMAAACd+WzXAAAATlBMVEUNIjoNJD0OJkAPKEMPKUYQK0kRLU0RL1ATM1YUNlwVOmIXPmkgVZEhWpgjXqAlY6gmZ7AobLgqcb8rdcctes8vftcxg98yiOY0jO41j/PYAfvgAAAAGXRSTlM9QENHSk1QVFphZ26YoKiwucHJ0dnh6vL6Pbv0dAAAAFJJREFUeAFj4AFCBkZeRkYGPiY+JgZmfmZ+BgEWARYGVkFWQQYhNiE2BnZhdmEGESBg4BDlEGUQAwIGTnFOcQYJIGCQlOSSBBKSkgzcIALMQiUAy0gFRjQTEd4AAAAASUVORK5CYII=&quot;); --dk-img-2: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAUCAMAAACd+WzXAAAAP1BMVEUOJT8PJ0IPKUYQK0kRLU0RL1ASMVMTM1cUN14WO2QiXZ4kYqYmZ68obLcqccAsdsgue9EvgNkxheIziuo1j/NPsMCvAAAAFHRSTlNCRklNUFRYW2Jppq63wMnS2+Tt9gfKrPkAAABDSURBVHgBY+ACQgZGbkZuBh4mHiYGZl5mXgY+Pj4WBlZ+Vn4GATYBAQZ2QXZBBiEgYOAQ5hBmEAECBk4RThEIizABAL1eBK3aWqfBAAAAAElFTkSuQmCC&quot;);\"></span><span class=\"dk-label-edge\"></span></span><span class=\"relative\"><span>Ship</span></span></button>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherButton > renders as its Solid twin, { loading: true }": {
+  "DitherButton > renders as recorded, { loading: true }": {
     "html": "<button aria-busy=\"true\" class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative isolate inline-flex min-h-10 items-center justify-center gap-2 overflow-hidden rounded-md px-4 py-2 font-mono text-xs text-foreground transition-[opacity,scale] active:scale-[0.96] motion-reduce:transition-none\" disabled=\"\" type=\"button\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"replace\" data-states=\"\" style=\"--dk-rows: 20; --dk-edge: rgb(27 72 122 / 0.502); --dk-edge-1: rgb(40 107 182 / 0.749); --dk-edge-2: rgb(46 125 213 / 0.8745); --dk-cell: 2px;\"><span class=\"dk-label-layer dk-label-image\" style=\"--dk-img: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAUCAMAAACd+WzXAAAAaVBMVEUKHC8LHTILHzUMIDcNIjoNIzwOJT8OJkEPKEQPKUYQK0kQLEwSL1ETMlYUNVsaRncbSn0dTYMeUYofVZAhWZciXJ0kYKMlZKomaLAoa7Ypb70rc8Msd8otetAvftYwgt0yhuMziek0jfC9tVR7AAAAI3RSTlMyNDc6PD9CRUdKTU9VWl98g4qRl56lq7K5v8bN09rh6O71/ItY5CMAAABjSURBVHgBY+AHQgZGAUZGBkEmQSYGZmZmIQZhFmEWBlYRVhEGUTZRNgZ2MXYxBnFxcQ4GTglOCQZJLklJBm4pbikGaSBg4JHhkWGQBQIGXjleOQZ5IGBQUOBTYFAEAgYlIAAA3LAF7Z8Du+0AAAAASUVORK5CYII=&quot;); --dk-img-1: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAUCAMAAACd+WzXAAAATlBMVEUNIjoNJD0OJkAPKEMPKUYQK0kRLU0RL1ATM1YUNlwVOmIXPmkgVZEhWpgjXqAlY6gmZ7AobLgqcb8rdcctes8vftcxg98yiOY0jO41j/PYAfvgAAAAGXRSTlM9QENHSk1QVFphZ26YoKiwucHJ0dnh6vL6Pbv0dAAAAFJJREFUeAFj4AFCBkZeRkYGPiY+JgZmfmZ+BgEWARYGVkFWQQYhNiE2BnZhdmEGESBg4BDlEGUQAwIGTnFOcQYJIGCQlOSSBBKSkgzcIALMQiUAy0gFRjQTEd4AAAAASUVORK5CYII=&quot;); --dk-img-2: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAUCAMAAACd+WzXAAAAP1BMVEUOJT8PJ0IPKUYQK0kRLU0RL1ASMVMTM1cUN14WO2QiXZ4kYqYmZ68obLcqccAsdsgue9EvgNkxheIziuo1j/NPsMCvAAAAFHRSTlNCRklNUFRYW2Jppq63wMnS2+Tt9gfKrPkAAABDSURBVHgBY+ACQgZGbkZuBh4mHiYGZl5mXgY+Pj4WBlZ+Vn4GATYBAQZ2QXZBBiEgYOAQ5hBmEAECBk4RThEIizABAL1eBK3aWqfBAAAAAElFTkSuQmCC&quot;);\"></span><span class=\"dk-label-edge\"></span></span><span aria-hidden=\"true\" class=\"relative grid grid-cols-3 gap-0.5\"><span class=\"size-1 bg-current opacity-70\"></span><span class=\"size-1 bg-current opacity-70\"></span><span class=\"size-1 bg-current opacity-70\"></span></span><span class=\"relative\"><span>Ship</span></span></button>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherButton > renders as its Solid twin, { precompiled: [Object], bloom: 'low' }": {
+  "DitherButton > renders as recorded, { precompiled: [Object], bloom: 'low' }": {
     "html": "<button class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative isolate inline-flex min-h-10 items-center justify-center gap-2 overflow-hidden rounded-md px-4 py-2 font-mono text-xs text-foreground transition-[opacity,scale] active:scale-[0.96] motion-reduce:transition-none\" type=\"button\"><img alt=\"\" aria-hidden=\"true\" class=\"absolute inset-0 -z-10 h-full w-full object-fill\" src=\"/key.png\" style=\"image-rendering: pixelated;\"><img alt=\"\" aria-hidden=\"true\" class=\"pointer-events-none absolute inset-0 -z-10 h-full w-full object-fill\" src=\"/key.png\" style=\"image-rendering: auto; filter: blur(3px) brightness(1.35) saturate(1.4); opacity: 0.7; mix-blend-mode: plus-lighter;\"><span class=\"relative\"><span>Ship</span></span></button>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherButton > renders as its Solid twin, { renderMode: 'static', cell: 3 }": {
+  "DitherButton > renders as recorded, { renderMode: 'static', cell: 3 }": {
     "html": "<button class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative isolate inline-flex min-h-10 items-center justify-center gap-2 overflow-hidden rounded-md px-4 py-2 font-mono text-xs text-foreground transition-[opacity,scale] active:scale-[0.96] motion-reduce:transition-none\" type=\"button\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"replace\" style=\"--dk-rows: 14; --dk-edge: rgb(27 72 122 / 0.502); --dk-cell: 3px;\"><span class=\"dk-label-layer dk-label-image\" style=\"--dk-img: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAOCAMAAAA/tE0qAAAASFBMVEUKHDALHjQMITcNIzsOJT8OJ0IPKUYQK0oSMFETNFgaR3gcTIEeUYogV5MiXJwkYaYmZ68obLgqcsEsd8oufNMwgtwyh+U0jO5F8dt9AAAAGHRSTlMyNjo+QkVJTVVcfoeRm6Sut8HK1N7n8fpVIgelAAAARklEQVR4AWPgAkIGRm5GRgYeJh4mBmZmZl4GPhY+FgZWflZ+BgE2AQEGdkF2QQYhIGDgEOYQZhABAgZOUVFRBjEgYBAHAgBH5gLRNB+0uAAAAABJRU5ErkJggg==&quot;);\"></span><span class=\"dk-label-edge\"></span></span><span class=\"relative\"><span>Ship</span></span></button>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherButton > renders as its Solid twin, { seed: 3 }": {
+  "DitherButton > renders as recorded, { seed: 3 }": {
     "html": "<button class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative isolate inline-flex min-h-10 items-center justify-center gap-2 overflow-hidden rounded-md px-4 py-2 font-mono text-xs text-foreground transition-[opacity,scale] active:scale-[0.96] motion-reduce:transition-none\" type=\"button\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"replace\" data-states=\"\" style=\"--dk-rows: 10; --dk-edge: rgb(67 24 102 / 0.4235); --dk-edge-1: rgb(100 36 152 / 0.6392); --dk-edge-2: rgb(117 42 178 / 0.7451); --dk-cell: 4px;\"><span class=\"dk-label-layer dk-tone-bayer-16\" style=\"--dk-ink: rgb(110 40 168 / 0.702); --dk-ink-1: rgb(134 49 204 / 0.8549); --dk-tile-1: var(--dk-t-bayer-16); --dk-x-1: 0; --dk-y-1: 0; --dk-ink-2: rgb(146 53 223 / 0.9333); --dk-tile-2: var(--dk-t-bayer-16); --dk-x-2: 0; --dk-y-2: 0;\"></span><span class=\"dk-label-edge\"></span></span><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"replace\" data-states=\"\" style=\"--dk-rows: 10; --dk-edge: rgb(67 24 102 / 0.4235); --dk-edge-1: rgb(100 36 152 / 0.6392); --dk-edge-2: rgb(117 42 178 / 0.7451); --dk-cell: 4px; filter: blur(10.914504204876721px) brightness(1.2078530771657825) saturate(1.707003577426076); opacity: 0.3677446865476668; mix-blend-mode: plus-lighter;\"><span class=\"dk-label-layer dk-tone-bayer-16\" style=\"--dk-ink: rgb(110 40 168 / 0.702); --dk-ink-1: rgb(134 49 204 / 0.8549); --dk-tile-1: var(--dk-t-bayer-16); --dk-x-1: 0; --dk-y-1: 0; --dk-ink-2: rgb(146 53 223 / 0.9333); --dk-tile-2: var(--dk-t-bayer-16); --dk-x-2: 0; --dk-y-2: 0;\"></span><span class=\"dk-label-edge\"></span></span><span class=\"relative\"><span>Ship</span></span></button>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherButton > renders as its Solid twin, { type: 'submit', …(3) }": {
+  "DitherButton > renders as recorded, { type: 'submit', …(3) }": {
     "html": "<button aria-label=\"Go\" class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative isolate inline-flex min-h-10 items-center justify-center gap-2 overflow-hidden rounded-md px-4 py-2 font-mono text-xs text-foreground transition-[opacity,scale] active:scale-[0.96] motion-reduce:transition-none w-full\" data-kind=\"primary\" type=\"submit\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"replace\" data-states=\"\" style=\"--dk-rows: 20; --dk-edge: rgb(27 72 122 / 0.502); --dk-edge-1: rgb(40 107 182 / 0.749); --dk-edge-2: rgb(46 125 213 / 0.8745); --dk-cell: 2px;\"><span class=\"dk-label-layer dk-label-image\" style=\"--dk-img: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAUCAMAAACd+WzXAAAAaVBMVEUKHC8LHTILHzUMIDcNIjoNIzwOJT8OJkEPKEQPKUYQK0kQLEwSL1ETMlYUNVsaRncbSn0dTYMeUYofVZAhWZciXJ0kYKMlZKomaLAoa7Ypb70rc8Msd8otetAvftYwgt0yhuMziek0jfC9tVR7AAAAI3RSTlMyNDc6PD9CRUdKTU9VWl98g4qRl56lq7K5v8bN09rh6O71/ItY5CMAAABjSURBVHgBY+AHQgZGAUZGBkEmQSYGZmZmIQZhFmEWBlYRVhEGUTZRNgZ2MXYxBnFxcQ4GTglOCQZJLklJBm4pbikGaSBg4JHhkWGQBQIGXjleOQZ5IGBQUOBTYFAEAgYlIAAA3LAF7Z8Du+0AAAAASUVORK5CYII=&quot;); --dk-img-1: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAUCAMAAACd+WzXAAAATlBMVEUNIjoNJD0OJkAPKEMPKUYQK0kRLU0RL1ATM1YUNlwVOmIXPmkgVZEhWpgjXqAlY6gmZ7AobLgqcb8rdcctes8vftcxg98yiOY0jO41j/PYAfvgAAAAGXRSTlM9QENHSk1QVFphZ26YoKiwucHJ0dnh6vL6Pbv0dAAAAFJJREFUeAFj4AFCBkZeRkYGPiY+JgZmfmZ+BgEWARYGVkFWQQYhNiE2BnZhdmEGESBg4BDlEGUQAwIGTnFOcQYJIGCQlOSSBBKSkgzcIALMQiUAy0gFRjQTEd4AAAAASUVORK5CYII=&quot;); --dk-img-2: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAUCAMAAACd+WzXAAAAP1BMVEUOJT8PJ0IPKUYQK0kRLU0RL1ASMVMTM1cUN14WO2QiXZ4kYqYmZ68obLcqccAsdsgue9EvgNkxheIziuo1j/NPsMCvAAAAFHRSTlNCRklNUFRYW2Jppq63wMnS2+Tt9gfKrPkAAABDSURBVHgBY+ACQgZGbkZuBh4mHiYGZl5mXgY+Pj4WBlZ+Vn4GATYBAQZ2QXZBBiEgYOAQ5hBmEAECBk4RThEIizABAL1eBK3aWqfBAAAAAElFTkSuQmCC&quot;);\"></span><span class=\"dk-label-edge\"></span></span><span class=\"relative\"><span>Ship</span></span></button>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherButton > renders as its Solid twin, { variant: 'hatched', color: 'green' }": {
+  "DitherButton > renders as recorded, { variant: 'hatched', color: 'green' }": {
     "html": "<button class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative isolate inline-flex min-h-10 items-center justify-center gap-2 overflow-hidden rounded-md px-4 py-2 font-mono text-xs text-foreground transition-[opacity,scale] active:scale-[0.96] motion-reduce:transition-none\" type=\"button\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"replace\" data-states=\"\" style=\"--dk-rows: 20; --dk-edge: rgb(20 105 55 / 0.502); --dk-edge-1: rgb(30 158 83 / 0.749); --dk-edge-2: rgb(35 184 96 / 0.8745); --dk-cell: 2px;\"><span class=\"dk-label-layer dk-tone-bayer-12 dk-tone-gaps dk-tone-hatch\" style=\"--dk-ink: rgb(13 69 36 / 0.3294); --dk-ink-1: rgb(16 85 44 / 0.4039); --dk-tile-1: var(--dk-t-bayer-14); --dk-x-1: 0; --dk-y-1: 0; --dk-ink-2: rgb(18 92 48 / 0.4392); --dk-tile-2: var(--dk-t-bayer-14); --dk-x-2: 0; --dk-y-2: 0;\"></span><span class=\"dk-label-layer dk-tone-bayer-12 dk-tone-hatch\" style=\"--dk-ink: rgb(33 173 91 / 0.8235); --dk-ink-1: rgb(40 210 110 / 1); --dk-tile-1: var(--dk-t-bayer-14); --dk-x-1: 0; --dk-y-1: 0; --dk-ink-2: rgb(40 210 110 / 1); --dk-tile-2: var(--dk-t-bayer-14); --dk-x-2: 0; --dk-y-2: 0;\"></span><span class=\"dk-label-edge\"></span></span><span class=\"relative\"><span>Ship</span></span></button>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherButton > renders as its Solid twin, {}": {
+  "DitherButton > renders as recorded, {}": {
     "html": "<button class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative isolate inline-flex min-h-10 items-center justify-center gap-2 overflow-hidden rounded-md px-4 py-2 font-mono text-xs text-foreground transition-[opacity,scale] active:scale-[0.96] motion-reduce:transition-none\" type=\"button\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"replace\" data-states=\"\" style=\"--dk-rows: 20; --dk-edge: rgb(27 72 122 / 0.502); --dk-edge-1: rgb(40 107 182 / 0.749); --dk-edge-2: rgb(46 125 213 / 0.8745); --dk-cell: 2px;\"><span class=\"dk-label-layer dk-label-image\" style=\"--dk-img: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAUCAMAAACd+WzXAAAAaVBMVEUKHC8LHTILHzUMIDcNIjoNIzwOJT8OJkEPKEQPKUYQK0kQLEwSL1ETMlYUNVsaRncbSn0dTYMeUYofVZAhWZciXJ0kYKMlZKomaLAoa7Ypb70rc8Msd8otetAvftYwgt0yhuMziek0jfC9tVR7AAAAI3RSTlMyNDc6PD9CRUdKTU9VWl98g4qRl56lq7K5v8bN09rh6O71/ItY5CMAAABjSURBVHgBY+AHQgZGAUZGBkEmQSYGZmZmIQZhFmEWBlYRVhEGUTZRNgZ2MXYxBnFxcQ4GTglOCQZJLklJBm4pbikGaSBg4JHhkWGQBQIGXjleOQZ5IGBQUOBTYFAEAgYlIAAA3LAF7Z8Du+0AAAAASUVORK5CYII=&quot;); --dk-img-1: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAUCAMAAACd+WzXAAAATlBMVEUNIjoNJD0OJkAPKEMPKUYQK0kRLU0RL1ATM1YUNlwVOmIXPmkgVZEhWpgjXqAlY6gmZ7AobLgqcb8rdcctes8vftcxg98yiOY0jO41j/PYAfvgAAAAGXRSTlM9QENHSk1QVFphZ26YoKiwucHJ0dnh6vL6Pbv0dAAAAFJJREFUeAFj4AFCBkZeRkYGPiY+JgZmfmZ+BgEWARYGVkFWQQYhNiE2BnZhdmEGESBg4BDlEGUQAwIGTnFOcQYJIGCQlOSSBBKSkgzcIALMQiUAy0gFRjQTEd4AAAAASUVORK5CYII=&quot;); --dk-img-2: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAUCAMAAACd+WzXAAAAP1BMVEUOJT8PJ0IPKUYQK0kRLU0RL1ASMVMTM1cUN14WO2QiXZ4kYqYmZ68obLcqccAsdsgue9EvgNkxheIziuo1j/NPsMCvAAAAFHRSTlNCRklNUFRYW2Jppq63wMnS2+Tt9gfKrPkAAABDSURBVHgBY+ACQgZGbkZuBh4mHiYGZl5mXgY+Pj4WBlZ+Vn4GATYBAQZ2QXZBBiEgYOAQ5hBmEAECBk4RThEIizABAL1eBK3aWqfBAAAAAElFTkSuQmCC&quot;);\"></span><span class=\"dk-label-edge\"></span></span><span class=\"relative\"><span>Ship</span></span></button>",
     "values": [],
     "paint": [],
@@ -217,28 +217,28 @@
     "focus": null,
     "log": [["onUpdateModelValue", true]]
   },
-  "DitherCheckbox > renders and paints as its Solid twin, { modelValue: false }": {
+  "DitherCheckbox > renders and paints as recorded, { modelValue: false }": {
     "html": "<button aria-checked=\"false\" class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative inline-flex min-h-10 items-center gap-2 text-left\" role=\"checkbox\" type=\"button\"><span class=\"relative size-4 shrink-0\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas></span><span class=\"text-[13px] text-foreground\"><span>Agree</span></span></button>",
     "values": [],
     "paint": ["20x20:1600/c2v9xh"],
     "focus": null,
     "log": []
   },
-  "DitherCheckbox > renders and paints as its Solid twin, { modelValue: false, …(2) }": {
+  "DitherCheckbox > renders and paints as recorded, { modelValue: false, …(2) }": {
     "html": "<button aria-checked=\"false\" class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative inline-flex min-h-10 items-center gap-2 text-left w-full\" disabled=\"\" role=\"checkbox\" type=\"button\"><span class=\"relative size-4 shrink-0\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas></span><span class=\"text-[13px] text-foreground\"><span>Agree</span></span></button>",
     "values": [],
     "paint": ["20x20:1600/c2v9xh"],
     "focus": null,
     "log": []
   },
-  "DitherCheckbox > renders and paints as its Solid twin, { modelValue: true }": {
+  "DitherCheckbox > renders and paints as recorded, { modelValue: true }": {
     "html": "<button aria-checked=\"true\" class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative inline-flex min-h-10 items-center gap-2 text-left\" role=\"checkbox\" type=\"button\"><span class=\"relative size-4 shrink-0\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas></span><span class=\"text-[13px] text-foreground\"><span>Agree</span></span></button>",
     "values": [],
     "paint": ["20x20:1600/me9id0"],
     "focus": null,
     "log": []
   },
-  "DitherCheckbox > renders and paints as its Solid twin, { modelValue: true, …(2) }": {
+  "DitherCheckbox > renders and paints as recorded, { modelValue: true, …(2) }": {
     "html": "<button aria-checked=\"true\" class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative inline-flex min-h-10 items-center gap-2 text-left\" role=\"checkbox\" type=\"button\"><span class=\"relative size-4 shrink-0\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas></span><span class=\"text-[13px] text-foreground\"><span>Agree</span></span></button>",
     "values": [],
     "paint": ["20x20:1600/11hklq4"],
@@ -252,21 +252,21 @@
     "focus": null,
     "log": []
   },
-  "DitherColorSwatch > renders as its Solid twin, { color: '#ff8800', …(3) }": {
+  "DitherColorSwatch > renders as recorded, { color: '#ff8800', …(3) }": {
     "html": "<button aria-label=\"Select Ember\" aria-pressed=\"true\" class=\"rounded-md border border-border/60 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none motion-reduce:hover:scale-100 ring-2 ring-accent/70 ring-offset-2 ring-offset-background\" style=\"background: rgb(255, 136, 0); width: 32px; height: 32px;\" type=\"button\"></button>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherColorSwatch > renders as its Solid twin, { disabled: true, 'data-x': '1' }": {
+  "DitherColorSwatch > renders as recorded, { disabled: true, 'data-x': '1' }": {
     "html": "<button aria-label=\"Select #5227FF\" class=\"rounded-md border border-border/60 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none motion-reduce:hover:scale-100\" data-x=\"1\" disabled=\"\" style=\"background: rgb(82, 39, 255); width: 24px; height: 24px;\" type=\"button\"></button>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherColorSwatch > renders as its Solid twin, {}": {
+  "DitherColorSwatch > renders as recorded, {}": {
     "html": "<button aria-label=\"Select #5227FF\" class=\"rounded-md border border-border/60 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none motion-reduce:hover:scale-100\" style=\"background: rgb(82, 39, 255); width: 24px; height: 24px;\" type=\"button\"></button>",
     "values": [],
     "paint": [],
@@ -287,7 +287,7 @@
     "focus": null,
     "log": []
   },
-  "DitherField > renders its children as its Solid twin": {
+  "DitherField > renders its children as recorded": {
     "html": "<div class=\"grid gap-1.5\"><label class=\"text-[12px] font-medium text-foreground/90\" for=\"dk-field-#-control\" id=\"dk-field-#-label\">Notes</label><span>inside</span><p class=\"text-[11px] leading-relaxed text-muted-foreground\" id=\"dk-field-#-help\">Optional</p></div>",
     "values": [],
     "paint": [],
@@ -329,21 +329,21 @@
     "focus": null,
     "log": []
   },
-  "DitherFieldset, DitherForm, InputGroup > renders a fieldset as its Solid twin": {
+  "DitherFieldset, DitherForm, InputGroup > renders a fieldset as recorded": {
     "html": "<fieldset class=\"rounded-lg border border-border/60 p-4\"><legend class=\"px-1.5 text-[11px] uppercase tracking-[0.2em] text-muted-foreground\">Shipping</legend><div class=\"grid gap-4\"><span>fields</span></div></fieldset>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherFieldset, DitherForm, InputGroup > renders a form as its Solid twin, and submits without the browser's own": {
+  "DitherFieldset, DitherForm, InputGroup > renders a form as recorded, and submits without the browser's own": {
     "html": "<form aria-label=\"Sign in\" id=\"signin\" novalidate=\"\"><span>fields</span></form>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": [["onSubmit"]]
   },
-  "DitherFieldset, DitherForm, InputGroup > renders an input group's addons as its Solid twin": {
+  "DitherFieldset, DitherForm, InputGroup > renders an input group's addons as recorded": {
     "html": "<div class=\"flex w-full items-center gap-1.5 rounded-md border border-border bg-background/60 px-2 transition-[border-color,box-shadow] focus-within:border-ring motion-reduce:transition-none max-w-xs\"><span class=\"shrink-0 text-[12px] text-muted-foreground\"><b>$</b></span><span>amount</span><span class=\"shrink-0 text-[12px] text-muted-foreground\"><b>USD</b></span></div>",
     "values": [],
     "paint": [],
@@ -364,35 +364,35 @@
     "focus": null,
     "log": []
   },
-  "DitherInput > renders as its Solid twin, { disabled: true, id: 'own', …(2) }": {
+  "DitherInput > renders as recorded, { disabled: true, id: 'own', …(2) }": {
     "html": "<input aria-describedby=\"elsewhere\" class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none w-full read-only:cursor-default read-only:bg-card/40 read-only:text-muted-foreground\" disabled=\"\" id=\"own\" name=\"n\" type=\"text\">",
     "values": [["", false]],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherInput > renders as its Solid twin, { modelValue: 'hi', …(1) }": {
+  "DitherInput > renders as recorded, { modelValue: 'hi', …(1) }": {
     "html": "<input class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none w-full read-only:cursor-default read-only:bg-card/40 read-only:text-muted-foreground\" placeholder=\"Name\" type=\"text\">",
     "values": [["hi", false]],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherInput > renders as its Solid twin, { readonly: true, modelValue: 'fixed' }": {
+  "DitherInput > renders as recorded, { readonly: true, modelValue: 'fixed' }": {
     "html": "<input class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none w-full read-only:cursor-default read-only:bg-card/40 read-only:text-muted-foreground\" readonly=\"\" type=\"text\">",
     "values": [["fixed", false]],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherInput > renders as its Solid twin, { type: 'email', invalid: true }": {
+  "DitherInput > renders as recorded, { type: 'email', invalid: true }": {
     "html": "<input aria-invalid=\"true\" class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none focus-visible:ring-1 focus-visible:ring-ring w-full read-only:cursor-default read-only:bg-card/40 read-only:text-muted-foreground\" style=\"border-color: var(--swatch-red);\" type=\"email\">",
     "values": [["", false]],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherInput > renders as its Solid twin, {}": {
+  "DitherInput > renders as recorded, {}": {
     "html": "<input class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none w-full read-only:cursor-default read-only:bg-card/40 read-only:text-muted-foreground\" type=\"text\">",
     "values": [["", false]],
     "paint": [],
@@ -410,42 +410,42 @@
       ["onUpdateModelValue", 100]
     ]
   },
-  "DitherKnob > renders as its Solid twin, { disabled: true, class: 'm-2' }": {
+  "DitherKnob > renders as recorded, { disabled: true, class: 'm-2' }": {
     "html": "<div class=\"grid justify-items-center gap-1.5 m-2\"><div aria-disabled=\"true\" aria-label=\"Knob\" aria-valuemax=\"100\" aria-valuemin=\"0\" aria-valuenow=\"50\" class=\"relative cursor-ns-resize touch-none rounded-full border border-border bg-card/80 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none pointer-events-none opacity-40\" role=\"slider\" style=\"width: 72px; height: 72px;\" tabindex=\"0\"><span class=\"absolute left-1/2 top-1/2 block h-[calc(50%-4px)] w-0.5 origin-bottom -translate-x-1/2 rounded-full bg-accent\" style=\"transform-origin: bottom center; transform: translate(-50%, -100%) rotate(0deg);\"></span><span class=\"absolute inset-1.5 rounded-full border border-border/60 bg-background/60\"></span></div><span class=\"text-[11px] tabular-nums text-muted-foreground\">50</span></div>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherKnob > renders as its Solid twin, { modelValue: 10, min: 0, …(3) }": {
+  "DitherKnob > renders as recorded, { modelValue: 10, min: 0, …(3) }": {
     "html": "<div class=\"grid justify-items-center gap-1.5\"><div aria-label=\"Gain\" aria-valuemax=\"20\" aria-valuemin=\"0\" aria-valuenow=\"10\" class=\"relative cursor-ns-resize touch-none rounded-full border border-border bg-card/80 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none\" role=\"slider\" style=\"width: 48px; height: 48px;\" tabindex=\"0\"><span class=\"absolute left-1/2 top-1/2 block h-[calc(50%-4px)] w-0.5 origin-bottom -translate-x-1/2 rounded-full bg-accent\" style=\"transform-origin: bottom center; transform: translate(-50%, -100%) rotate(0deg);\"></span><span class=\"absolute inset-1.5 rounded-full border border-border/60 bg-background/60\"></span></div><span class=\"text-[11px] tabular-nums text-muted-foreground\">10</span></div>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherKnob > renders as its Solid twin, {}": {
+  "DitherKnob > renders as recorded, {}": {
     "html": "<div class=\"grid justify-items-center gap-1.5\"><div aria-label=\"Knob\" aria-valuemax=\"100\" aria-valuemin=\"0\" aria-valuenow=\"50\" class=\"relative cursor-ns-resize touch-none rounded-full border border-border bg-card/80 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none\" role=\"slider\" style=\"width: 72px; height: 72px;\" tabindex=\"0\"><span class=\"absolute left-1/2 top-1/2 block h-[calc(50%-4px)] w-0.5 origin-bottom -translate-x-1/2 rounded-full bg-accent\" style=\"transform-origin: bottom center; transform: translate(-50%, -100%) rotate(0deg);\"></span><span class=\"absolute inset-1.5 rounded-full border border-border/60 bg-background/60\"></span></div><span class=\"text-[11px] tabular-nums text-muted-foreground\">50</span></div>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherNumberField > renders as its Solid twin, { modelValue: 0, min: 0, max: 10, …(1) }": {
+  "DitherNumberField > renders as recorded, { modelValue: 0, min: 0, max: 10, …(1) }": {
     "html": "<div class=\"flex items-center gap-2\"><button aria-label=\"Decrease\" class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 size-10 rounded-md border border-border text-muted-foreground transition-colors hover:bg-card hover:text-foreground\" disabled=\"\" type=\"button\">-</button><input aria-label=\"Seats\" aria-valuemax=\"10\" aria-valuemin=\"0\" aria-valuenow=\"0\" class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none w-20 text-center tabular-nums\" inputmode=\"numeric\" role=\"spinbutton\" type=\"text\"><button aria-label=\"Increase\" class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 size-10 rounded-md border border-border text-muted-foreground transition-colors hover:bg-card hover:text-foreground\" type=\"button\">+</button></div>",
     "values": [["0", false]],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherNumberField > renders as its Solid twin, { modelValue: 10, min: 0, …(2) }": {
+  "DitherNumberField > renders as recorded, { modelValue: 10, min: 0, …(2) }": {
     "html": "<div class=\"flex items-center gap-2\"><button aria-label=\"Decrease\" class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 size-10 rounded-md border border-border text-muted-foreground transition-colors hover:bg-card hover:text-foreground\" disabled=\"\" type=\"button\">-</button><input aria-valuemax=\"10\" aria-valuemin=\"0\" aria-valuenow=\"10\" class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none w-20 text-center tabular-nums\" disabled=\"\" inputmode=\"numeric\" role=\"spinbutton\" type=\"text\"><button aria-label=\"Increase\" class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 size-10 rounded-md border border-border text-muted-foreground transition-colors hover:bg-card hover:text-foreground\" disabled=\"\" type=\"button\">+</button></div>",
     "values": [["10", false]],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherNumberField > renders as its Solid twin, { modelValue: 5 }": {
+  "DitherNumberField > renders as recorded, { modelValue: 5 }": {
     "html": "<div class=\"flex items-center gap-2\"><button aria-label=\"Decrease\" class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 size-10 rounded-md border border-border text-muted-foreground transition-colors hover:bg-card hover:text-foreground\" type=\"button\">-</button><input aria-valuenow=\"5\" class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none w-20 text-center tabular-nums\" inputmode=\"numeric\" role=\"spinbutton\" type=\"text\"><button aria-label=\"Increase\" class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 size-10 rounded-md border border-border text-muted-foreground transition-colors hover:bg-card hover:text-foreground\" type=\"button\">+</button></div>",
     "values": [["5", false]],
     "paint": [],
@@ -480,7 +480,7 @@
       ["onComplete", "1234"]
     ]
   },
-  "DitherOtpField > renders as its Solid twin, { length: 4, modelValue: '12' }": {
+  "DitherOtpField > renders as recorded, { length: 4, modelValue: '12' }": {
     "html": "<div aria-label=\"Verification code\" class=\"flex gap-2\" role=\"group\"><input aria-label=\"Digit 1\" autocomplete=\"one-time-code\" class=\"h-11 w-9 rounded-md border border-border bg-background/60 text-center font-mono text-[13px] text-foreground outline-none transition-colors focus:border-ring\" inputmode=\"numeric\" maxlength=\"1\" pattern=\"[0-9]*\" type=\"text\"><input aria-label=\"Digit 2\" autocomplete=\"one-time-code\" class=\"h-11 w-9 rounded-md border border-border bg-background/60 text-center font-mono text-[13px] text-foreground outline-none transition-colors focus:border-ring\" inputmode=\"numeric\" maxlength=\"1\" pattern=\"[0-9]*\" type=\"text\"><input aria-label=\"Digit 3\" autocomplete=\"one-time-code\" class=\"h-11 w-9 rounded-md border border-border bg-background/60 text-center font-mono text-[13px] text-foreground outline-none transition-colors focus:border-ring\" inputmode=\"numeric\" maxlength=\"1\" pattern=\"[0-9]*\" type=\"text\"><input aria-label=\"Digit 4\" autocomplete=\"one-time-code\" class=\"h-11 w-9 rounded-md border border-border bg-background/60 text-center font-mono text-[13px] text-foreground outline-none transition-colors focus:border-ring\" inputmode=\"numeric\" maxlength=\"1\" pattern=\"[0-9]*\" type=\"text\"></div>",
     "values": [
       ["1", false],
@@ -492,7 +492,7 @@
     "focus": null,
     "log": []
   },
-  "DitherOtpField > renders as its Solid twin, {}": {
+  "DitherOtpField > renders as recorded, {}": {
     "html": "<div aria-label=\"Verification code\" class=\"flex gap-2\" role=\"group\"><input aria-label=\"Digit 1\" autocomplete=\"one-time-code\" class=\"h-11 w-9 rounded-md border border-border bg-background/60 text-center font-mono text-[13px] text-foreground outline-none transition-colors focus:border-ring\" inputmode=\"numeric\" maxlength=\"1\" pattern=\"[0-9]*\" type=\"text\"><input aria-label=\"Digit 2\" autocomplete=\"one-time-code\" class=\"h-11 w-9 rounded-md border border-border bg-background/60 text-center font-mono text-[13px] text-foreground outline-none transition-colors focus:border-ring\" inputmode=\"numeric\" maxlength=\"1\" pattern=\"[0-9]*\" type=\"text\"><input aria-label=\"Digit 3\" autocomplete=\"one-time-code\" class=\"h-11 w-9 rounded-md border border-border bg-background/60 text-center font-mono text-[13px] text-foreground outline-none transition-colors focus:border-ring\" inputmode=\"numeric\" maxlength=\"1\" pattern=\"[0-9]*\" type=\"text\"><input aria-label=\"Digit 4\" autocomplete=\"one-time-code\" class=\"h-11 w-9 rounded-md border border-border bg-background/60 text-center font-mono text-[13px] text-foreground outline-none transition-colors focus:border-ring\" inputmode=\"numeric\" maxlength=\"1\" pattern=\"[0-9]*\" type=\"text\"><input aria-label=\"Digit 5\" autocomplete=\"one-time-code\" class=\"h-11 w-9 rounded-md border border-border bg-background/60 text-center font-mono text-[13px] text-foreground outline-none transition-colors focus:border-ring\" inputmode=\"numeric\" maxlength=\"1\" pattern=\"[0-9]*\" type=\"text\"><input aria-label=\"Digit 6\" autocomplete=\"one-time-code\" class=\"h-11 w-9 rounded-md border border-border bg-background/60 text-center font-mono text-[13px] text-foreground outline-none transition-colors focus:border-ring\" inputmode=\"numeric\" maxlength=\"1\" pattern=\"[0-9]*\" type=\"text\"></div>",
     "values": [
       ["", false],
@@ -518,14 +518,14 @@
     "focus": null,
     "log": []
   },
-  "DitherRadioGroup > renders and paints as its Solid twin, { options: [Array], …(2) }": {
+  "DitherRadioGroup > renders and paints as recorded, { options: [Array], …(2) }": {
     "html": "<div aria-label=\"Letters\" class=\"grid gap-3\" role=\"radiogroup\"><button aria-checked=\"true\" class=\"inline-flex min-h-6 items-center gap-2 text-left focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40\" role=\"radio\" tabindex=\"0\" type=\"button\"><span class=\"relative size-4 shrink-0\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas></span><span class=\"text-[13px] text-foreground\">Alpha</span></button><button aria-checked=\"false\" class=\"inline-flex min-h-6 items-center gap-2 text-left focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40\" disabled=\"\" role=\"radio\" tabindex=\"-1\" type=\"button\"><span class=\"relative size-4 shrink-0\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas></span><span class=\"text-[13px] text-foreground\">Beta</span></button><button aria-checked=\"false\" class=\"inline-flex min-h-6 items-center gap-2 text-left focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40\" role=\"radio\" tabindex=\"-1\" type=\"button\"><span class=\"relative size-4 shrink-0\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas></span><span class=\"text-[13px] text-foreground\">Gamma</span></button></div>",
     "values": [],
     "paint": ["20x20:1600/j25n6x", "20x20:1600/1kqt5fp", "20x20:1600/1kqt5fp"],
     "focus": null,
     "log": []
   },
-  "DitherRadioGroup > renders and paints as its Solid twin, { options: [Array], …(3) }": {
+  "DitherRadioGroup > renders and paints as recorded, { options: [Array], …(3) }": {
     "html": "<div class=\"grid gap-1\" role=\"radiogroup\"><button aria-checked=\"false\" class=\"inline-flex min-h-6 items-center gap-2 text-left focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40\" role=\"radio\" tabindex=\"0\" type=\"button\"><span class=\"relative size-4 shrink-0\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas></span><span class=\"text-[13px] text-foreground\">Alpha</span></button><button aria-checked=\"false\" class=\"inline-flex min-h-6 items-center gap-2 text-left focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40\" disabled=\"\" role=\"radio\" tabindex=\"-1\" type=\"button\"><span class=\"relative size-4 shrink-0\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas></span><span class=\"text-[13px] text-foreground\">Beta</span></button><button aria-checked=\"false\" class=\"inline-flex min-h-6 items-center gap-2 text-left focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40\" role=\"radio\" tabindex=\"-1\" type=\"button\"><span class=\"relative size-4 shrink-0\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"20\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas></span><span class=\"text-[13px] text-foreground\">Gamma</span></button></div>",
     "values": [],
     "paint": ["20x20:1600/1kqt5fp", "20x20:1600/1kqt5fp", "20x20:1600/1kqt5fp"],
@@ -554,21 +554,21 @@
       ["onUpdateModelValue", 0]
     ]
   },
-  "DitherRating > renders and paints as its Solid twin, { modelValue: 2, max: 4, …(4) }": {
+  "DitherRating > renders and paints as recorded, { modelValue: 2, max: 4, …(4) }": {
     "html": "<span aria-label=\"Taste\" aria-valuemax=\"4\" aria-valuemin=\"0\" aria-valuenow=\"2\" aria-valuetext=\"2 out of 4\" class=\"inline-flex rounded-sm outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-ring\" role=\"slider\" tabindex=\"0\"><canvas aria-hidden=\"true\" height=\"8\" style=\"image-rendering: pixelated; width: 64px; height: 16px;\" width=\"32\"></canvas></span>",
     "values": [],
     "paint": ["32x8:1024/1vd53pl"],
     "focus": null,
     "log": []
   },
-  "DitherRating > renders and paints as its Solid twin, { modelValue: 3 }": {
+  "DitherRating > renders and paints as recorded, { modelValue: 3 }": {
     "html": "<span aria-label=\"Rating\" aria-valuemax=\"5\" aria-valuemin=\"0\" aria-valuenow=\"3\" aria-valuetext=\"3 out of 5\" class=\"inline-flex rounded-sm outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-ring\" role=\"slider\" tabindex=\"0\"><canvas aria-hidden=\"true\" height=\"11\" style=\"image-rendering: pixelated; width: 110px; height: 22px;\" width=\"55\"></canvas></span>",
     "values": [],
     "paint": ["55x11:2420/1rilmbb"],
     "focus": null,
     "log": []
   },
-  "DitherRating > renders and paints as its Solid twin, { modelValue: 3.5, readonly: true }": {
+  "DitherRating > renders and paints as recorded, { modelValue: 3.5, readonly: true }": {
     "html": "<span aria-label=\"Rating\" aria-readonly=\"true\" aria-valuetext=\"3.5 out of 5\" class=\"inline-flex rounded-sm outline-none\" role=\"img\"><canvas aria-hidden=\"true\" height=\"11\" style=\"image-rendering: pixelated; width: 110px; height: 22px;\" width=\"55\"></canvas></span>",
     "values": [],
     "paint": ["55x11:2420/67yoph"],
@@ -585,35 +585,35 @@
       ["onUpdateModelValue", [20, 90]]
     ]
   },
-  "DitherSlider > renders and paints as its Solid twin, { modelValue: [Array], …(2) }": {
+  "DitherSlider > renders and paints as recorded, { modelValue: [Array], …(2) }": {
     "html": "<div class=\"relative -my-1 h-6 w-full touch-none select-none cursor-pointer\"><div class=\"absolute top-1/2 h-1.5 w-full -translate-y-1/2 overflow-hidden rounded-[2px]\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"3\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas></div><div aria-label=\"Price minimum\" aria-valuemax=\"60\" aria-valuemin=\"0\" aria-valuenow=\"20\" class=\"absolute top-1/2 grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[4px]\" role=\"slider\" style=\"left: 20%;\" tabindex=\"0\"><span class=\"size-3 rounded-[2px] bg-foreground\"></span></div><div aria-label=\"Price maximum\" aria-valuemax=\"100\" aria-valuemin=\"20\" aria-valuenow=\"60\" class=\"absolute top-1/2 grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[4px]\" role=\"slider\" style=\"left: 60%;\" tabindex=\"0\"><span class=\"size-3 rounded-[2px] bg-foreground\"></span></div></div>",
     "values": [],
     "paint": ["20x3:240/6t4p9h"],
     "focus": null,
     "log": []
   },
-  "DitherSlider > renders and paints as its Solid twin, { modelValue: 30, label: 'Volume' }": {
+  "DitherSlider > renders and paints as recorded, { modelValue: 30, label: 'Volume' }": {
     "html": "<div class=\"relative -my-1 h-6 w-full touch-none select-none cursor-pointer\"><div class=\"absolute top-1/2 h-1.5 w-full -translate-y-1/2 overflow-hidden rounded-[2px]\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"3\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas></div><div aria-label=\"Volume\" aria-valuemax=\"100\" aria-valuemin=\"0\" aria-valuenow=\"30\" class=\"absolute top-1/2 grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[4px]\" role=\"slider\" style=\"left: 30%;\" tabindex=\"0\"><span class=\"size-3 rounded-[2px] bg-foreground\"></span></div></div>",
     "values": [],
     "paint": ["20x3:240/1xt3561"],
     "focus": null,
     "log": []
   },
-  "DitherSlider > renders and paints as its Solid twin, { modelValue: 40, disabled: true, …(1) }": {
+  "DitherSlider > renders and paints as recorded, { modelValue: 40, disabled: true, …(1) }": {
     "html": "<div class=\"relative -my-1 h-6 touch-none select-none pointer-events-none opacity-40 w-40\"><div class=\"absolute top-1/2 h-1.5 w-full -translate-y-1/2 overflow-hidden rounded-[2px]\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"3\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas></div><div aria-disabled=\"true\" aria-valuemax=\"100\" aria-valuemin=\"0\" aria-valuenow=\"40\" class=\"absolute top-1/2 grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[4px]\" role=\"slider\" style=\"left: 40%;\" tabindex=\"-1\"><span class=\"size-3 rounded-[2px] bg-foreground\"></span></div></div>",
     "values": [],
     "paint": ["20x3:240/16jpq6y"],
     "focus": null,
     "log": []
   },
-  "DitherSlider > renders and paints as its Solid twin, { modelValue: 5, min: 0, …(4) }": {
+  "DitherSlider > renders and paints as recorded, { modelValue: 5, min: 0, …(4) }": {
     "html": "<div class=\"relative -my-1 h-6 w-full touch-none select-none cursor-pointer\"><div class=\"absolute top-1/2 h-1.5 w-full -translate-y-1/2 overflow-hidden rounded-[2px]\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"3\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas></div><div aria-valuemax=\"1000\" aria-valuemin=\"0\" aria-valuenow=\"5\" class=\"absolute top-1/2 grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[4px]\" role=\"slider\" style=\"left: 0.5%;\" tabindex=\"0\"><span class=\"size-3 rounded-[2px] bg-foreground\"></span></div></div>",
     "values": [],
     "paint": ["20x3:240/eozrml"],
     "focus": null,
     "log": []
   },
-  "DitherSlider > renders and paints as its Solid twin, { modelValue: 50, ticks: true, …(3) }": {
+  "DitherSlider > renders and paints as recorded, { modelValue: 50, ticks: true, …(3) }": {
     "html": "<div class=\"relative -my-1 h-6 w-full touch-none select-none cursor-pointer\"><div class=\"absolute top-1/2 h-1.5 w-full -translate-y-1/2 overflow-hidden rounded-[2px]\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"3\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas></div><div aria-valuemax=\"100\" aria-valuemin=\"0\" aria-valuenow=\"50\" class=\"absolute top-1/2 grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[4px]\" role=\"slider\" style=\"left: 50%;\" tabindex=\"0\"><span class=\"size-3 rounded-[2px] bg-foreground\"></span></div></div>",
     "values": [],
     "paint": ["20x3:240/uy1ou1"],
@@ -638,21 +638,21 @@
     "focus": null,
     "log": [["onUpdateModelValue", true]]
   },
-  "DitherSwitch > renders and paints as its Solid twin, { modelValue: false, label: 'Wi-Fi' }": {
+  "DitherSwitch > renders and paints as recorded, { modelValue: false, label: 'Wi-Fi' }": {
     "html": "<button aria-checked=\"false\" aria-label=\"Wi-Fi\" class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative inline-flex size-10 shrink-0 items-center justify-center rounded-md\" role=\"switch\" type=\"button\"><span class=\"relative inline-flex h-5 w-9 items-center overflow-hidden rounded-[3px]\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"10\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas><span class=\"relative size-3.5 rounded-[2px] bg-foreground translate-x-[3px] transition-transform duration-150\"></span></span></button>",
     "values": [],
     "paint": ["20x10:800/nidk1x"],
     "focus": null,
     "log": []
   },
-  "DitherSwitch > renders and paints as its Solid twin, { modelValue: true, …(2) }": {
+  "DitherSwitch > renders and paints as recorded, { modelValue: true, …(2) }": {
     "html": "<button aria-checked=\"true\" aria-label=\"Wi-Fi\" class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative inline-flex size-10 shrink-0 items-center justify-center rounded-md\" role=\"switch\" type=\"button\"><span class=\"relative inline-flex h-5 w-9 items-center overflow-hidden rounded-[3px]\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"10\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas><span class=\"relative size-3.5 rounded-[2px] bg-foreground translate-x-[19px] transition-transform duration-150\"></span></span></button>",
     "values": [],
     "paint": ["20x10:800/153lgxu"],
     "focus": null,
     "log": []
   },
-  "DitherSwitch > renders and paints as its Solid twin, { modelValue: true, seed: 11, …(2) }": {
+  "DitherSwitch > renders and paints as recorded, { modelValue: true, seed: 11, …(2) }": {
     "html": "<button aria-checked=\"true\" class=\"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 relative inline-flex size-10 shrink-0 items-center justify-center rounded-md ml-1\" disabled=\"\" role=\"switch\" type=\"button\"><span class=\"relative inline-flex h-5 w-9 items-center overflow-hidden rounded-[3px]\"><canvas aria-hidden=\"true\" class=\"absolute inset-0 h-full w-full\" height=\"10\" style=\"image-rendering: pixelated;\" width=\"20\"></canvas><span class=\"relative size-3.5 rounded-[2px] bg-foreground translate-x-[19px] transition-transform duration-150\"></span></span></button>",
     "values": [],
     "paint": ["20x10:800/1520i37"],
@@ -666,63 +666,63 @@
     "focus": null,
     "log": [["onUpdateModelValue", "two\nlines"]]
   },
-  "DitherTextarea > renders as its Solid twin, { disabled: true, id: 'own', …(1) }": {
+  "DitherTextarea > renders as recorded, { disabled: true, id: 'own', …(1) }": {
     "html": "<textarea class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none block w-full leading-relaxed read-only:cursor-default read-only:bg-card/40 read-only:text-muted-foreground h-40\" disabled=\"\" id=\"own\" rows=\"4\" style=\"resize: vertical;\"></textarea>",
     "values": [["", null]],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherTextarea > renders as its Solid twin, { invalid: true, readonly: true, …(1) }": {
+  "DitherTextarea > renders as recorded, { invalid: true, readonly: true, …(1) }": {
     "html": "<textarea aria-invalid=\"true\" class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none focus-visible:ring-1 focus-visible:ring-ring block w-full leading-relaxed read-only:cursor-default read-only:bg-card/40 read-only:text-muted-foreground\" placeholder=\"Notes\" readonly=\"\" rows=\"4\" style=\"resize: vertical; border-color: var(--swatch-red);\"></textarea>",
     "values": [["", null]],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherTextarea > renders as its Solid twin, { modelValue: 'Line one', …(2) }": {
+  "DitherTextarea > renders as recorded, { modelValue: 'Line one', …(2) }": {
     "html": "<textarea class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none block w-full leading-relaxed read-only:cursor-default read-only:bg-card/40 read-only:text-muted-foreground\" rows=\"2\" style=\"resize: none;\"></textarea>",
     "values": [["Line one", null]],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherTextarea > renders as its Solid twin, {}": {
+  "DitherTextarea > renders as recorded, {}": {
     "html": "<textarea class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none block w-full leading-relaxed read-only:cursor-default read-only:bg-card/40 read-only:text-muted-foreground\" rows=\"4\" style=\"resize: vertical;\"></textarea>",
     "values": [["", null]],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherToggle > renders as its Solid twin, { modelValue: false }": {
+  "DitherToggle > renders as recorded, { modelValue: false }": {
     "html": "<button aria-pressed=\"false\" class=\"relative isolate overflow-hidden rounded-md border px-2.5 py-1.5 font-mono text-[12px] transition-colors focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 border-border text-muted-foreground hover:text-foreground\" type=\"button\"><span class=\"relative block leading-[18px]\"><span>B</span></span></button>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherToggle > renders as its Solid twin, { modelValue: false, …(2) }": {
+  "DitherToggle > renders as recorded, { modelValue: false, …(2) }": {
     "html": "<button aria-label=\"Bold\" aria-pressed=\"false\" class=\"relative isolate overflow-hidden rounded-md border px-2.5 py-1.5 font-mono text-[12px] transition-colors focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 border-border text-muted-foreground hover:text-foreground\" disabled=\"\" type=\"button\"><span class=\"relative block leading-[18px]\"><span>B</span></span></button>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherToggle > renders as its Solid twin, { modelValue: true }": {
+  "DitherToggle > renders as recorded, { modelValue: true }": {
     "html": "<button aria-pressed=\"true\" class=\"relative isolate overflow-hidden rounded-md border px-2.5 py-1.5 font-mono text-[12px] transition-colors focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 border-transparent text-foreground\" type=\"button\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"over\" style=\"--dk-rows: 15; --dk-edge: rgb(53 143 243 / 0.502);\"><span class=\"dk-label-layer dk-label-image\" style=\"--dk-img: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAPCAMAAAD06J6PAAAAS1BMVEU1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/Mgq5j1AAAAGXRSTlMyNjk9QURIS1JafoePmKGqs7zFztfg6fL7kKlnIAAAAEpJREFUeAFj4AJCBkZuRkYGHiYeJgZmZmZeBj4WPhYGVn5WfgYBNgE2BnZBdkEGISBg4BDmEGYQAQIGTlFOUQYxIGAQBwIGCSAAAFSFAxtytgdtAAAAAElFTkSuQmCC&quot;);\"></span><span class=\"dk-label-edge\"></span></span><span class=\"relative block leading-[18px]\"><span>B</span></span></button>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherToggle > renders as its Solid twin, { modelValue: true, color: 'yellow' }": {
+  "DitherToggle > renders as recorded, { modelValue: true, color: 'yellow' }": {
     "html": "<button aria-pressed=\"true\" class=\"relative isolate overflow-hidden rounded-md border px-2.5 py-1.5 font-mono text-[12px] transition-colors focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 border-transparent text-foreground\" type=\"button\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"over\" style=\"--dk-rows: 15; --dk-edge: rgb(128 128 128 / 0.502);\"><span class=\"dk-label-layer dk-label-image\" style=\"--dk-img: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAPCAMAAAD06J6PAAAAS1BMVEWAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIBQLkZGAAAAGXRSTlMyNjk9QURIS1JafoePmKGqs7zFztfg6fL7kKlnIAAAAEpJREFUeAFj4AJCBkZuRkYGHiYeJgZmZmZeBj4WPhYGVn5WfgYBNgE2BnZBdkEGISBg4BDmEGYQAQIGTlFOUQYxIGAQBwIGCSAAAFSFAxtytgdtAAAAAElFTkSuQmCC&quot;);\"></span><span class=\"dk-label-edge\"></span></span><span class=\"relative block leading-[18px]\"><span>B</span></span></button>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherToggle > renders as its Solid twin, { modelValue: true, seed: 5 }": {
+  "DitherToggle > renders as recorded, { modelValue: true, seed: 5 }": {
     "html": "<button aria-pressed=\"true\" class=\"relative isolate overflow-hidden rounded-md border px-2.5 py-1.5 font-mono text-[12px] transition-colors focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 border-transparent text-black\" type=\"button\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"over\" style=\"--dk-rows: 15; --dk-edge: rgb(57 239 236 / 0.502);\"><span class=\"dk-label-layer dk-label-image\" style=\"--dk-img: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAPCAMAAAD06J6PAAAAUVBMVEU57+w57+w57+w57+w57+w57+w57+w57+w57+w57+w57+w57+w57+w57+w57+w57+w57+w57+w57+w57+w57+w57+w57+w57+w57+w57+w57+w1VJBkAAAAG3RSTlMyNjk9QURIS1JWWmF+h4+YoaqzvMXO1+Dp8vuLP67sAAAATUlEQVR4AWPgAUIGRl5GRgY+Jj4mBmZmZn4GARYBFgZWQVZWBiE2ITYGdmF2YQYRIGDgEOUQZRDjFBNj4BIXF2eQAAIGSUluSQYpIAAAWtUDT5lftdcAAAAASUVORK5CYII=&quot;);\"></span><span class=\"dk-label-edge\"></span></span><span class=\"relative block leading-[18px]\"><span>B</span></span></button>",
     "values": [],
     "paint": [],
@@ -746,21 +746,21 @@
       ["onUpdateModelValue", ["c"]]
     ]
   },
-  "DitherToggleGroup > renders as its Solid twin, { options: [Array], …(2) }": {
+  "DitherToggleGroup > renders as recorded, { options: [Array], …(2) }": {
     "html": "<div class=\"inline-flex gap-1 rounded-md border border-border/60 p-1\" role=\"group\"><button aria-pressed=\"true\" class=\"relative isolate overflow-hidden rounded-md border px-2.5 py-1.5 font-mono text-[12px] transition-colors focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 border-transparent text-foreground\" type=\"button\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"over\" style=\"--dk-rows: 15; --dk-edge: rgb(53 143 243 / 0.502);\"><span class=\"dk-label-layer dk-label-image\" style=\"--dk-img: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAPCAMAAAD06J6PAAAAS1BMVEU1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/Mgq5j1AAAAGXRSTlMyNjk9QURIS1JafoePmKGqs7zFztfg6fL7kKlnIAAAAEpJREFUeAFj4AJCBkZuRkYGHiYeJgZmZmZeBj4WPhYGVn5WfgYBNgE2BnZBdkEGISBg4BDmEGYQAQIGTlFOUQYxIGAQBwIGCSAAAFSFAxtytgdtAAAAAElFTkSuQmCC&quot;);\"></span><span class=\"dk-label-edge\"></span></span><span class=\"relative block leading-[18px]\">Alpha</span></button><button aria-pressed=\"false\" class=\"relative isolate overflow-hidden rounded-md border px-2.5 py-1.5 font-mono text-[12px] transition-colors focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 border-transparent text-muted-foreground hover:text-foreground\" disabled=\"\" type=\"button\"><span class=\"relative block leading-[18px]\">Beta</span></button><button aria-pressed=\"true\" class=\"relative isolate overflow-hidden rounded-md border px-2.5 py-1.5 font-mono text-[12px] transition-colors focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 border-transparent text-foreground\" type=\"button\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"over\" style=\"--dk-rows: 15; --dk-edge: rgb(53 143 243 / 0.502);\"><span class=\"dk-label-layer dk-label-image\" style=\"--dk-img: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAPCAMAAAD06J6PAAAAS1BMVEU1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/Mgq5j1AAAAGXRSTlMyNjk9QURIS1JafoePmKGqs7zFztfg6fL7kKlnIAAAAEpJREFUeAFj4AJCBkZuRkYGHiYeJgZmZmZeBj4WPhYGVn5WfgYBNgE2BnZBdkEGISBg4BDmEGYQAQIGTlFOUQYxIGAQBwIGCSAAAFSFAxtytgdtAAAAAElFTkSuQmCC&quot;);\"></span><span class=\"dk-label-edge\"></span></span><span class=\"relative block leading-[18px]\">Gamma</span></button></div>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherToggleGroup > renders as its Solid twin, { options: [Array], …(3) }": {
+  "DitherToggleGroup > renders as recorded, { options: [Array], …(3) }": {
     "html": "<div class=\"inline-flex gap-1 rounded-md border border-border/60 p-1 w-full\" role=\"radiogroup\"><button aria-checked=\"false\" class=\"relative isolate overflow-hidden rounded-md border px-2.5 py-1.5 font-mono text-[12px] transition-colors focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 border-transparent text-muted-foreground hover:text-foreground\" role=\"radio\" tabindex=\"-1\" type=\"button\"><span class=\"relative block leading-[18px]\">Alpha</span></button><button aria-checked=\"false\" class=\"relative isolate overflow-hidden rounded-md border px-2.5 py-1.5 font-mono text-[12px] transition-colors focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 border-transparent text-muted-foreground hover:text-foreground\" disabled=\"\" role=\"radio\" tabindex=\"-1\" type=\"button\"><span class=\"relative block leading-[18px]\">Beta</span></button><button aria-checked=\"true\" class=\"relative isolate overflow-hidden rounded-md border px-2.5 py-1.5 font-mono text-[12px] transition-colors focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 border-transparent text-foreground\" role=\"radio\" tabindex=\"0\" type=\"button\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"over\" style=\"--dk-rows: 15; --dk-edge: rgb(128 128 128 / 0.502);\"><span class=\"dk-label-layer dk-label-image\" style=\"--dk-img: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAPCAMAAAD06J6PAAAAS1BMVEWAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIBQLkZGAAAAGXRSTlMyNjk9QURIS1JafoePmKGqs7zFztfg6fL7kKlnIAAAAEpJREFUeAFj4AJCBkZuRkYGHiYeJgZmZmZeBj4WPhYGVn5WfgYBNgE2BnZBdkEGISBg4BDmEGYQAQIGTlFOUQYxIGAQBwIGCSAAAFSFAxtytgdtAAAAAElFTkSuQmCC&quot;);\"></span><span class=\"dk-label-edge\"></span></span><span class=\"relative block leading-[18px]\">Gamma</span></button></div>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "DitherToggleGroup > renders as its Solid twin, { options: [Array], modelValue: 'a' }": {
+  "DitherToggleGroup > renders as recorded, { options: [Array], modelValue: 'a' }": {
     "html": "<div class=\"inline-flex gap-1 rounded-md border border-border/60 p-1\" role=\"radiogroup\"><button aria-checked=\"true\" class=\"relative isolate overflow-hidden rounded-md border px-2.5 py-1.5 font-mono text-[12px] transition-colors focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 border-transparent text-foreground\" role=\"radio\" tabindex=\"0\" type=\"button\"><span aria-hidden=\"true\" class=\"dk-label-fill\" data-edge=\"over\" style=\"--dk-rows: 15; --dk-edge: rgb(53 143 243 / 0.502);\"><span class=\"dk-label-layer dk-label-image\" style=\"--dk-img: url(&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAPCAMAAAD06J6PAAAAS1BMVEU1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/M1j/Mgq5j1AAAAGXRSTlMyNjk9QURIS1JafoePmKGqs7zFztfg6fL7kKlnIAAAAEpJREFUeAFj4AJCBkZuRkYGHiYeJgZmZmZeBj4WPhYGVn5WfgYBNgE2BnZBdkEGISBg4BDmEGYQAQIGTlFOUQYxIGAQBwIGCSAAAFSFAxtytgdtAAAAAElFTkSuQmCC&quot;);\"></span><span class=\"dk-label-edge\"></span></span><span class=\"relative block leading-[18px]\">Alpha</span></button><button aria-checked=\"false\" class=\"relative isolate overflow-hidden rounded-md border px-2.5 py-1.5 font-mono text-[12px] transition-colors focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 border-transparent text-muted-foreground hover:text-foreground\" disabled=\"\" role=\"radio\" tabindex=\"-1\" type=\"button\"><span class=\"relative block leading-[18px]\">Beta</span></button><button aria-checked=\"false\" class=\"relative isolate overflow-hidden rounded-md border px-2.5 py-1.5 font-mono text-[12px] transition-colors focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 border-transparent text-muted-foreground hover:text-foreground\" role=\"radio\" tabindex=\"-1\" type=\"button\"><span class=\"relative block leading-[18px]\">Gamma</span></button></div>",
     "values": [],
     "paint": [],
@@ -788,21 +788,21 @@
     "focus": null,
     "log": []
   },
-  "InlineEdit > renders as its Solid twin, { modelValue: 'Fixed', …(2) }": {
+  "InlineEdit > renders as recorded, { modelValue: 'Fixed', …(2) }": {
     "html": "<span class=\"inline-flex w-full min-w-0 max-w-40\"><button class=\"max-w-full truncate rounded px-1.5 py-1 text-left transition-colors hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 font-mono text-[13px]\" disabled=\"\" type=\"button\"><span>Fixed</span></button></span>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "InlineEdit > renders as its Solid twin, { modelValue: 'Untitled' }": {
+  "InlineEdit > renders as recorded, { modelValue: 'Untitled' }": {
     "html": "<span class=\"inline-flex w-full min-w-0\"><button class=\"max-w-full truncate rounded px-1.5 py-1 text-left transition-colors hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 font-mono text-[13px]\" type=\"button\"><span>Untitled</span></button></span>",
     "values": [],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "InlineEdit > renders as its Solid twin, {}": {
+  "InlineEdit > renders as recorded, {}": {
     "html": "<span class=\"inline-flex w-full min-w-0\"><button class=\"max-w-full truncate rounded px-1.5 py-1 text-left transition-colors hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 text-muted-foreground font-mono text-[13px]\" type=\"button\"><span>—</span></button></span>",
     "values": [],
     "paint": [],
@@ -833,70 +833,70 @@
     "focus": null,
     "log": [["onUpdateModelValue", "a  \n  b"], ["onUpdateModelValue", "a  \nb"], ["onSubmit"]]
   },
-  "the input family > renders CodeInput as its Solid twin, [Function CodeInput]": {
+  "the input family > renders CodeInput as recorded, [Function CodeInput]": {
     "html": "<textarea class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none block w-full read-only:cursor-default read-only:bg-card/40 read-only:text-muted-foreground font-mono text-[12.5px] leading-relaxed\" placeholder=\"// paste or type…\" rows=\"6\" style=\"resize: vertical;\"></textarea>",
     "values": [["", null]],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "the input family > renders CodeInput as its Solid twin, [Function CodeInput] #2": {
+  "the input family > renders CodeInput as recorded, [Function CodeInput] #2": {
     "html": "<textarea class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none block w-full read-only:cursor-default read-only:bg-card/40 read-only:text-muted-foreground font-mono text-[12.5px] leading-relaxed\" disabled=\"\" placeholder=\"// paste or type…\" rows=\"3\" style=\"resize: vertical;\"></textarea>",
     "values": [["let a = 1", null]],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "the input family > renders CurrencyInput as its Solid twin, [Function CurrencyInput]": {
+  "the input family > renders CurrencyInput as recorded, [Function CurrencyInput]": {
     "html": "<div class=\"relative\"><span aria-hidden=\"true\" class=\"pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground\">$</span><input class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none w-full read-only:cursor-default read-only:bg-card/40 read-only:text-muted-foreground text-right tabular-nums pl-7\" inputmode=\"decimal\" placeholder=\"0.00\" type=\"text\"></div>",
     "values": [["1,234.5", false]],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "the input family > renders CurrencyInput as its Solid twin, [Function CurrencyInput] #2": {
+  "the input family > renders CurrencyInput as recorded, [Function CurrencyInput] #2": {
     "html": "<div class=\"relative\"><input class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none w-full read-only:cursor-default read-only:bg-card/40 read-only:text-muted-foreground text-right tabular-nums\" inputmode=\"decimal\" placeholder=\"0.00\" type=\"text\"></div>",
     "values": [["12", false]],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "the input family > renders EmailInput as its Solid twin, [Function EmailInput]": {
+  "the input family > renders EmailInput as recorded, [Function EmailInput]": {
     "html": "<input autocomplete=\"email\" class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none w-full read-only:cursor-default read-only:bg-card/40 read-only:text-muted-foreground\" inputmode=\"email\" placeholder=\"you@example.com\" type=\"email\">",
     "values": [["", false]],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "the input family > renders EmailInput as its Solid twin, [Function EmailInput] #2": {
+  "the input family > renders EmailInput as recorded, [Function EmailInput] #2": {
     "html": "<input aria-invalid=\"true\" autocomplete=\"email\" class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none focus-visible:ring-1 focus-visible:ring-ring w-full read-only:cursor-default read-only:bg-card/40 read-only:text-muted-foreground\" inputmode=\"email\" name=\"email\" placeholder=\"you@example.com\" style=\"border-color: var(--swatch-red);\" type=\"email\">",
     "values": [["a@b.c", false]],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "the input family > renders HotkeyInput as its Solid twin, [Function HotkeyInput]": {
+  "the input family > renders HotkeyInput as recorded, [Function HotkeyInput]": {
     "html": "<input class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none w-full read-only:cursor-default read-only:bg-card/40 read-only:text-muted-foreground cursor-default\" placeholder=\"Press a shortcut…\" readonly=\"\" type=\"text\">",
     "values": [["", false]],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "the input family > renders HotkeyInput as its Solid twin, [Function HotkeyInput] #2": {
+  "the input family > renders HotkeyInput as recorded, [Function HotkeyInput] #2": {
     "html": "<input class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none read-only:cursor-default read-only:bg-card/40 read-only:text-muted-foreground cursor-default w-40\" placeholder=\"\" readonly=\"\" type=\"text\">",
     "values": [["Ctrl+K", false]],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "the input family > renders PasswordInput as its Solid twin, [Function PasswordInput]": {
+  "the input family > renders PasswordInput as recorded, [Function PasswordInput]": {
     "html": "<div class=\"relative\"><input class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none w-full read-only:cursor-default read-only:bg-card/40 read-only:text-muted-foreground pr-9\" placeholder=\"Secret\" type=\"password\"><button aria-label=\"Show password\" aria-pressed=\"false\" class=\"absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1.5 text-muted-foreground transition-colors hover:text-foreground\" type=\"button\"><svg aria-hidden=\"true\" fill=\"none\" focusable=\"false\" height=\"14\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" viewBox=\"0 0 24 24\" width=\"14\"><path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z\"></path><path d=\"M12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6\"></path></svg></button></div>",
     "values": [["", false]],
     "paint": [],
     "focus": null,
     "log": []
   },
-  "the input family > renders PhoneInput as its Solid twin, [Function PhoneInput]": {
+  "the input family > renders PhoneInput as recorded, [Function PhoneInput]": {
     "html": "<input autocomplete=\"tel\" class=\"min-h-10 rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground outline-none transition-[border-color,box-shadow,background-color] placeholder:text-placeholder hover:border-foreground/25 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none w-full read-only:cursor-default read-only:bg-card/40 read-only:text-muted-foreground\" disabled=\"\" inputmode=\"tel\" placeholder=\"(555) 123-4567\" type=\"tel\">",
     "values": [["(415) 555", false]],
     "paint": [],

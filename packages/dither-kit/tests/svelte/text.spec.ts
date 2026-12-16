@@ -1,4 +1,4 @@
-// The text family against its Solid twins' recorded output: the same props
+// The text family against its recorded output: the same props
 // and children render the same markup, a prop changed later changes it
 // alike, and what moves (an observer seeing it, a timer, the pointer, a
 // frame) moves it alike. The family's stylesheets and rules are the kit
@@ -29,14 +29,9 @@ async function render(
   })
 }
 
-/** The one change of copy the port made on purpose: RotatingText's default
- * first word names the framework the kit is written in. The recording keeps
- * what the Solid layer showed; the comparison reads it with the new word. */
-const NEW_COPY: [string, string] = [">Solid<", ">Svelte<"]
-
 /** Expects the markup equal to the reference, and something rendered. */
 function same([want, got]: [string, string], has: string | RegExp) {
-  expect(got).toBe(want.replaceAll(...NEW_COPY))
+  expect(got).toBe(want)
   expect(got).toMatch(has)
 }
 
@@ -102,7 +97,7 @@ describe("the static text", () => {
       "text-[15px]",
     ],
   ]
-  it.each(cases)("%s renders as its Solid twin, %o", async (name, m, has) => {
+  it.each(cases)("%s renders as recorded, %o", async (name, m, has) => {
     same(await render(name, m), has)
   })
 
@@ -123,7 +118,7 @@ describe("the static text", () => {
     ["Truncate", { title: "a" }, { title: "b" }, 'title="b"'],
     ["DateTimeText", { date: 0, options: { timeZone: "UTC" } }, { date: 86_400_000 }, "1970"],
   ]
-  it.each(changes)("%s follows a new prop as its Solid twin does", async (name, first, next, has) => {
+  it.each(changes)("%s follows a new prop as recorded", async (name, first, next, has) => {
     same(await render(name, { props: first, children: "x" }, (m) => m.set(next)), has)
   })
 })
@@ -141,7 +136,7 @@ describe("PluralText", () => {
     [{ count: 3 }, ["one", "children"]],
     [{ count: 2, locale: "ar", class: "font-medium" }, ["zero", "one", "two", "few", "many", "other"]],
     [{ count: 0, locale: "ar" }, ["zero", "children"]],
-  ])("picks the slot its Solid twin picks, %o", async (props, names) => {
+  ])("picks the slot recorded, %o", async (props, names) => {
     const layer = await pair("PluralText")
     const run = async (make: (word: string) => unknown) => {
       try {
@@ -167,11 +162,11 @@ describe("RelativeTime", () => {
     { date: "2024-01-01T00:00:00Z", now: Date.parse("2024-01-03T00:00:00Z"), locale: "fr-FR" },
     { date: 0, now: 400 * 86_400_000, class: "text-xs" },
     { date: 0, now: 50 * 86_400_000 },
-  ])("words a frozen clock as its Solid twin, %o", async (props) => {
+  ])("words a frozen clock as recorded, %o", async (props) => {
     same(await render("RelativeTime", { props }), "<time")
   })
 
-  it("re-ticks on its interval as its Solid twin does", async () => {
+  it("re-ticks on its interval as recorded", async () => {
     vi.useFakeTimers()
     const out = await both(await pair("RelativeTime"), async (layer) => {
       vi.setSystemTime(0)
@@ -188,7 +183,7 @@ describe("RelativeTime", () => {
     expect(out[1][1]).toContain("3 minutes ago")
   })
 
-  it("stays still without auto, as its Solid twin", async () => {
+  it("stays still without auto, as recorded", async () => {
     vi.useFakeTimers()
     const out = await both(await pair("RelativeTime"), async (layer) => {
       vi.setSystemTime(0)
@@ -202,7 +197,7 @@ describe("RelativeTime", () => {
   })
 })
 
-/** Markup with its own unique id (the recorded Solid id and Svelte's differ
+/** Markup with its own unique id (the recorded id and Svelte's differ
  * in shape) put as one, once it is checked to be the one id, used once. */
 function unid(html: string, prefix: string): string {
   const ids = [...html.matchAll(new RegExp(`id="(${prefix}-[^"]+)"`, "g"))].map((m) => m[1]!)
@@ -242,7 +237,7 @@ describe("the CSS-driven text", () => {
     ["ScrollVelocity", { props: { text: "GO ", baseSpeed: 10, class: "text-4xl" } }, "--dk-sv-drift: 0.100s"],
     ["LogoLoop", { props: { items: [] } }, "dither-logoloop"],
   ]
-  it.each(cases)("%s renders as its Solid twin, %o", async (name, m, has) => {
+  it.each(cases)("%s renders as recorded, %o", async (name, m, has) => {
     same(await render(name, m), has)
   })
 
@@ -251,7 +246,7 @@ describe("the CSS-driven text", () => {
     ["CircularText", "dither-circle", { props: { text: "ROUND ", duration: 4, size: 90, class: "text-ember" } }],
     ["FuzzyText", "dither-fuzz", {}],
     ["FuzzyText", "dither-fuzz", { props: { text: "NOISE", intensity: 9, class: "text-3xl" } }],
-  ])("%s renders as its Solid twin, its own id tying it together", async (name, prefix, m) => {
+  ])("%s renders as recorded, its own id tying it together", async (name, prefix, m) => {
     const [want, got] = await render(name, m)
     expect(unid(got, prefix)).toBe(unid(want, prefix))
   })
@@ -269,27 +264,24 @@ describe("the CSS-driven text", () => {
     ["Shuffle", { text: "ab" }, { text: "abc" }, "abc"],
     ["SplitText", { duration: 1 }, { duration: 2 }, "2ms"],
   ]
-  it.each(changes)("%s follows a new prop as its Solid twin does", async (name, first, next, has) => {
+  it.each(changes)("%s follows a new prop as recorded", async (name, first, next, has) => {
     same(await render(name, { props: first }, (m) => m.set(next)), has)
   })
 
-  it.each(["FallingText", "Shuffle", "SplitText"])(
-    "%s makes its line anew on a replay, as its Solid twin",
-    async (name) => {
-      const out = await both(await pair(name), async (layer) => {
-        const m = await layer.mount({ props: { text: "go", replayToken: 0 } })
-        const before = m.container.querySelector("span")
-        await m.set({ replayToken: 1 })
-        const again = m.container.querySelector("span")
-        await m.set({ replayToken: 1 })
-        return [before !== again, again === m.container.querySelector("span"), markup(m.container)]
-      })
-      expect(out[1]).toEqual(out[0])
-      expect(out[1].slice(0, 2)).toEqual([true, true])
-    },
-  )
+  it.each(["FallingText", "Shuffle", "SplitText"])("%s makes its line anew on a replay, as recorded", async (name) => {
+    const out = await both(await pair(name), async (layer) => {
+      const m = await layer.mount({ props: { text: "go", replayToken: 0 } })
+      const before = m.container.querySelector("span")
+      await m.set({ replayToken: 1 })
+      const again = m.container.querySelector("span")
+      await m.set({ replayToken: 1 })
+      return [before !== again, again === m.container.querySelector("span"), markup(m.container)]
+    })
+    expect(out[1]).toEqual(out[0])
+    expect(out[1].slice(0, 2)).toEqual([true, true])
+  })
 
-  it("ScrollVelocity measures again on a new size, as its Solid twin", async () => {
+  it("ScrollVelocity measures again on a new size, as recorded", async () => {
     const out = await both(await pair("ScrollVelocity"), async (layer) => {
       const w = world()
       let width = 400
@@ -331,7 +323,7 @@ describe("the text that waits to be seen", () => {
     ["CountUp", { props: { to: 1234 } }, 'data-count="wait"'],
     ["CountUp", { props: { to: 12.5, from: 99, decimals: 1, duration: 0, class: "q" } }, "--dk-count-dur: 1ms"],
   ]
-  it.each(cases)("%s rests, and is seen, as its Solid twin, %o", async (name, m, has) => {
+  it.each(cases)("%s rests, and is seen, as recorded, %o", async (name, m, has) => {
     const out = await both(await pair(name), async (layer) => {
       const w = world()
       try {
@@ -353,7 +345,7 @@ describe("the text that waits to be seen", () => {
     ["BlurText", {}],
     ["DecryptedText", {}],
     ["CountUp", { props: { to: 7 } }],
-  ])("%s shows at once without an observer, as its Solid twin", async (name, m) => {
+  ])("%s shows at once without an observer, as recorded", async (name, m) => {
     vi.stubGlobal("IntersectionObserver", undefined)
     same(await render(name, m), /shown|opacity: 1|"run"/)
   })
@@ -363,7 +355,7 @@ describe("the text that waits to be seen", () => {
     ["CountUp", { to: 5 }, { to: 500, from: 600 }],
     ["DecryptedText", { text: "AB" }, { text: "ABC", speed: 0.5 }],
     ["BlurText", { text: "x" }, { text: "x y", by: "chars" }],
-  ])("%s follows a new prop as its Solid twin does", async (name, first, next) => {
+  ])("%s follows a new prop as recorded", async (name, first, next) => {
     vi.stubGlobal("IntersectionObserver", undefined)
     const [want, got] = await render(name, { props: first }, (m) => m.set(next))
     expect(got).toBe(want)
@@ -387,7 +379,7 @@ describe("the text under the pointer", () => {
     ["TextPressure", { text: "Push me", radius: 60, strength: 2, class: "text-2xl" }],
     ["VariableProximity", {}],
     ["VariableProximity", { text: "Two words", radius: 40, class: "x" }],
-  ])("%s weighs its letters as its Solid twin, %o", async (name, props) => {
+  ])("%s weighs its letters as recorded, %o", async (name, props) => {
     const out = await both(await pair(name), async (layer) => {
       const w = world()
       rowRects()
@@ -417,7 +409,7 @@ describe("the text under the pointer", () => {
   })
 
   it.each<Props>([{}, { text: "a b", class: "h-40" }])(
-    "TextCursor trails the pointer as its Solid twin, %o",
+    "TextCursor trails the pointer as recorded, %o",
     async (props) => {
       const out = await both(await pair("TextCursor"), async (layer) => {
         const w = world()
@@ -452,7 +444,7 @@ describe("the text under the pointer", () => {
 
 describe("CurvedLoop", () => {
   it.each<Props>([{}, { text: "WAVE ", speed: 120, class: "h-20" }])(
-    "runs along its wave as its Solid twin, %o",
+    "runs along its wave as recorded, %o",
     async (props) => {
       const out = await both(await pair("CurvedLoop"), async (layer) => {
         const w = world()
@@ -507,7 +499,7 @@ describe("AsciiText", () => {
   }
 
   it.each<Props>([{}, { text: "KIT", cols: 20, class: "text-ember" }, { cols: 1000 }])(
-    "prints as its Solid twin, %o",
+    "prints as recorded, %o",
     async (props) => {
       const restore = canvas()
       try {
@@ -518,7 +510,7 @@ describe("AsciiText", () => {
     },
   )
 
-  it("prints again on a new text, as its Solid twin", async () => {
+  it("prints again on a new text, as recorded", async () => {
     const restore = canvas()
     try {
       same(await render("AsciiText", { props: { text: "A" } }, (m) => m.set({ text: "LONGER", cols: 12 })), "LONGER")

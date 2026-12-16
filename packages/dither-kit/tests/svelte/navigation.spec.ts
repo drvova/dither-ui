@@ -1,4 +1,4 @@
-// The navigation family against its Solid twins' recorded output: the
+// The navigation family against its recorded output: the
 // sidebar (with its groups, items, sub-menus and the rail), the nav menu, the
 // pagination, the preview rail and the video player render the same markup,
 // paint the same bytes and call back the same as a reader drives them.
@@ -15,8 +15,8 @@ import { both, digest, markup, svelteLayer, type Mounted, type Props } from "../
 import NavigationPreviewRail from "./NavigationPreviewRail.svelte"
 import NavigationSidebar from "./NavigationSidebar.svelte"
 
-type Twin = Component<Props>
-const twin = (svelte: unknown): Twin => svelte as Twin
+type Kit = Component<Props>
+const kit = (svelte: unknown): Kit => svelte as Kit
 
 let w: ReturnType<typeof world>
 beforeEach(() => {
@@ -37,7 +37,7 @@ async function settle() {
   for (let i = 0; i < 6; i++) await Promise.resolve()
 }
 
-/** The ids each layer generated (the Solid reference's and Svelte's), read alike. */
+/** Generated ids (the recording's and Svelte's), read alike. */
 const norm = (html: string) => html.replace(/dk-sidebar-sub-[^"\s]+/g, "dk-sidebar-sub-#")
 
 /** What the layer shows: its markup and each canvas's last bytes. */
@@ -53,7 +53,7 @@ type Act = (el: HTMLElement, m: Mounted, log: unknown[][]) => unknown
 /** Mounts the layer with `props` (callbacks named in `spies` recorded),
  * runs a frame, then `act`, and returns the reference beside what it showed
  * and heard. */
-async function drive(svelte: Twin, props: Props, spies: string[] = [], act?: Act) {
+async function drive(svelte: Kit, props: Props, spies: string[] = [], act?: Act) {
   return both(svelteLayer(svelte), async (layer) => {
     const log: unknown[][] = []
     const p = { ...props }
@@ -75,7 +75,7 @@ async function drive(svelte: Twin, props: Props, spies: string[] = [], act?: Act
 }
 
 /** The layer showed and heard what the reference did, and showed something. */
-async function same(t: Twin, props: Props, spies?: string[], act?: Act) {
+async function same(t: Kit, props: Props, spies?: string[], act?: Act) {
   const [want, got] = await drive(t, props, spies, act)
   expect(got).toEqual(want)
   expect(got.steps[0]!.html.length).toBeGreaterThan(20)
@@ -84,7 +84,7 @@ async function same(t: Twin, props: Props, spies?: string[], act?: Act) {
 
 type ItemSpec = { label: string; active?: boolean; badge?: string | number; color?: string; icon?: string }
 
-const sidebar = twin(NavigationSidebar)
+const sidebar = kit(NavigationSidebar)
 const items: ItemSpec[] = [
   { label: "Home", active: true, icon: "H" },
   { label: "Inbox", badge: 3 },
@@ -123,7 +123,7 @@ describe("DitherSidebar and its items", () => {
     expect(html).not.toContain(">Inbox<")
   })
 
-  it("toggles, selects and opens its sub-menu as its twin does", async () => {
+  it("toggles, selects and opens its sub-menu as recorded", async () => {
     const got = await same(sidebar, full, ["onUpdateModelValue", "onPick", "onSub"], async (el, m) => {
       el.querySelector<HTMLButtonElement>('[aria-label="Collapse sidebar"]')!.click()
       await m.set({ modelValue: true })
@@ -167,7 +167,7 @@ describe("DitherNavMenu", () => {
       return this.parentElement ? [...this.parentElement.children].indexOf(this) * 56 : 0
     })
   })
-  const nav = twin(NavMenu)
+  const nav = kit(NavMenu)
 
   it.each(<[string, Props][]>[
     ["the first", { items: navItems, modelValue: "One" }],
@@ -194,7 +194,7 @@ describe("DitherNavMenu", () => {
 })
 
 describe("DitherPagination", () => {
-  const pages = twin(Pagination)
+  const pages = kit(Pagination)
 
   it("lists pages with ellipses, in the engine once", () => {
     expect(pageList(1, 5)).toEqual([1, 2, 3, 4, 5])
@@ -217,7 +217,7 @@ describe("DitherPagination", () => {
     await same(pages, props)
   })
 
-  it("turns the page as its twin does", async () => {
+  it("turns the page as recorded", async () => {
     const got = await same(pages, { page: 1, total: 20 }, ["onUpdatePage"], async (el, m) => {
       const click = (label: string) => el.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!.click()
       click("Previous page")
@@ -254,7 +254,7 @@ describe("PreviewRail", () => {
       return this.parentElement ? [...this.parentElement.querySelectorAll("button")].indexOf(this as never) * 24 : 0
     })
   })
-  const rail = twin(NavigationPreviewRail)
+  const rail = kit(NavigationPreviewRail)
   const move = (el: HTMLElement, y: number) =>
     fireEvent.pointerMove(el.querySelector("nav")!, { clientX: 4, clientY: y })
 
@@ -364,7 +364,7 @@ describe("DitherVideoPlayer", () => {
   afterEach(() => {
     delete (HTMLElement.prototype as { requestFullscreen?: unknown }).requestFullscreen
   })
-  const player = twin(VideoPlayer)
+  const player = kit(VideoPlayer)
 
   it("formats its time and cycles its rates in the engine once", () => {
     expect(formatPlayerTime(0)).toBe("0:00")
@@ -380,7 +380,7 @@ describe("DitherVideoPlayer", () => {
     await same(player, props)
   })
 
-  it("hides its volume where a write does not stick, as its twin does", async () => {
+  it("hides its volume where a write does not stick, as recorded", async () => {
     stubMedia({ lockedVolume: true })
     const got = await same(player, { src: "/film.mp4" })
     expect(got.steps[0]!.html).not.toContain('aria-label="Volume"')

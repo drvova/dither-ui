@@ -8,7 +8,7 @@
     lib: false,
     public: false,
   })
-  let treeActive = $state("DitherSidebar.tsx")
+  let treeActive = $state("DitherSidebar.svelte")
   const treeAll = (open: boolean) => Object.keys(treeOpen).forEach((k) => (treeOpen[k] = open))
 </script>
 
@@ -49,27 +49,27 @@
           onUpdateModelValue={(v) => (treeOpen.components = v)}
           label="components"
           ><DitherSidebarItem
-            label="DitherSidebar.tsx"
-            active={treeActive === "DitherSidebar.tsx"}
-            onSelect={() => (treeActive = "DitherSidebar.tsx")}
+            label="DitherSidebar.svelte"
+            active={treeActive === "DitherSidebar.svelte"}
+            onSelect={() => (treeActive = "DitherSidebar.svelte")}
           /><DitherSidebarItem
-            label="DitherButton.tsx"
-            active={treeActive === "DitherButton.tsx"}
-            onSelect={() => (treeActive = "DitherButton.tsx")}
+            label="DitherButton.svelte"
+            active={treeActive === "DitherButton.svelte"}
+            onSelect={() => (treeActive = "DitherButton.svelte")}
           /><DitherSidebarItem
-            label="DitherInput.tsx"
-            active={treeActive === "DitherInput.tsx"}
-            onSelect={() => (treeActive = "DitherInput.tsx")}
+            label="DitherInput.svelte"
+            active={treeActive === "DitherInput.svelte"}
+            onSelect={() => (treeActive = "DitherInput.svelte")}
           /></DitherSidebarSub
         ><DitherSidebarSub modelValue={treeOpen.charts} onUpdateModelValue={(v) => (treeOpen.charts = v)} label="charts"
           ><DitherSidebarItem
-            label="AreaChart.tsx"
-            active={treeActive === "AreaChart.tsx"}
-            onSelect={() => (treeActive = "AreaChart.tsx")}
+            label="AreaChart.svelte"
+            active={treeActive === "AreaChart.svelte"}
+            onSelect={() => (treeActive = "AreaChart.svelte")}
           /><DitherSidebarItem
-            label="Sparkline.tsx"
-            active={treeActive === "Sparkline.tsx"}
-            onSelect={() => (treeActive = "Sparkline.tsx")}
+            label="Sparkline.svelte"
+            active={treeActive === "Sparkline.svelte"}
+            onSelect={() => (treeActive = "Sparkline.svelte")}
           /></DitherSidebarSub
         ><DitherSidebarSub modelValue={treeOpen.lib} onUpdateModelValue={(v) => (treeOpen.lib = v)} label="lib"
           ><DitherSidebarItem

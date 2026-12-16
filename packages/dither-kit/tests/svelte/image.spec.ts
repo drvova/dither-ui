@@ -1,5 +1,5 @@
-// DitherImage: the Solid layer's cases, then the image and settings its
-// Solid twin was recorded on, which must upload the same bytes.
+// DitherImage: the recorded cases, then the image and settings its
+// recording was made on, which must upload the same bytes.
 import { cleanup, render } from "@testing-library/svelte"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { DitherImageProps } from "../../src/svelte/index"
@@ -144,7 +144,7 @@ describe("DitherImage (Svelte)", () => {
   })
 })
 
-describe("DitherImage, Svelte against Solid", () => {
+describe("DitherImage", () => {
   const cases: (DitherImageProps & { screen?: ScreenKind })[] = [
     { src: "/faces.webp" },
     { src: "/faces.webp", cell: 2, fade: 24 },

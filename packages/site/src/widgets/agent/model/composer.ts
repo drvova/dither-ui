@@ -1,7 +1,7 @@
 // The composer as data: the menus the field opens (the commands on `/`, the
 // frames on `@`) and the option each highlights, what Up and Down recall,
 // the queue of messages written while a turn runs, and what the field says
-// sending will do now. Pure: `ui/Composer.tsx` holds the field and its keys.
+// sending will do now. Pure: `ui/Composer.svelte` holds the field and its keys.
 import type { AgentConfig, Setting, Usage } from "@/features/agent/tools"
 import type { BridgeHello } from "@/features/agent/acp"
 import { moved, type Queued } from "./compose"
@@ -13,7 +13,7 @@ import type { Slash } from "./slash"
 /** Which menu over the composer is open, beside the field's own (`/`, `@`). */
 export type Pops = { harness: boolean; settings: boolean; model: boolean }
 
-/** The composer's props its menus (`ui/ComposerMenus.tsx`) take: the
+/** The composer's props its menus (`ui/ComposerMenus.svelte`) take: the
  * harness they show and what they do to it. */
 export type HarnessMenus = {
   config: AgentConfig

@@ -1,4 +1,4 @@
-// The surfaces family against its Solid twins' recorded output: mounted on
+// The surfaces family against its recorded output: mounted on
 // the same props in a browser of its own (observers that report when told,
 // frames stepped at the same stamps, a canvas that records what it was
 // handed), each must render the same markup and upload the same bytes, step for step:
@@ -239,7 +239,7 @@ describe("DitherBracket", () => {
     (page) => expect(page).toContain("winner"),
   )
 
-  it("reports a pick from an open side, as its Solid twin does", async () => {
+  it("reports a pick from an open side, as recorded", async () => {
     const [want, got] = await both(pair(Bracket), async (layer) => {
       const picks: unknown[] = []
       const m = await layer.mount({ props: { rounds, interactive: true, onPick: (...a: unknown[]) => picks.push(a) } })
@@ -276,7 +276,7 @@ describe("DitherConsole", () => {
     (page) => expect(page).toContain('role="log"'),
   )
 
-  it("follows new output, and shows its actions, as its Solid twin does", async () => {
+  it("follows new output, and shows its actions, as recorded", async () => {
     const [want, got] = await both(pair(SurfacesConsole), async (layer) => {
       const scrolls = vi.spyOn(Element.prototype, "scrollTo")
       scrolls.mockClear()
@@ -311,7 +311,7 @@ describe("DitherInfiniteCanvas", () => {
     (page) => expect(page).toContain("<span>World</span>"),
   )
 
-  it("pans under a drag and zooms toward the wheel, as its Solid twin does", async () => {
+  it("pans under a drag and zooms toward the wheel, as recorded", async () => {
     HTMLElement.prototype.setPointerCapture = () => {}
     try {
       const [want, got] = await both(pair(InfiniteCanvas), async (layer) => {
@@ -627,7 +627,7 @@ describe("DitherTabs", () => {
     },
   )
 
-  it("moves with the keys and the pointer, as its Solid twin does", async () => {
+  it("moves with the keys and the pointer, as recorded", async () => {
     const [want, got] = await both(pair(SurfacesTabs), async (layer) => {
       const picked: string[] = []
       const m = await layer.mount({

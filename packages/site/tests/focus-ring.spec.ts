@@ -15,7 +15,7 @@ const ROOTS = [
 ]
 const root = new URL("../../..", import.meta.url).pathname
 
-function* sources(dir: string, kinds = /\.(?:tsx?|svelte)$/): Generator<string> {
+function* sources(dir: string, kinds = /\.(?:ts|svelte)$/): Generator<string> {
   for (const name of readdirSync(dir)) {
     if (name === "node_modules" || name.startsWith(".")) continue
     const path = join(dir, name)
