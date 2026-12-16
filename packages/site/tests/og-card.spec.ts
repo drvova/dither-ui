@@ -63,8 +63,9 @@ describe("share card art", () => {
   })
 
   it("prints the hero's own composition on the home card, through Bayer as the hero does", () => {
-    const hero = readFileSync(`${root}/packages/site/src/pages/landing/Showcase.svelte`, "utf8")
+    const hero = readFileSync(`${root}/packages/site/src/pages/landing/Console.svelte`, "utf8")
     expect(hero).toMatch(new RegExp(`<DitherPoster seed=\\{${OG_HERO_SEED}\\} inks=\\{INKS\\}`))
+    expect(hero).toContain('let screen = $state<ScreenKind>("bayer")')
     expect(home.seed).toBe(OG_HERO_SEED)
     expect(ogScreen(home)).toBe("bayer")
     expect([...OG_PRINT_INKS.night]).toEqual(INKS)

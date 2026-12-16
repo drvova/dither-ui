@@ -9,7 +9,7 @@
 // into its first load something it does not show at first. Plain SvelteKit
 // (the user's call) hydrates the whole page, so its framework, the kit's
 // runtime and the page's own components come with it: the build measured
-// 161.0 KB the landing and 127.8 KB a docs section, each budget about 2%
+// 164.6 KB the landing (its hero console included) and 127.8 KB a docs section, each budget about 2%
 // over.
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -24,7 +24,7 @@ const CLIENT = join(SITE, ".svelte-kit/output/client")
 
 /** KB of gzipped script each page may start with. */
 const BUDGET_KB: Record<string, number> = {
-  "index.html": 164,
+  "index.html": 168,
   "docs/button/index.html": 130,
   "docs/area/index.html": 130,
 }

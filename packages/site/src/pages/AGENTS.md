@@ -219,17 +219,38 @@ in the page's folder.
   glyph, which opens the trailer; `TrailerDialog` lives in the hero),
   then a quiet line of what the kit works with (`WORKS` in `facts.ts`: Svelte,
   Tailwind, CSS Modules, CSS, each under its mark, after "Works
-  with"). Right, in `.print-col`: the PRINT, a live `DitherPoster` (seed
+  with"). Right, in `.print-col`: the CONSOLE (`Console.svelte` over
+  `console.ts`, the user's call after a one-screen terminal reference,
+  kept unnamed: its feel on our rules, so sentence case, no glow, no
+  numbered segments, the printed palette), at most 26rem wide at the
+  column's right edge. Over the screen, the views as a `.seg` track, each
+  key its name and its letter as a quiet hint (`VIEWS`: Print `p`, Model
+  `m`), and beside it the Screen key (`s`) stepping the printer's screen
+  the screen prints through (`DitherScreen`, the kit's `SCREEN_KINDS` in
+  order, Bayer first). The keys answer only with focus inside the console
+  and never while a field is typed in (`isTyping`; WCAG 2.1.4), each
+  button carrying its `aria-keyshortcuts`. Under the screen, the guide:
+  the mascot (18px, alive) beside what `VIEWS` says of the view, `aria-live`.
+  Then the command line: a `$` in the signal ink, the kit's
+  `DitherAutocomplete` as a filled well ("Type a component, like gauge")
+  offering the docs sections a typed name fits (`offered`: those it
+  starts, then those it holds, six at most; the sections loaded the first
+  time the line is focused, never with the page) and an Open key; Enter
+  opens the section it names (`sectionFor`) as a document load. The
+  model (`MarkArt.svelte`, a part, `MARK_ART`, loaded when first asked
+  for) is the mark alone as the build's lit blocks (`markModel`, the
+  build's `METAL`), turning by itself for `MODEL_RUN` (4s) as it shows,
+  then only under a drag or the arrow keys. The PRINT, the Print view, is
+  a live `DitherPoster` (seed
   5, cell 4, `INKS` from `plate.ts`: the kit's blue, the ember and the page's bone ink;
   the ember diamond whole on the blue, half knocked out in bone, the open
   cells showing the obsidian like a print on black stock; its screen
-  slides 1.5 cells a second inside the mark) as a portrait sheet (4:5, at
-  most 30rem wide) set on the obsidian at the column's right edge with
-  breathing room above and below, square cornered and flat: never a
-  panel run to the page's edge or under the header (that is the reference's
-  hero). It moves on cue (the industrial brief: no perpetual loops): its
+  slides 1.5 cells a second inside the mark) as a portrait sheet (4:5, the
+  console's width) set on the obsidian with breathing room above and
+  below, square cornered and flat: never a
+  panel run to the page's edge or under the header. It moves on cue (the industrial brief: no perpetual loops): its
   screen slides for 4s once the brand is home, then only while a pointer
-  moves over the print (`drive.ts`), under five seconds by itself, so it
+  moves over the print (`drive.svelte.ts`), under five seconds by itself, so it
   carries no pause.
   Under it the print stands over its own floor (`.print-floor`, 40px,
   out of the flow): the same poster at the same moment, turned over and
@@ -252,13 +273,14 @@ in the page's folder.
   no line passes the hero's clipped edge) and fades (to a fifth), the brand's
   moment in it, the print drifts down behind it (14% of its column, the
   hero clipping it) and fades (to two fifths); the print never scales, so
-  its cells stay whole. No
-  component tour, slides or picker in the hero (the user's call: they
-  took the love out of it); the components live in the bento. Under
-  900px the statement comes first and the print takes the width under
-  it, landscape (5:4); on a phone both keep the page's 16px gutter. The
-  h1 AND the keys must clear the fold at 1440×900, 1280×800 and
-  1920×1080.
+  its cells stay whole. No component tour or slides in the hero: the
+  console shows the kit's own print and mark, the components live in the
+  bento. Under
+  900px the statement comes first and the console takes the width under
+  it, the print landscape (5:4); on a phone both keep the page's 16px gutter. The
+  h1, the keys AND the command line must clear the fold at 1440×900,
+  1280×800 and 1920×1080. `tests/console.spec.ts` holds the table and the
+  line's offers, `tests/site/landing.spec.ts` the keys.
 - The missing page (`MissingPage.svelte`, an address nothing lives at):
   the landing's print and header, centred on one screen: the mascot
   (alive), "This page did not print." rising word by word, a two-tone
@@ -490,7 +512,7 @@ in the page's folder.
   `STOCK`) for the kit and the Studio, a board (`DitherCircuit` in its
   ink, seed 11, full density on a 3-cell lattice, its signals in the
   ember) for the bridge, which carries signals between the tab and the
-  agent, its signals running on cue (`drive.ts`'s `useDrive`, which the
+  agent, its signals running on cue (`drive.svelte.ts`'s `useDrive`, which the
   footer's road runs on too: 3s as its card comes into view, then the
   reader's scroll); its own
   character standing on the strip's foot at the right, half over the card

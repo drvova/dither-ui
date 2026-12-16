@@ -8,7 +8,8 @@
     "**/*.svelte"
   ],
   "imports": {
-    "#dither-facts": "./build/facts.ts"
+    "#dither-facts": "./build/facts.ts",
+    "#dither-sections": "./build/facts.ts"
   },
   "engines": {
     "node": ">=24"

@@ -209,9 +209,11 @@ Default section order:
   fine grain, no frame or side lines, the kit's
   art the only colour on it (the taste of a reference print site the
   user picked, kept unnamed, worn so it never reads as a copy: none of
-  its devices). Our own hero (the statement beside a live print the kit
-  makes, no component tour: the user's call; a poster of tone fields and the
-  kit's diamond standing over its own dithered floor; a quiet line of what
+  its devices). Our own hero (the statement beside a console of the kit's own art,
+  no component tour: the user's call; a poster of tone fields and the
+  kit's diamond standing over its own dithered floor, or the mark as a lit
+  model, picked by key, its printer's screen a key too, the mascot saying
+  what shows, and a line that opens any docs section by name; a quiet line of what
   it works with under the keys, signed off with the brand forming out of
   the open field before the print starts (the brand forms its own way in
   each place it stands: the hero, each plate, the footer); copy calm and procedural, warm with a wink, every figure

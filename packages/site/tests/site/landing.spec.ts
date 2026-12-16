@@ -9,6 +9,7 @@ import { world } from "@dither-ui/kit/testing/world.ts"
 import { LOCKUP, LOCKUP_SIZE, STAGINGS } from "@/pages/landing/brand"
 import { BUILD_CELLS } from "@/pages/landing/build"
 import { COMPONENT_COUNT, HARNESSES, MODEL_NAMES, RUNTIME_DEPS, SPECS, WORKS } from "@/pages/landing/facts"
+import { VIEWS } from "@/pages/landing/console"
 import { FILM } from "@/pages/landing/film"
 import { BENTO, DOCS_FAMILIES, STAGGER } from "@/pages/landing/hub"
 import { sighted } from "@/pages/landing/parts"
@@ -982,5 +983,27 @@ describe("the missing page", () => {
     expect(all(main, "[data-rise]").every((r) => r.closest(".rise-open"))).toBe(true)
     w.unmount()
     expect(robots()).toEqual([])
+  })
+})
+
+describe("the hero console", () => {
+  it("switches what the screen shows and its printer's screen by key, never while the line is typed in", async () => {
+    const w = render(Showcase)
+    const console_ = w.container.querySelector(".console")!
+    const views = all(console_, ".seg button")
+    expect(views.map((b) => b.getAttribute("aria-keyshortcuts"))).toEqual(VIEWS.map((v) => v.key))
+    expect(views.map((b) => b.getAttribute("aria-pressed"))).toEqual(["true", "false"])
+    expect(text(console_.querySelector(".guide"))).toBe(VIEWS[0].guide)
+    await fireEvent.keyDown(views[0], { key: "m" })
+    expect(views.map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "true"])
+    expect(text(console_.querySelector(".guide"))).toBe(VIEWS[1].guide)
+    expect(console_.querySelector(".print-floor")).toBeNull()
+    await fireEvent.keyDown(views[0], { key: "s" })
+    expect(text(console_.querySelector(".screen-name"))).toBe("line")
+    const field = console_.querySelector<HTMLInputElement>(".cmd input")!
+    await fireEvent.keyDown(field, { key: "p" })
+    expect(views.map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "true"])
+    await fireEvent.click(views[0])
+    expect(console_.querySelector(".print .print-floor .print-mirror")).not.toBeNull()
   })
 })

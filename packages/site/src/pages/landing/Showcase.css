@@ -104,12 +104,12 @@
   display: grid;
   justify-items: end;
   min-width: 0;
-  padding: 40px 0;
+  padding: 24px 0;
 }
 
 .showcase-scope .print {
   position: relative;
-  width: min(100%, 30rem);
+  width: 100%;
   aspect-ratio: 4 / 5;
   container-type: inline-size;
 }

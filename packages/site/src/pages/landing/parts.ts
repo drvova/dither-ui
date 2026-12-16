@@ -1,8 +1,9 @@
 // The landing's parts whose code never comes with its first load (DESIGN.md,
 // Performance): the kit's heavy engines that art below the first screen
-// shows (the world engine with its model parsers, the charts) and the
-// bento's heavy cards (the shader's WebGL engine, the fluid's engine, the
-// translator's utility map). `Later` stands each in its place and loads it
+// shows (the world engine with its model parsers, the charts), the hero
+// console's model (drawn only when asked for) and the bento's heavy cards
+// (the shader's WebGL engine, the fluid's engine, the translator's utility
+// map). `Later` stands each in its place and loads it
 // as it nears the view, `NEAR` ahead. Nothing here imports a part
 // statically, so each is a chunk of its own. A part the server prints in
 // place is `printed`: a server loads those first (`printParts`, awaited by
@@ -67,10 +68,15 @@ export const EXPORT_SCENE: Part<Record<string, never>> = {
   load: () => import("./ExportScene.svelte"),
 }
 
+/** The hero console's model, drawn only once the reader asks for it. */
+export const MARK_ART: Part<{ turning: boolean }> = {
+  load: () => import("./MarkArt.svelte"),
+}
+
 /** A part of any props, as the table holds it. */
 type AnyPart = Part<any>
 
-const PARTS: AnyPart[] = [WORLD, WORLD_ART, AREA_ART, SPARKLINE, SHADER, FERROFLUID, EXPORT_SCENE]
+const PARTS: AnyPart[] = [WORLD, WORLD_ART, AREA_ART, SPARKLINE, SHADER, FERROFLUID, EXPORT_SCENE, MARK_ART]
 
 /** The printed parts' components, once a server has loaded them. */
 const printing = new Map<AnyPart, Component<Record<string, unknown>>>()

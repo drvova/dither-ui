@@ -1,0 +1,97 @@
+/* The console: the keys over the screen, the guide and the line under it,
+   all on the screen's width, standing at the column's right edge. */
+.console-scope.console {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(100%, 26rem);
+}
+
+.console-scope .console-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.console-scope .console-bar .seg {
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--card);
+}
+
+/* A key's hint: the key it answers to, a step quieter than its name. */
+.console-scope .hint {
+  margin-left: 8px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--background);
+  font: inherit;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--ink-3);
+}
+
+.console-scope .screen-name {
+  margin-left: 6px;
+  color: var(--ink-3);
+}
+
+/* The model fills the screen the print stands on. */
+.console-scope .mark-art,
+.console-scope .mark-art > * {
+  width: 100%;
+  height: 100%;
+}
+
+/* The guide: the mascot beside what it says, two lines at most. */
+.console-scope .guide {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 2lh;
+  margin: 28px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+
+.console-scope .guide-mascot {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* The line: a prompt, the field filling the width, the key to open. The
+   field is a filled well, no ring but the focus ring. */
+.console-scope .cmd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.console-scope .prompt {
+  color: var(--signal, var(--swatch-orange));
+  font-size: 13px;
+}
+
+.console-scope .cmd-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.console-scope .cmd-field input {
+  border-color: transparent;
+  background: var(--card);
+}
+
+/* Under 900px the console takes the column's width under the statement. */
+@media (max-width: 899px) {
+  .console-scope.console {
+    width: 100%;
+  }
+}
+
+.console-scope .cmd-field [role="listbox"] {
+  border-color: transparent;
+}

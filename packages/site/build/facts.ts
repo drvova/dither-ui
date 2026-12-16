@@ -27,19 +27,34 @@ export const FACTS: {
   readonly families: readonly { readonly title: string; readonly count: number }[]
 } = { components, sections: families.reduce((n, f) => n + f.count, 0), families }
 
-const ID = "#dither-facts"
+/** Every docs section, id and label, in sidebar order: what the landing's
+ * console opens by name, without the docs' table and its loaders. */
+export const SECTIONS: readonly { readonly id: string; readonly label: string }[] = GROUPS.flatMap((g) =>
+  g.items.map((i) => ({ id: i.id, label: i.label })),
+)
 
-/** The module Vite resolves it to: no `#`, which a browser takes for a
- * fragment and drops from the dev server's request. */
-const RESOLVED = "\0dither-facts"
+/** Each module this file serves, by its specifier: the id Vite resolves it
+ * to (no `#`, which a browser takes for a fragment and drops from the dev
+ * server's request) and its source, the values as literals. */
+const MODULES: Record<string, { readonly resolved: string; readonly code: () => string }> = {
+  "#dither-facts": { resolved: "\0dither-facts", code: () => `export const FACTS = ${JSON.stringify(FACTS)}` },
+  "#dither-sections": {
+    resolved: "\0dither-sections",
+    code: () => `export const SECTIONS = ${JSON.stringify(SECTIONS)}`,
+  },
+}
 
-/** `#dither-facts` for Vite: the counts as literals, ahead of the package's
- * `imports`, which would bundle this module's file reads. */
+/** `#dither-facts` and `#dither-sections` for Vite: the values as literals,
+ * ahead of the package's `imports`, which would bundle this module's file
+ * reads. */
 export function siteFacts(): Plugin {
   return {
     name: "dither-facts",
     enforce: "pre",
-    resolveId: (id) => (id === ID ? RESOLVED : null),
-    load: (id) => (id === RESOLVED ? `export const FACTS = ${JSON.stringify(FACTS)}` : null),
+    resolveId: (id) => MODULES[id]?.resolved ?? null,
+    load: (id) =>
+      Object.values(MODULES)
+        .find((m) => m.resolved === id)
+        ?.code() ?? null,
   }
 }
