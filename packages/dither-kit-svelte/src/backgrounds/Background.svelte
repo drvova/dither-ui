@@ -7,7 +7,7 @@
   import { useDitherMatrix, useScreen } from "../runtime/screen.svelte"
   import { useDitherBackground } from "../runtime/surface.svelte"
   import { onMount } from "svelte"
-  import { resolved, type BackgroundOptions, type BackgroundSpec, type Pointer, type Resolved } from "./spec"
+  import { resolved, type BackgroundOptions, type BackgroundSpec, type Pointer, type Resolved, type Styles } from "./spec"
 
   let { spec, props }: { spec: BackgroundSpec<P, D, Params>; props: Classed<P> } = $props()
 
@@ -55,6 +55,14 @@
     return () => window.removeEventListener("pointermove", move)
   })
 
+  const styles = $derived(fixed.styles?.(p) ?? { wrap: {}, art: { "mix-blend-mode": p.mixBlendMode } })
+  const css = (s: Styles) =>
+    Object.entries(s)
+      .filter(([, v]) => v !== undefined)
+      .map(([k, v]) => `${k}: ${v}`)
+      .join("; ")
+  const art = $derived(css({ "image-rendering": "pixelated", ...styles.art }))
+
   const cell = fixed.cell
   useDitherBackground({
     wrap: () => wrap ?? null,
@@ -75,21 +83,24 @@
   })
 </script>
 
-<div bind:this={wrap} aria-hidden="true" class={cn("relative block h-full w-full overflow-hidden", props.class)}>
+<div
+  bind:this={wrap}
+  aria-hidden="true"
+  class={cn("relative block h-full w-full overflow-hidden", props.class)}
+  style={css(styles.wrap) || undefined}
+>
   {#if precompiled}
     <img
       src={precompiled}
       alt=""
       class="absolute inset-0 h-full w-full object-fill"
-      style:image-rendering="pixelated"
-      style:mix-blend-mode={p.mixBlendMode}
+      style={art}
     />
   {:else}
     <canvas
       bind:this={canvas}
       class="absolute inset-0 h-full w-full"
-      style:image-rendering="pixelated"
-      style:mix-blend-mode={p.mixBlendMode}
+      style={art}
     ></canvas>
   {/if}
 </div>

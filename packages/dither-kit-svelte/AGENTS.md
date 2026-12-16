@@ -31,16 +31,17 @@ root.
   cap, the params it derives, what restarts it and its paint) and a
   one-line `<Name>.svelte` handing that spec to `Background.svelte`, the
   one binding every background shares (`spec.ts` the contract).
-  Ported: `DitherImage`, `DitherScreen`, and 54 backgrounds (Aurora,
+  Ported: `DitherImage`, `DitherScreen`, and 57 backgrounds (Aurora,
   Balatro, Ballpit, Beams, Circuit, ColorBends, Cubes, DarkVeil, Dither,
-  DotField, DotGrid, EvilEye, FaultyTerminal, Ferrofluid, FloatingLines,
-  Galaxy, GradientBlinds, Grainient, GridDistortion, GridMotion, GridScan,
-  Hyperspeed, Iridescence, LaserFlow, LetterGlitch, LightPillar,
-  LightRays, Lightfall, Lightning, LineWaves, LiquidChrome, LiquidEther,
-  MetaBalls, MetallicPaint, Noise, Orb, Particles, PixelBlast, PixelSnow,
-  Plasma, PlasmaWave, Prism, PrismaticBurst, RadarSweep, Ribbons,
-  RippleGrid, ShapeBlur, ShapeGrid, SideRays, Silk, SoftAurora, Strands,
-  Threads, Waves).
+  DitherPoster, DotField, DotGrid, EvilEye, FaultyTerminal, Ferrofluid,
+  FloatingLines, FlowField, Galaxy, GradientBlinds, Grainient,
+  GridDistortion, GridMotion, GridScan, HeatTrail (its own component: it
+  prints under a hand), Hyperspeed, Iridescence, LaserFlow,
+  LetterGlitch, LightPillar, LightRays, Lightfall, Lightning, LineWaves,
+  LiquidChrome, LiquidEther, MetaBalls, MetallicPaint, Noise, Orb,
+  Particles, PixelBlast, PixelSnow, Plasma, PlasmaWave, Prism,
+  PrismaticBurst, RadarSweep, Ribbons, RippleGrid, ShapeBlur, ShapeGrid,
+  SideRays, Silk, SoftAurora, Strands, Threads, Waves).
 - `tests/svelte/`: the component specs (Vitest, jsdom), each with the
   Solid twin's cases and a case mounting both layers on the same input
   that must render the same markup and upload the same bytes;
@@ -73,7 +74,11 @@ root.
   (`pointer.dampening`); `Background.svelte` owns the window listener and
   the easing. A background whose props name its pause, pixel ratio or
   clock speed otherwise says so in its spec (`paused`, `dpr`,
-  `timeScale`, `staticClock`).
+  `timeScale`, `staticClock`), and one styled otherwise than by its blend
+  on the art its `styles` (wrapper and art).
+- `src/index.ts` exports every component under its Solid index name
+  (`DitherAurora`, `DitherRadar` for `RadarSweep`, ...) with the same
+  values and types beside it, so the switch-over is a drop-in.
 - `useDitherBackground` restarts, repaints and pauses on a new VALUE, never
   on a source merely told it changed (a list compared item for item), as
   the Solid layer's signals do.

@@ -37,6 +37,9 @@ export type BackgroundContext = {
   screen: ScreenKind | null
 }
 
+/** CSS properties by name; an undefined one is not set. */
+export type Styles = Record<string, string | undefined>
+
 /** Where the pointer is over a background, as fractions of its canvas. */
 export type Pointer = { x: number; y: number }
 
@@ -65,6 +68,10 @@ export type BackgroundSpec<P extends BackgroundOptions, D, Params> = {
   timeScale?: (p: Resolved<P, D>) => number
   /** The clock a static frame is printed at, seconds (else the loop's). */
   staticClock?: number
+  /** Inline styles beside the pixelated canvas's own, on the wrapper and on
+   * the art (canvas or image); without it, the art blends by
+   * `mixBlendMode`. */
+  styles?: (p: Resolved<P, D>) => { wrap: Styles; art: Styles }
   /** It follows the pointer: its paint is handed where the pointer is. */
   pointer?: PointerSpec<Resolved<P, D>>
   paint: (

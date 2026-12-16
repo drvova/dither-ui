@@ -3,14 +3,22 @@
 // upload the same bytes, live, held, paused, reprinted on a new prop under
 // a held frame, printed through a screen; and a precompiled image stands in
 // for the canvas in both.
-import { cleanup, render } from "@testing-library/svelte"
+import { cleanup } from "@testing-library/svelte"
 import type { Component as SolidComponent } from "solid-js"
 import type { Component } from "svelte"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { world } from "@dither-ui/kit/testing/world.ts"
 import type { ScreenKind } from "@dither-ui/kit/engine/pixel.ts"
-import * as svelteLayer from "../../src/index"
-import { digest, solidLayer, svelteLayer as svelteLayerOf, type Layer, type Props } from "../support/parity"
+import {
+  both,
+  digest,
+  layers,
+  markup,
+  solidLayer,
+  svelteLayer as svelteLayerOf,
+  type Layer,
+  type Props,
+} from "../support/parity"
 
 const SOLID = import.meta.glob<{
   default: SolidComponent<Record<string, unknown>>
@@ -20,7 +28,8 @@ const SVELTE = import.meta.glob<{
 }>("../../src/backgrounds/*.svelte")
 const NAMES = Object.keys(SVELTE)
   .map((path) => path.match(/(\w+)\.svelte$/)![1])
-  .filter((name) => name !== "Background")
+  // the spec binding itself, and the trail, which prints only under a hand (its own case below)
+  .filter((name) => name !== "Background" && name !== "HeatTrail")
 
 /** A frame at `at` ms, after setting `set` and moving the pointer to `move` (css px over a 100x50 canvas). */
 type Step = { at: number; set?: Props; move?: [number, number] }
@@ -117,15 +126,34 @@ describe.each(NAMES)("%s, Svelte against Solid", (name) => {
     expect(got).toEqual(want)
   })
 
-  it("shows a precompiled image in place of the canvas", () => {
-    const Svelte = (svelteLayer as unknown as Record<string, Component<Props>>)[name]
-    const { container } = render(Svelte, {
-      precompiled: "data:image/png;base64,AAAA",
-      mixBlendMode: "screen",
-    })
-    expect(container.querySelector("canvas")).toBeNull()
-    const img = container.querySelector("img")!
-    expect(img.getAttribute("src")).toBe("data:image/png;base64,AAAA")
-    expect(img.style.mixBlendMode).toBe("screen")
+  it("shows a precompiled image in place of the canvas, as its Solid twin", async () => {
+    const Solid = (await SOLID[`../../../dither-kit/src/solid/${name}.tsx`]()).default
+    const Svelte = (await SVELTE[`../../src/backgrounds/${name}.svelte`]()).default
+    const props = { precompiled: "data:image/png;base64,AAAA", mixBlendMode: "screen" }
+    const [want, got] = await both(layers(Solid, Svelte), async (layer) =>
+      markup((await layer.mount({ props })).container),
+    )
+    expect(got).toBe(want)
+    expect(got).toContain('src="data:image/png;base64,AAAA"')
+    expect(got).not.toContain("<canvas")
+  })
+})
+
+describe("HeatTrail, Svelte against Solid", () => {
+  it("prints under a hand and cools to nothing, frame for frame", async () => {
+    const Solid = (await SOLID["../../../dither-kit/src/solid/HeatTrail.tsx"]()).default
+    const Svelte = (await SVELTE["../../src/backgrounds/HeatTrail.svelte"]()).default
+    const steps: Step[] = [
+      { at: 100, move: [20, 20] },
+      { at: 150, move: [40, 25] },
+      { at: 200, move: [70, 30] },
+      { at: 400 },
+      { at: 900 },
+      { at: 2500 },
+    ]
+    const want = await run(solidLayer(Solid), { cool: 0.5, seed: 2 }, steps)
+    const got = await run(svelteLayerOf(Svelte), { cool: 0.5, seed: 2 }, steps)
+    expect(want.some((frame) => frame.includes("/"))).toBe(true)
+    expect(got).toEqual(want)
   })
 })
