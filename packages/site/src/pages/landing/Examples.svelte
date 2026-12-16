@@ -404,20 +404,20 @@
       ><DitherDecryptedText text="Decoded as" /><DitherDecryptedText text="it comes into view." /></p
     >{/if}{/snippet}
 
-<section id="examples" aria-labelledby="examples-h" class="examples-scope examples"
+<section id="examples" aria-labelledby="examples-h" class="examples-scope examples crt"
   ><div class="sec-head rise"
     ><h2 id="examples-h" class="section-title"><RiseWords text="Every component, live." /></h2><div class="sec-side"
       ><p data-rise class="sec-lede">
         {COMPONENT_COUNT} components on one engine. <span class="lede-key">Every card is the real thing</span>, so poke
         it, then open its docs for the props and the code.
-      </p><a data-rise href={routePath("/docs")} class="more-link" style:--rise-n={1}
+      </p><a data-rise href={routePath("/docs")} class="more-link crt-label" style:--rise-n={1}
         >See every section in the docs</a
       ></div
     ></div
   ><ul bind:this={bento} class="bento" aria-label="Examples from the docs"
     >{#each BENTO as t, i (t.id)}<li
         id={cardId(t.id)}
-        class={`card t-${t.id}`}
+        class={`card crt-glass t-${t.id}`}
         data-press="card"
         data-moving={isMoving(t.id) ? t.id : undefined}
         onpointerenter={(e) => hover(e, t.id)}
@@ -429,7 +429,7 @@
           duration={0.72}
           delay={delays[i] ?? 0}
           easing="glide">{@render art(t.id)}</DitherReveal
-        ><p class="card-foot"><a href={routePath(`/docs/${t.id}`)} class="card-name">{t.label}</a></p></li
+        ><p class="card-foot"><a href={routePath(`/docs/${t.id}`)} class="card-name crt-label">{t.label}</a></p></li
       >{/each}</ul
   ><div class="rail-dots" role="group" aria-label="Go to an example" style:--n={BENTO.length}
     >{#each BENTO as t, i (t.id)}<a href={`#${cardId(t.id)}`} aria-label={t.label} style:--i={i}></a>{/each}</div

@@ -39,6 +39,22 @@ in the page's folder.
   an eyebrow over a title, and in copy middle
   dots, em dashes and arrow-ended links. Additions must remove something
   or justify their presence.
+- The CRT sets (the user's call after the console: "full CRT, lift the
+  bans"), `crt.css`, three classes each named in the markup that wears
+  it: `crt` on a section (type lit like phosphor: a halo of its own ink,
+  inherited), `crt-glass` on a screen (a dark bezel ring, still scan lines
+  at 0.18 and the glass shading toward its corners, a layer over it that
+  never takes a pointer and never moves), `crt-label` on a label
+  (capitals, tracked, in brackets assistive technology skips). Worn by
+  the bento (the section, every card, the card names), the agent's
+  screen (`#ask`, its `.screen`), what's inside (`#inside`, its cards, the
+  families' heading), what it plays well with (`#works`, its panel and
+  headings), the install (`.close`, the command box, the spec sheet and
+  its labels) and the footer (one screen, its column heads); each
+  section's more link is a label. The hero, `#build` and the plates stay
+  print. The scan lines stop at 0.18 so the muted ink keeps 4.5:1 on a
+  darkened line; more contrast, less transparency or forced colours
+  print the page plain.
 - Voice: calm and procedural, warm with a wink (the user's call, after a
   playful reference site: its taste, never its words or devices). Copy
   says what the kit is and what to do next ("Copy the folder", "poke it",
@@ -1645,6 +1661,11 @@ in the page's folder.
   `tests/hub.spec.ts` holds `FAMILIES`, `DOCS_FAMILIES` and `BENTO` to the
   docs' `GROUPS`; `tests/pixel-type.spec.ts` every string the pixel face
   sets.
+- `tests/crt.spec.ts` holds the CRT sets: the scan lines at most 0.18, no
+  motion on the glass, the plain print for more contrast, less
+  transparency and forced colours, the brackets hidden from assistive
+  technology, and which sections wear the set (the hero and `#build`
+  never).
 - `tests/spotlight.spec.ts` holds the bento's one-moving-layer rule (the
   pointed card, the reader's choice while it shows, the first crossing
   the middle, the last that played).

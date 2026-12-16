@@ -639,7 +639,8 @@ Default section order:
   landing's art moves on cue, as it comes into view, then under the
   reader's hand, `packages/site/src/pages/landing/drive.svelte.ts`); never cyberpunk
   neon, a
-  HUD dashboard or a retro filter. Where it differed from earlier calls,
+  HUD dashboard or a retro filter (save the landing's CRT sets, the
+  user's lift below). Where it differed from earlier calls,
   the user chose the brief, carefully: chrome only on the hero statement
   and the primary key (section titles and the docs' title in plain ink),
   150ms micro feedback, one shaped hardshell a page (the rest
@@ -647,7 +648,13 @@ Default section order:
 - Design slop the user bans (their list; the landing is held to it, the
   docs and the Studio keep their tool chrome until the user extends it;
   for the printed landing the user lifted one: more than two inks inside
-  the kit's art, the poster among it):
+  the kit's art, the poster among it; and for the landing's sections
+  under the hero, the CRT sets, the user's call after the console, "full
+  CRT, lift the bans": type lit like phosphor in its own ink, each screen
+  in a bezel under still scan lines with its glass curving away at the
+  corners, labels in capitals in brackets, kept at AA and dropped for
+  more contrast or less transparency, `packages/site/src/pages/landing/crt.css`;
+  the hero, the build and the plates stay print):
   tags (no `.spec` labels, speed tags or badges), italic or slanted type,
   a trendy serif display or negative tracking, over-detailed UI (call
   times, arguments, rulers, selection handles, decorative dot grids),

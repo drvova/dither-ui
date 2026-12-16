@@ -1,0 +1,66 @@
+/* The landing's sets (the user's call: the sections under the hero wear a
+   TV's screen). Three classes, each named in the markup that wears it:
+   - `crt`: a section on the set. Its type lights like phosphor: a soft
+     halo of its own ink, inherited, so every line glows in the colour it
+     is printed in.
+   - `crt-glass`: a screen in its bezel. Still scan lines over it, the glass curving
+     away at its corners and a rim of shade inside its edge. A layer over
+     the screen, never in the way of a pointer; nothing on it moves.
+   - `crt-label`: a monitor's label, in capitals, tracked, in brackets.
+   The scan lines stay at 0.18: the muted ink keeps AA (4.5:1) even on a
+   darkened line. A reader who asks for more contrast or less transparency gets the plain
+   print: no halo, no glass. */
+
+.crt {
+  text-shadow:
+    0 0 0.12em color-mix(in srgb, currentColor 55%, transparent),
+    0 0 0.6em color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.crt-glass {
+  position: relative;
+  isolation: isolate;
+  box-shadow:
+    0 0 0 6px #0b0c0e,
+    0 0 0 7px rgb(228 225 216 / 0.07);
+}
+
+.crt-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.18) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 130% 120% at 50% 50%, transparent 52%, rgb(0 0 0 / 0.6) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(228 225 216 / 0.05),
+    inset 0 0 48px rgb(0 0 0 / 0.5);
+}
+
+.crt-label {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.crt-label::before {
+  content: "[ " / "";
+}
+
+.crt-label::after {
+  content: " ]" / "";
+}
+
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .crt {
+    text-shadow: none;
+  }
+  .crt-glass {
+    box-shadow: none;
+  }
+  .crt-glass::after {
+    display: none;
+  }
+}
