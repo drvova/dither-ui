@@ -10,7 +10,6 @@
 <script lang="ts">
   import { onMount } from "svelte"
   import { DitherHeatTrail } from "@dither-ui/kit"
-  import PageHead from "@/pages/docs/PageHead.svelte"
   import { routePath } from "@/shared/lib/routes"
   import "@/shared/fonts/display.css"
   import Mascot from "@/shared/ui/Mascot.svelte"
@@ -26,11 +25,6 @@
     document.documentElement.classList.add("dark")
   })
 </script>
-
-<PageHead page="missing" />
-<!-- Never indexed while it stands: the tag is the page's own, rendered with
-  it, and goes with it. The landing's ground, obsidian, in either theme. -->
-<svelte:head><meta name="theme-color" content="#101214" /><meta name="robots" content="noindex" /></svelte:head>
 
 <div class="missing-page-scope landing flex min-h-dvh flex-col bg-background text-foreground antialiased"
   ><SiteHeader current="landing" /><main id="main" tabindex="-1" class="lost outline-none"

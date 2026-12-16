@@ -335,19 +335,15 @@ describe("the shell and the routes", () => {
     for (const [file, use, extra] of [
       ["src/routes/+page.svelte", '<PageHead page="landing" />', []],
       // never indexed while it stands: its one tag beyond the table's
-      [
-        "src/pages/landing/MissingPage.svelte",
-        '<PageHead page="missing" />',
-        ['<meta name="robots" content="noindex" />'],
-      ],
+      ["src/routes/404.html/+page.svelte", '<PageHead page="missing" />', ['<meta name="robots" content="noindex" />']],
     ] as const) {
       const source = read(SITE, file)
       expect(source, file).toContain(use)
       expect(own(source), file).toEqual(extra)
     }
-    // both of the missing page's routes are the missing page
-    for (const file of ["src/routes/404.html/+page.svelte", "src/routes/+error.svelte"])
-      expect(read(SITE, file), file).toContain("<MissingPage />")
+    // both of the missing page's routes are the missing page, its head included
+    expect(read(SITE, "src/routes/404.html/+page.svelte")).toContain("<MissingPage />")
+    expect(read(SITE, "src/routes/+error.svelte")).toContain('import Missing from "./404.html/+page.svelte"')
     expect(APP_HEAD.map((t) => t.attrs.rel ?? t.attrs.name)).toEqual(
       expect.arrayContaining(["manifest", "apple-mobile-web-app-capable"]),
     )
