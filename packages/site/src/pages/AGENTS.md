@@ -1664,7 +1664,9 @@ in the page's folder.
   docs' `GROUPS`; `tests/pixel-type.spec.ts` every string the pixel face
   sets.
 - `tests/crt.spec.ts` holds the CRT sets: the glass under what a screen
-  holds (an isolated screen, the layer at z-index -1), the scan lines at
+  holds (an isolated screen, the layer at z-index -1), both inks at
+  4.5:1 on the obsidian and the raised ground with and without every
+  black the glass lays (read off the stylesheets), the scan lines at
   most 0.18, no
   motion on the glass, the plain print for more contrast, less
   transparency and forced colours, the brackets hidden from assistive
