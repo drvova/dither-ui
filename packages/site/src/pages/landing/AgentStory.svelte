@@ -102,7 +102,7 @@
         ></div
       ><!-- The screen the agent lays out, the hero of the shot. A part not laid
         out yet is out of reach too (inert): Tab never lands on a key the
-        screen does not show. --><div class="screen"
+        screen does not show. --><div class="screen crt-glass"
         ><!-- The render's result, a chip on the screen's corner: it comes with
           the line that renders, at work, then ready. --><div class={`render ${render}`} aria-hidden="true"
           ><span class="mark"
