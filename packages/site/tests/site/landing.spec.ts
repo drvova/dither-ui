@@ -764,7 +764,7 @@ describe("the hero", () => {
     const w = render(Showcase)
     const hero = w.container.querySelector("section.hero")!
     expect(hero.getAttribute("aria-labelledby")).toBe("hero-h")
-    expect(hero.querySelector("h1#hero-h")!.textContent).toBe("A dithered UI toolkit for Solid.")
+    expect(hero.querySelector("h1#hero-h")!.textContent).toBe("A dithered UI toolkit for Svelte.")
     expect(all(hero, "h1 .rise-word").every((s) => s.classList.contains("chrome-type"))).toBe(true)
     expect(text(hero.querySelector(".hero-lede"))).toMatch(
       new RegExp(`^${COMPONENT_COUNT} components, from charts .* one seeded \\S+ matrix\\. Copy the folder`),
@@ -876,7 +876,8 @@ describe("the landing", () => {
       all(root, ".sheet .sheet-row").map((r) => [text(r.querySelector("dt")), text(r.querySelector("dd"))]),
     ).toEqual(SPECS.map((s) => [s.label, s.value]))
     expect(root.querySelector("#install .close-tab")!.getAttribute("aria-hidden")).toBe("true")
-    expect(root.textContent).not.toMatch(/svelte/i)
+    // The framework it names is the one it is written in.
+    expect(root.textContent).not.toMatch(/\bSolid\b|StyleX/)
     // The footer: the brand home, three named columns, the copyright line.
     const foot = root.querySelector("footer.foot")!
     expect(text(foot.querySelector(".foot-name"))).toBe("dither-ui")

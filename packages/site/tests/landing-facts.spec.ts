@@ -46,7 +46,7 @@ describe("landing facts", () => {
 
   it("keeps a spec sheet the kit bears out", () => {
     const spec = (label: string) => SPECS.find((s) => s.label === label)?.value ?? ""
-    expect(spec("Components")).toContain("Solid")
+    expect(spec("Components")).toContain("Svelte")
     expect(spec("Engine")).toContain(`${SCREENS.bayer.length}×${SCREENS.bayer[0].length}`)
     expect(spec("Screens")).toBe(SCREEN_KINDS.join(", "))
     for (const name of Object.values(STYLING_LABELS)) expect(spec("Styling")).toContain(name)

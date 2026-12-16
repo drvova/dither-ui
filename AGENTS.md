@@ -693,7 +693,7 @@ Default section order:
   No space on a page is left empty. Icons do the
   work of labels where they can, with attention to detail: kit glyphs
   (`DitherIcon`) for ideas, and the REAL marks of the tools themselves
-  (npm, pnpm, Bun, Node, Solid, Tailwind, StyleX, CSS Modules, CSS,
+  (npm, pnpm, Bun, Node, Svelte, Tailwind, CSS Modules, CSS,
   GitHub, each coding agent) from
   `packages/site/src/shared/ui/marks.ts`, one-colour beside their names, never
   restyled. Under its own hero the landing keeps the page layout the

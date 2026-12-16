@@ -15,28 +15,27 @@ export const COMPONENT_COUNT = FACTS.components
 /** The threshold matrix every surface prints through, as the page writes it. */
 export const MATRIX = `${SCREENS.bayer.length}×${SCREENS.bayer[0].length}`
 
-/** The packages the kit needs beside Solid (its peer dependencies), in the
+/** The packages the kit needs beside Svelte (its peer dependencies), in the
  * order the install step names them. */
 export const RUNTIME_DEPS = ["d3-scale", "d3-shape", "clsx", "tailwind-merge"] as const
 
 /** The spec sheet that closes the install: label and value, each value read
  * from the kit where it can be, the rest held to it by the facts spec. */
 export const SPECS: readonly { label: string; value: string }[] = [
-  { label: "Components", value: `${COMPONENT_COUNT} for Solid` },
+  { label: "Components", value: `${COMPONENT_COUNT} for Svelte` },
   { label: "Docs", value: `${SECTION_COUNT} live sections, each with its props and code` },
   { label: "Engine", value: `One seeded ${MATRIX} threshold matrix under every surface` },
   { label: "Screens", value: SCREEN_KINDS.join(", ") },
   { label: "Rendering", value: "Canvas on the CPU, WebGL for big meshes and GLSL" },
-  { label: "Styling", value: "Tailwind, StyleX, CSS Modules or CSS" },
-  { label: "Exports", value: "Solid code, PNG, MP4" },
+  { label: "Styling", value: "Tailwind, CSS Modules or CSS" },
+  { label: "Exports", value: "Svelte code, PNG, MP4" },
   { label: "License", value: license },
 ]
 
 /** What the kit styles with, each under its own mark. */
 export const WORKS: readonly { id: MarkId; name: string }[] = [
-  { id: "solid", name: "Solid" },
+  { id: "svelte", name: "Svelte" },
   { id: "tailwind", name: "Tailwind" },
-  { id: "stylex", name: "StyleX" },
   { id: "cssmodules", name: "CSS Modules" },
   { id: "css", name: "CSS" },
 ]

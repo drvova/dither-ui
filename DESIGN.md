@@ -297,8 +297,8 @@ Banned materials: iridescent pearl, frosted glass, arbitrary glow, neon.
 
 - Icons do the work of labels where they can: kit glyphs (`DitherIcon`)
   for ideas.
-- Tools appear by their real marks (npm, pnpm, Bun, Node, Solid,
-  Tailwind, StyleX, CSS Modules, CSS, GitHub, each coding agent), one
+- Tools appear by their real marks (npm, pnpm, Bun, Node, Svelte,
+  Tailwind, CSS Modules, CSS, GitHub, each coding agent), one
   colour, beside their names, never restyled.
 - Every icon button has a name.
 - One sprite: the glyphs, the marks, the brand mark and the mascot's

@@ -480,8 +480,8 @@ Dithering approach and the original **Dither Kit** charts by
 [tripwire.sh/dither-kit](https://www.tripwire.sh/dither-kit).
 
 The site names the tools it works with by their own marks: npm, pnpm, Bun,
-Node.js, Solid, Tailwind CSS, CSS Modules, CSS, GitHub, Qwen and OpenCode
+Node.js, Svelte, Tailwind CSS, CSS Modules, CSS, GitHub, Qwen and OpenCode
 from [Simple Icons](https://simpleicons.org) (CC0); Claude Code, Codex,
 Gemini CLI and Goose from [LobeHub icons](https://github.com/lobehub/lobe-icons)
-(MIT); oh-my-pi, Auggie and StyleX from their own sites. Each mark is its owner's trademark,
+(MIT); oh-my-pi and Auggie from their own sites. Each mark is its owner's trademark,
 shown only to name the tool, and none ships in `dither-kit/`.

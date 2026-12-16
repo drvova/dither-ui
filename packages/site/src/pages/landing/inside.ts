@@ -37,7 +37,7 @@ export const INSIDE: readonly InsideCard[] = [
     ink: "orange",
     screen: "line",
     art: "tone",
-    text: "An infinite canvas to play with screens of kit parts. Export a frame as Solid, a PNG or an MP4, then go again.",
+    text: "An infinite canvas to play with screens of kit parts. Export a frame as Svelte, a PNG or an MP4, then go again.",
     link: { label: "Open the studio", href: routePath("/studio") },
   },
   {

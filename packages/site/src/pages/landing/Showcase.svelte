@@ -11,7 +11,7 @@
   // pointer moves over it. Under five seconds by itself, so no pause key.
   const HERO_RUN = 4000
 
-  const HEADLINE = "A dithered UI toolkit for Solid."
+  const HEADLINE = "A dithered UI toolkit for Svelte."
 </script>
 
 <script lang="ts">
@@ -55,7 +55,7 @@
         class="hero-lede"
       >
         {COMPONENT_COUNT} components, from charts and controls to GLSL and 3D, each printed cell by cell through one
-        seeded {MATRIX} matrix. Copy the folder into your Solid app and change what you need.
+        seeded {MATRIX} matrix. Copy the folder into your Svelte app and change what you need.
       </p><div data-rise class="hero-keys" style:--rise-n={1}
         ><a href={routePath("/studio")} class="nav-a key-chrome primary">Open the studio</a><a
           href={routePath("/docs")}
