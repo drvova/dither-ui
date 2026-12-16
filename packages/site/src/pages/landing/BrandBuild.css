@@ -1,7 +1,7 @@
 /* The run: the scroll the stage plays over, pinned under the header. */
 .brand-build-scope.build-run {
   position: relative;
-  height: 260svh;
+  height: 180svh;
 }
 .brand-build-scope .build-stage {
   position: sticky;

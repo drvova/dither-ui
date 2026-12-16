@@ -419,7 +419,7 @@ in the page's folder.
   sides each take their tone and the light stays put as it turns: the
   user asked for it real, and at the few cells a block gets on screen,
   volume and light are what read as real) raised by
-  `DitherWorld`'s build as the page scrolls a 260svh run past its pinned
+  `DitherWorld`'s build as the page scrolls a 180svh run past its pinned
   stage (`stageAt`: the build, floor then cells, over the first stretch, the whole holding
   and turning through the middle, the cells apart as the page leaves; one
   passive scroll listener, live only while the run is near). The camera
@@ -438,7 +438,7 @@ in the page's folder.
   page scrolls: a stage pinned under the header (`--pin`, most of the
   screen, at most 40rem: the stage is the frame, never a band over bare
   ground)
-  for a run of a notch of scroll (32svh) per step, five steps (`story.ts`:
+  for a run of a notch of scroll (16svh) per step, five steps (`story.ts`:
   a step per line of `DOES` plus the last). Composed as a product shot
   (the craft of the stageshow skill: framing, restraint, motion with a
   cause), corner bleed on one raised ground with one gutter (32px):
@@ -607,7 +607,7 @@ in the page's folder.
   is narrow, while the heat prints in through `DitherReveal` (0.72s on the
   glide, the lights coming on). Each holds as a scroll scene
   (`Plate.css`, the run's view timeline, the user's call): a run of the plate and a hold
-  (`.plate-hold`, 40svh), the plate pinned mid-screen through it (sticky,
+  (`.plate-hold`, 20svh), the plate pinned mid-screen through it (sticky,
   under the header at least) and scaling up from 88% into place on the
   glide, through exactly the span it is pinned (`--pin-top`), then let
   go; under reduced motion or without scroll timelines no hold, no pin,

@@ -1,7 +1,7 @@
 /* The story's run: a notch of scroll per step, then the pinned stage's own
    height, so the last step holds a beat before the stage lets go. */
 .agent-story-scope.story {
-  --notch: 32svh;
+  --notch: 16svh;
   /* Most of the screen while it plays: the stage is the frame, never a band
      with the page's ground under it. */
   --pin: min(calc(100svh - 112px), 40rem);
