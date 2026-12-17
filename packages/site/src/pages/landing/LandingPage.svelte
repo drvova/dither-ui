@@ -40,7 +40,6 @@
   import RiseWords from "./RiseWords.svelte"
   import Showcase from "./Showcase.svelte"
   import WorksWith from "./WorksWith.svelte"
-  import "./crt.css"
   import "./LandingPage.css"
 </script>
 
@@ -75,7 +74,7 @@
       ><!-- Ask: one agent session, played as the page scrolls past it. --><section
         id="ask"
         aria-labelledby="ask-h"
-        class="sec crt"
+        class="sec"
         ><div class="sec-head rise"
           ><h2 id="ask-h" class="section-title"><RiseWords text="Your agent builds the screen." /></h2><div
             class="sec-side"
@@ -83,13 +82,13 @@
               Hand your coding agent the skill file and ask for a screen.
               <span class="lede-key">Each tool call lands on the canvas as a frame of kit parts</span>, and undo takes it
               back when it gets ideas.
-            </p><a data-rise href={assetPath("/agent/SKILL.md")} class="more-link crt-label" style:--rise-n={1}
+            </p><a data-rise href={assetPath("/agent/SKILL.md")} class="more-link" style:--rise-n={1}
               >Read the agent skill</a
             ></div
           ></div
         ><AgentStory /></section
       ><!-- What's inside: the kit, the Studio, the bridge; then the docs' big
-        families, each with its size and a line. --><section id="inside" aria-labelledby="inside-h" class="sec crt"
+        families, each with its size and a line. --><section id="inside" aria-labelledby="inside-h" class="sec"
         ><div class="sec-head rise"
           ><h2 id="inside-h" class="section-title"><RiseWords text="Three parts, one engine." /></h2><div
             class="sec-side"
@@ -99,15 +98,15 @@
             </p></div
           ></div
         ><ul class="inside rise"
-          >{#each INSIDE as c, i (c.name)}<li data-rise data-press="card" class="crt-glass" style:--rise-n={i}
+          >{#each INSIDE as c, i (c.name)}<li data-rise data-press="card" style:--rise-n={i}
               ><InsideArt card={c} /><span class="inside-who" aria-hidden="true"
                 ><DitherAvatar name={c.title} color={c.ink} size={56} animate={false} /></span
               ><h3 class="inside-h"><PixelWord text={c.name} cell={5} /><span class="sr-only">{c.title}</span></h3><p
                 class="inside-p">{c.text}</p
-              ><a href={c.link.href} class="more-link crt-label">{c.link.label}</a></li
+              ><a href={c.link.href} class="more-link">{c.link.label}</a></li
             >{/each}</ul
         ><div class="families rise"
-          ><h3 data-rise class="families-h crt-label">{SECTION_COUNT} docs sections, the five biggest families</h3><ul
+          ><h3 data-rise class="families-h">{SECTION_COUNT} docs sections, the five biggest families</h3><ul
             class="families-list"
             >{#each BIGGEST as f, i (f.label)}<li data-rise style:--rise-n={i + 1}
                 ><a href={routePath(`/docs/${f.first}`)} class="family-t" data-press="key"
@@ -126,7 +125,7 @@
       into it through one tab. --><section
       id="install"
       aria-labelledby="install-h"
-      class="close crt"
+      class="close"
       style:--reach={`${CLOSE.reach}px`}
       ><CloseHeat /><div class="sec install"
         ><div class="install-head rise"
@@ -138,8 +137,8 @@
             <code>@dither-kit</code>.
             <span class="lede-key">Or paste the agent prompt and your agent does all three.</span>
           </p><PromptKey /></div
-        ><InstallBlock /><dl class="sheet crt-glass rise" aria-label="The kit in brief"
-          >{#each SPECS as s (s.label)}<div data-rise class="sheet-row"><dt class="crt-label">{s.label}</dt><dd>{s.value}</dd></div
+        ><InstallBlock /><dl class="sheet rise" aria-label="The kit in brief"
+          >{#each SPECS as s (s.label)}<div data-rise class="sheet-row"><dt>{s.label}</dt><dd>{s.value}</dd></div
             >{/each}</dl
         ></div
       ><span aria-hidden="true" class="close-tab"></span></section

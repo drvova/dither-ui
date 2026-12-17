@@ -118,7 +118,7 @@
   })
 </script>
 
-<footer class="foot crt crt-glass" onpointermove={() => art.drive()}
+<footer class="foot" onpointermove={() => art.drive()}
   ><div class="foot-art"
     ><div aria-hidden="true" class="foot-ground"
       >{#if mounted}{#await shader() then { default: DitherShader }}<DitherShader
@@ -143,7 +143,7 @@
           ><ToolMark id="github" size={13} />GitHub<span class="sr-only">{" (opens in a new tab)"}</span></a
         ></div
       >{#each COLUMNS as col (col.title)}<nav class="foot-col" aria-label={col.title}
-          ><h2 class="foot-h crt-label">{col.title}</h2>{#each col.links as l (l.href)}<a href={l.href}>{l.label}</a
+          ><h2 class="foot-h">{col.title}</h2>{#each col.links as l (l.href)}<a href={l.href}>{l.label}</a
             >{/each}</nav
         >{/each}</div
     ><p class="foot-copy"

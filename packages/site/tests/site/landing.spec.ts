@@ -542,7 +542,7 @@ describe("the examples", () => {
     )
     expect(text(section.querySelector(".lede-key"))).toBe("Every card is the real thing")
     const cards = all(section, ".bento > li.card")
-    expect(cards.map((c) => c.className)).toEqual(BENTO.map((t) => `card crt-glass t-${t.id}`))
+    expect(cards.map((c) => c.className)).toEqual(BENTO.map((t) => `card t-${t.id}`))
     expect(cards.map((c) => text(c.querySelector(".card-name")))).toEqual(BENTO.map((t) => t.label))
     expect(cards.map((c) => c.querySelector(".card-name")!.getAttribute("href"))).toEqual(
       BENTO.map((t) => `/docs/${t.id}`),

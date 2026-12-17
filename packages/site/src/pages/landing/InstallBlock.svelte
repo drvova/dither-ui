@@ -26,7 +26,7 @@
   const step = $derived(STEPS[active])
 </script>
 
-<div class="install-block-scope box crt-glass"
+<div class="install-block-scope box"
   ><div class="box-top"
     ><div role="group" aria-label="Install steps" class="seg"
       >{#each STEPS as s, i (s.id)}<button
