@@ -256,7 +256,7 @@
 
 .landing-page-scope .sheet-row {
   display: grid;
-  grid-template-columns: 9.5rem minmax(0, 1fr);
+  grid-template-columns: 6.5rem minmax(0, 1fr);
   gap: 12px;
   padding-block: 7px;
   font-size: 12px;
@@ -265,7 +265,6 @@
 
 .landing-page-scope .sheet-row dt {
   color: var(--ink-3);
-  white-space: nowrap;
 }
 
 .landing-page-scope .sheet-row dd {

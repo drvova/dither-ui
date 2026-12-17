@@ -35,8 +35,7 @@ display face for the few words that lead. Engineered, never decorated.
    material. Nothing that moves may stall the page (see Performance).
 7. **The reader's hand drives.** Art moves on cue (as it comes into view,
    under five seconds), then only while the reader moves the page or the
-   pointer. No perpetual loops, no moving scan lines (the landing's CRT
-   sets carry still ones, see Bans).
+   pointer. No perpetual loops, no scanning lines.
 
 ## Palette
 
@@ -308,8 +307,7 @@ Banned materials: iridescent pearl, frosted glass, arbitrary glow, neon.
 
 ## Copy
 
-- Sentence case. No uppercase labels, no eyebrow over a title (save the
-  landing's CRT sets, whose labels are a monitor's: capitals in brackets).
+- Sentence case. No uppercase labels, no eyebrow over a title.
 - No middle dots, no em dashes; a comma, a colon or a full stop instead.
 - No link that ends in an arrow: a link names its destination.
 - No call times, arguments, rulers, selection handles or decorative dot
@@ -338,17 +336,6 @@ Held on the landing, and wherever the user extends them:
 - red; a numbered hairline grid; a banded poster with a hatched disc; a
   striped band over the footer;
 - cyberpunk neon, a HUD dashboard, a retro filter.
-
-Lifted by the user for the landing's sections under the hero (the bento,
-the agent's screen, what's inside, what it plays well with, the install
-and the footer): the CRT sets (`pages/landing/crt.css`). Type lights like
-phosphor, a halo of its own ink; each screen sits in a dark bezel, still
-scan lines at 0.18 and the glass shading toward its corners laid on its
-ground, under its text and art, so no ink loses contrast; labels
-read as a monitor's, capitals in brackets that assistive technology
-skips. Nothing on the glass moves. More contrast, less transparency or
-forced colours print it plain. The hero, the build and the plates stay
-print.
 
 ## References
 
